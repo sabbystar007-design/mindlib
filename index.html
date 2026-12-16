@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MindLib — 40M+ Book Insight Agent</title>
   <link rel="manifest" href="manifest.json" />
-<link rel="icon" type="image/png" href="icon.png" />
-<meta name="theme-color" content="#050507" />
-
+  <link rel="icon" type="image/png" href="icon.png" />
+  <meta name="theme-color" content="#050507" />
   <style>
     :root {
       --bg: #050507;
@@ -68,7 +67,6 @@
       margin: 18px 0 10px;
     }
 
-    /* Mood Grid */
     .mood-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -93,7 +91,6 @@
     .mood-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
     .mood-sub { font-size: 0.75rem; color: var(--muted); }
 
-    /* Controls */
     .search-row {
       display: flex;
       gap: 8px;
@@ -152,7 +149,6 @@
       cursor: pointer;
     }
 
-    /* Book List */
     .book-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .book-item {
       background: var(--card);
@@ -173,7 +169,6 @@
     .book-title { font-weight: 600; font-size: 0.95rem; }
     .book-author { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
-    /* Swipeable Insight Deck */
     .deck-container {
       display: flex;
       overflow-x: auto;
@@ -235,7 +230,6 @@
       cursor: pointer;
     }
 
-    /* Breathing Loader */
     .loader {
       text-align: center;
       padding: 36px 16px;
@@ -255,7 +249,6 @@
       50% { transform: scale(1.15); opacity: 1; }
     }
 
-    /* Modal */
     .modal {
       position: fixed;
       inset: 0;
@@ -339,20 +332,18 @@
     <div id="deck" class="deck-container"></div>
   </div>
 
-  <!-- API Key Modal -->
   <div id="settingsModal" class="modal">
     <div class="modal-box">
       <h3>Free Gemini API Key</h3>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
         Get yours free at aistudio.google.com. Stored locally on your phone only.
       </p>
-      <input type="password" id="apiKeyInput" placeholder="Paste AIza... key here" />
+      <input type="password" id="apiKeyInput" placeholder="Paste AQ... or AIza... key here" />
       <button class="primary-btn" onclick="saveApiKey()">Save Key</button>
       <button class="icon-btn" style="width:100%; margin-top:8px;" onclick="closeModals()">Close</button>
     </div>
   </div>
 
-  <!-- Mind Vault Modal -->
   <div id="vaultModal" class="modal">
     <div class="modal-box">
       <h3>Your Mind Vault</h3>
@@ -396,7 +387,6 @@
     }
     function hideLoader() { document.getElementById('loader').style.display = 'none'; }
 
-    // --- Parallel Multi-Library Search (Popularity Ranked) ---
     async function searchAllLibraries() {
       haptic();
       const q = document.getElementById('topicInput').value.trim() || MOODS[currentMood].query;
@@ -405,7 +395,6 @@
       document.getElementById('deckSection').style.display = 'none';
 
       const fetchers = [
-        // 1. Open Library (sorted by most editions)
         fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&sort=editions&limit=4`)
           .then(r => r.json())
           .then(d => (d.docs || []).map(b => ({
@@ -416,7 +405,6 @@
             badge: `${b.edition_count || 1} editions`
           }))).catch(() => []),
 
-        // 2. Project Gutenberg via Gutendex (sorted by most downloaded)
         fetch(`https://gutendex.com/books?search=${encodeURIComponent(q)}&sort=popular`)
           .then(r => r.json())
           .then(d => (d.results || []).slice(0, 3).map(b => ({
@@ -427,7 +415,6 @@
             badge: `${(b.download_count || 0).toLocaleString()} downloads`
           }))).catch(() => []),
 
-        // 3. Internet Archive (sorted by most downloaded)
         fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(`(${q}) AND mediatype:texts`)}&fl[]=title&fl[]=creator&fl[]=downloads&sort[]=downloads+desc&rows=3&output=json`)
           .then(r => r.json())
           .then(d => (d.response?.docs || []).map(b => ({
@@ -438,7 +425,6 @@
             badge: `${(b.downloads || 0).toLocaleString()} downloads`
           }))).catch(() => []),
 
-        // 4. DOAB (Open Access Academic)
         fetch(`https://directory.doabooks.org/rest/search?query=${encodeURIComponent(q)}&limit=2`)
           .then(r => r.json())
           .then(d => (Array.isArray(d) ? d : []).map(item => {
@@ -474,7 +460,6 @@
       document.getElementById('resultsSection').style.display = 'block';
     }
 
-    // --- Gemini Zero-Download Synthesis (Catchy Hook First) ---
     async function generateInsights(book) {
       haptic();
       const key = localStorage.getItem('gemini_api_key');
@@ -497,7 +482,7 @@ Card 5: MIC-DROP QUOTE (One standout quote or takeaway to remember today.)
       `;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -547,7 +532,6 @@ Card 5: MIC-DROP QUOTE (One standout quote or takeaway to remember today.)
       document.getElementById('deckSection').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // --- Mind Vault & Settings ---
     function saveToVault(book, tag, body) {
       haptic();
       const vault = JSON.parse(localStorage.getItem('mind_vault') || '[]');
