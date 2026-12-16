@@ -145,7 +145,6 @@
     }
     .primary-btn:active { transform: translateY(3px); }
 
-    /* Continue Reading Offline Banner */
     .resume-bar {
       display: none;
       align-items: center;
@@ -201,7 +200,6 @@
     .wave-chip.accent { border-color: var(--accent); color: var(--accent); }
     .wave-chip:active { transform: scale(0.95); }
 
-    /* Deck Header + Action Bar */
     .deck-header {
       display: flex;
       justify-content: space-between;
@@ -224,7 +222,6 @@
     }
     .mini-action:active { transform: scale(0.95); }
 
-    /* Optional Wave Switcher Strip inside Deck */
     .deck-wave-bar {
       display: none;
       align-items: center;
@@ -250,7 +247,6 @@
     .progress-track { width: 100%; height: 3px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
     .progress-fill { height: 100%; width: 12.5%; background: var(--accent); box-shadow: 0 0 10px var(--accent); transition: width 0.25s ease; }
 
-    /* Voice & Kinetic Animation Control Strip */
     .voice-panel {
       display: flex;
       flex-direction: column;
@@ -294,7 +290,6 @@
       letter-spacing: 0.03em;
     }
 
-    /* 3D Swipeable + Scrollable Card Stage */
     .card-stage {
       position: relative;
       width: 100%;
@@ -398,7 +393,6 @@
     .wave-bars span:nth-child(3) { height: 7px; animation-delay: 0.4s; }
     @keyframes wavePulse { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
 
-    /* Scrollable Reading Viewport inside Flex Card */
     .card-scroll-wrap {
       position: relative;
       flex: 1 1 0;
@@ -444,7 +438,6 @@
     }
     .follow-pill.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
 
-    /* Overlap-Free Card Heading & Paragraph Layout */
     .card-tag {
       font-size: 0.9rem;
       text-transform: uppercase;
@@ -471,7 +464,6 @@
       word-wrap: break-word;
     }
 
-    /* Flex bullets prevent text-indent overlap on Android Chrome */
     .tts-para.is-bullet {
       display: flex;
       align-items: flex-start;
@@ -492,9 +484,6 @@
       word-break: normal;
     }
 
-    /* ============================================================
-       Kinetic TTS Word Animations (Pure Inline — Zero Overlap)
-       ============================================================ */
     .tts-word {
       display: inline;
       padding: 0;
@@ -511,11 +500,8 @@
         text-shadow 0.14s ease;
     }
 
-    .tts-running .tts-word {
-      padding: 1px 2px;
-    }
+    .tts-running .tts-word { padding: 1px 2px; }
 
-    /* STYLE 1: GLOW (Luminous Kinetic Aura) */
     .tts-running[data-anim="glow"] .tts-word.upcoming { opacity: 0.44; color: #d1d5db; }
     .tts-running[data-anim="glow"] .tts-word.spoken { opacity: 0.96; color: #f9fafb; }
     .tts-running[data-anim="glow"] .tts-word.near { opacity: 0.84; color: #f3f4f6; text-shadow: 0 0 8px var(--glow); }
@@ -532,7 +518,6 @@
       100% { filter: brightness(1.22); }
     }
 
-    /* STYLE 2: BEAM (Sweeping Underline Glow) */
     .tts-running[data-anim="beam"] .tts-word.upcoming { opacity: 0.54; }
     .tts-running[data-anim="beam"] .tts-word.spoken { opacity: 0.96; color: #f9fafb; }
     .tts-running[data-anim="beam"] .tts-word.near { opacity: 0.88; color: #ffffff; }
@@ -551,7 +536,6 @@
       100% { background-size: 100% 2.5px; }
     }
 
-    /* STYLE 3: FOCUS (Crisp Teleprompter Spotlight — No Blur Bleed) */
     .tts-running[data-anim="focus"] .tts-word.upcoming { opacity: 0.28; }
     .tts-running[data-anim="focus"] .tts-word.spoken { opacity: 0.92; color: #f3f4f6; }
     .tts-running[data-anim="focus"] .tts-word.near { opacity: 0.68; }
@@ -725,7 +709,6 @@
     <div id="cardStage" class="card-stage"></div>
   </div>
 
-  <!-- Key Modal -->
   <div id="settingsModal" class="modal">
     <div class="modal-box">
       <h3>Gemini API Key</h3>
@@ -738,7 +721,6 @@
     </div>
   </div>
 
-  <!-- Profile & Vault Modal -->
   <div id="profileModal" class="modal">
     <div class="modal-box">
       <h3>Local Profile</h3>
@@ -780,7 +762,35 @@
       shift:   { accent: '#fb7185', dark: '#e11d48', glow: 'rgba(251, 113, 133, 0.16)', query: 'behavioral psychology habits' }
     };
 
-    const MODEL_FALLBACKS = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
+    const MODEL_CONFIGS = [
+      { id: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', dropTemp: true },
+      { id: 'gemini-3-flash-preview', thinkingLevel: 'minimal', dropTemp: true },
+      { id: 'gemini-2.5-flash-lite', thinkingLevel: null, dropTemp: false }
+    ];
+
+    const CARD_RESPONSE_SCHEMA = {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          title: {
+            type: 'STRING',
+            description: 'Unique 3-7 word headline named after the specific book concept, law, or event.'
+          },
+          voice_style: {
+            type: 'STRING',
+            description: '4-7 words describing vocal delivery, emotion, and pace without gender, age, or names.'
+          },
+          content: {
+            type: 'STRING',
+            description: 'Detailed plain-text paragraphs and bullet lines starting with "• " with no markdown formatting.'
+          }
+        },
+        required: ['title', 'voice_style', 'content'],
+        propertyOrdering: ['title', 'voice_style', 'content']
+      }
+    };
+
     const TTS_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
 
     const VOICE_OPTIONS = {
@@ -808,7 +818,6 @@
     let seenTitles = [];
     let profileTab = 'saved';
 
-    // --- TTS & Word Sync State ---
     const ttsAudio = new Audio();
     const audioCache = new Map();
     let audioDecodeCtx = null;
@@ -886,157 +895,7 @@
       if (prefs.gender === 'female') prefs.femaleVoice = chosen;
       else prefs.maleVoice = chosen;
       saveVoicePrefs(prefs);
-      showToast(`Selected ${chosen}`);
-    }
-
-    // --- Local Profile, History Waves & Viewed Insights Storage ---
-    function getProfile() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('mindlib_profile') || 'null');
-        if (saved) {
-          if (!Array.isArray(saved.saved)) saved.saved = [];
-          if (!Array.isArray(saved.viewed)) saved.viewed = [];
-          if (!Array.isArray(saved.history)) saved.history = [];
-          return saved;
-        }
-      } catch {}
-      const oldVault = JSON.parse(localStorage.getItem('mind_vault') || '[]');
-      const fresh = { name: 'Reader', saved: Array.isArray(oldVault) ? oldVault : [], viewed: [], history: [] };
-      saveProfile(fresh);
-      return fresh;
-    }
-
-    function saveProfile(p) {
-      try {
-        localStorage.setItem('mindlib_profile', JSON.stringify(p));
-      } catch {
-        // Gracefully trim oldest non-saved records if localStorage approaches capacity
-        while (p.history.length > 5) {
-          p.history.pop();
-          if (p.viewed.length > 40) p.viewed = p.viewed.slice(0, p.viewed.length - 10);
-          try {
-            localStorage.setItem('mindlib_profile', JSON.stringify(p));
-            break;
-          } catch {}
-        }
-      }
-      updateCounts();
-      renderResumeBar();
-    }
-
-    function updateCounts() {
-      const p = getProfile();
-      document.getElementById('vaultCount').innerText = p.saved.length;
-    }
-
-    function findHistoryIndex(p, book) {
-      const t = String(book?.title || '').trim().toLowerCase();
-      const a = String(book?.author || '').trim().toLowerCase();
-      return p.history.findIndex(h =>
-        String(h.title || '').trim().toLowerCase() === t &&
-        String(h.author || '').trim().toLowerCase() === a
-      );
-    }
-
-    function saveWaveToHistory(book, waveNum, cards) {
-      const p = getProfile();
-      const nowStr = new Date().toLocaleDateString();
-      let idx = findHistoryIndex(p, book);
-      let entry;
-
-      if (idx !== -1) {
-        entry = p.history.splice(idx, 1)[0];
-        if (!Array.isArray(entry.waves)) entry.waves = [];
-      } else {
-        entry = {
-          title: book.title,
-          author: book.author || 'Unknown',
-          mood: currentMood,
-          depth: currentDepth,
-          date: nowStr,
-          waves: []
-        };
-      }
-
-      entry.mood = currentMood;
-      entry.depth = currentDepth;
-      entry.date = nowStr;
-      entry.updatedAt = Date.now();
-
-      const existingWaveIdx = entry.waves.findIndex(w => w.wave === waveNum);
-      const waveRecord = {
-        wave: waveNum,
-        date: nowStr,
-        lastCardIdx: 0,
-        cards: cards.map(c => ({
-          title: c.title,
-          content: c.content,
-          voice_style: c.voice_style || ''
-        }))
-      };
-
-      if (existingWaveIdx !== -1) entry.waves[existingWaveIdx] = waveRecord;
-      else entry.waves.push(waveRecord);
-
-      p.history.unshift(entry);
-      if (p.history.length > MAX_HISTORY_BOOKS) p.history = p.history.slice(0, MAX_HISTORY_BOOKS);
-      saveProfile(p);
-    }
-
-    function recordViewedCard(book, waveNum, cardIdx, card) {
-      if (!book || !card) return;
-      const p = getProfile();
-      const nowStr = new Date().toLocaleDateString();
-      const titleKey = String(card.title || '').trim().toLowerCase();
-      const bookKey = String(book.title || '').trim().toLowerCase();
-
-      // Update last read card index on the book's wave record
-      const hIdx = findHistoryIndex(p, book);
-      if (hIdx !== -1 && Array.isArray(p.history[hIdx].waves)) {
-        const wRec = p.history[hIdx].waves.find(w => w.wave === waveNum);
-        if (wRec) {
-          wRec.lastCardIdx = cardIdx;
-          if (!Array.isArray(wRec.readIndices)) wRec.readIndices = [];
-          if (!wRec.readIndices.includes(cardIdx)) wRec.readIndices.push(cardIdx);
-        }
-      }
-
-      // Deduplicate & push most recently viewed card to top
-      p.viewed = p.viewed.filter(v =>
-        !(String(v.book || '').trim().toLowerCase() === bookKey &&
-          v.wave === waveNum &&
-          String(v.tag || '').trim().toLowerCase() === titleKey)
-      );
-
-      p.viewed.unshift({
-        book: book.title,
-        author: book.author || 'Unknown',
-        wave: waveNum,
-        cardIdx,
-        tag: card.title,
-        body: card.content,
-        voice_style: card.voice_style || '',
-        mood: currentMood,
-        date: nowStr
-      });
-
-      if (p.viewed.length > MAX_VIEWED_CARDS) p.viewed = p.viewed.slice(0, MAX_VIEWED_CARDS);
-      saveProfile(p);
-    }
-
-    function renderResumeBar() {
-      const bar = document.getElementById('resumeBar');
-      const titleEl = document.getElementById('resumeTitle');
-      if (!bar || !titleEl) return;
-      const p = getProfile();
-      const firstValid = p.history.find(h => Array.isArray(h.waves) && h.waves.some(w => Array.isArray(w.cards) && w.cards.length));
-      if (!firstValid) {
-        bar.style.display = 'none';
-        return;
-      }
-      const firstIdx = p.history.indexOf(firstValid);
-      const lastWave = firstValid.waves[firstValid.waves.length - 1];
-      titleEl.innerText = `${firstValid.title} • W${lastWave.wave} (${lastWave.cards.length} cards)`;
+      showToast(`Selected ${chosen}`); }  // --- Local Profile, History Waves & Viewed Insights Storage --- function getProfile() { try { const saved = JSON.parse(localStorage.getItem('mindlib_profile') \vert{}\vert{} 'null'); if (saved) { if (!Array.isArray(saved.saved)) saved.saved = []; if (!Array.isArray(saved.viewed)) saved.viewed = []; if (!Array.isArray(saved.history)) saved.history = []; return saved; } } catch {} const oldVault = JSON.parse(localStorage.getItem('mind_vault') \vert{}\vert{} '[]'); const fresh = { name: 'Reader', saved: Array.isArray(oldVault) ? oldVault : [], viewed: [], history: [] }; saveProfile(fresh); return fresh; }  function saveProfile(p) { try { localStorage.setItem('mindlib_profile', JSON.stringify(p)); } catch { while (p.history.length > 5) { p.history.pop(); if (p.viewed.length > 40) p.viewed = p.viewed.slice(0, p.viewed.length - 10); try { localStorage.setItem('mindlib_profile', JSON.stringify(p)); break; } catch {} } } updateCounts(); renderResumeBar(); }  function updateCounts() { document.getElementById('vaultCount').innerText = getProfile().saved.length; }  function findHistoryIndex(p, book) { const t = String(book?.title \vert{}\vert{} '').trim().toLowerCase(); const a = String(book?.author \vert{}\vert{} '').trim().toLowerCase(); return p.history.findIndex(h => String(h.title \vert{}\vert{} '').trim().toLowerCase() === t && String(h.author \vert{}\vert{} '').trim().toLowerCase() === a ); }  function saveWaveToHistory(book, waveNum, cards) { const p = getProfile(); const nowStr = new Date().toLocaleDateString(); let idx = findHistoryIndex(p, book); let entry;  if (idx !== -1) { entry = p.history.splice(idx, 1)[0]; if (!Array.isArray(entry.waves)) entry.waves = []; } else { entry = { title: book.title, author: book.author \vert{}\vert{} 'Unknown', mood: currentMood, depth: currentDepth, date: nowStr, waves: [] }; }  entry.mood = currentMood; entry.depth = currentDepth; entry.date = nowStr; entry.updatedAt = Date.now();  const existingWaveIdx = entry.waves.findIndex(w => w.wave === waveNum); const waveRecord = { wave: waveNum, date: nowStr, lastCardIdx: 0, cards: cards.map(c => ({ title: c.title, content: c.content, voice_style: c.voice_style \vert{}\vert{} '' })) };  if (existingWaveIdx !== -1) entry.waves[existingWaveIdx] = waveRecord; else entry.waves.push(waveRecord);  p.history.unshift(entry); if (p.history.length > MAX_HISTORY_BOOKS) p.history = p.history.slice(0, MAX_HISTORY_BOOKS); saveProfile(p); }  function recordViewedCard(book, waveNum, cardIdx, card) { if (!book \vert{}\vert{} !card) return; const p = getProfile(); const nowStr = new Date().toLocaleDateString(); const titleKey = String(card.title \vert{}\vert{} '').trim().toLowerCase(); const bookKey = String(book.title \vert{}\vert{} '').trim().toLowerCase();  const hIdx = findHistoryIndex(p, book); if (hIdx !== -1 && Array.isArray(p.history[hIdx].waves)) { const wRec = p.history[hIdx].waves.find(w => w.wave === waveNum); if (wRec) { wRec.lastCardIdx = cardIdx; if (!Array.isArray(wRec.readIndices)) wRec.readIndices = []; if (!wRec.readIndices.includes(cardIdx)) wRec.readIndices.push(cardIdx); } }  p.viewed = p.viewed.filter(v => !(String(v.book \vert{}\vert{} '').trim().toLowerCase() === bookKey && v.wave === waveNum && String(v.tag \vert{}\vert{} '').trim().toLowerCase() === titleKey) );  p.viewed.unshift({ book: book.title, author: book.author \vert{}\vert{} 'Unknown', wave: waveNum, cardIdx, tag: card.title, body: card.content, voice_style: card.voice_style \vert{}\vert{} '', mood: currentMood, date: nowStr });  if (p.viewed.length > MAX_VIEWED_CARDS) p.viewed = p.viewed.slice(0, MAX_VIEWED_CARDS); saveProfile(p); }  function renderResumeBar() { const bar = document.getElementById('resumeBar'); const titleEl = document.getElementById('resumeTitle'); if (!bar \vert{}\vert{} !titleEl) return; const p = getProfile(); const firstValid = p.history.find(h => Array.isArray(h.waves) && h.waves.some(w => Array.isArray(w.cards) && w.cards.length)); if (!firstValid) { bar.style.display = 'none'; return; } const firstIdx = p.history.indexOf(firstValid); const lastWave = firstValid.waves[firstValid.waves.length - 1]; titleEl.innerText = `${firstValid.title} • W${lastWave.wave} (${lastWave.cards.length} cards)`;
       bar.onclick = () => openHistoryBook(firstIdx, firstValid.waves.length - 1);
       bar.style.display = 'flex';
     }
@@ -1053,7 +912,7 @@
       }
       const waves = p.history[hIdx].waves;
       bar.innerHTML = waves.map((w, wi) =>
-        `<button class="deck-wave-pill${w.wave === insightRound ? ' active' : ''}" onclick="openHistoryBook(${hIdx}, ${wi})">Wave ${w.wave} (${w.cards.length})</button>`
+        `<button class="deck-wave-pill${w.wave === insightRound ? ' active' : ''}" onclick="openHistoryBook(${hIdx},${wi})">Wave ${w.wave} (${w.cards.length})</button>`
       ).join('');
       bar.style.display = 'flex';
     }
@@ -1104,7 +963,7 @@
       t.innerText = msg;
       t.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
     function applyMoodTheme(mood) {
@@ -1174,6 +1033,106 @@
     }
 
     // ============================================================
+    // Bulletproof JSON Sanitizer, Parser & Truncation Salvage
+    // ============================================================
+    function repairJsonControlChars(str) {
+      let out = '';
+      let inString = false;
+      let escaped = false;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (inString) {
+          if (escaped) {
+            out += ch;
+            escaped = false;
+          } else if (ch === '\\') {
+            out += ch;
+            escaped = true;
+          } else if (ch === '"') {
+            out += ch;
+            inString = false;
+          } else {
+            const code = ch.charCodeAt(0);
+            if (ch === '\n') out += '\\n';
+            else if (ch === '\r') out += '\\r';
+            else if (ch === '\t') out += '\\t';
+            else if (code < 0x20) out += ' ';
+            else out += ch;
+          }
+        } else {
+          out += ch;
+          if (ch === '"') inString = true;
+        }
+      }
+      return out;
+    }
+
+    function salvageCompleteCards(raw) {
+      const repaired = repairJsonControlChars(String(raw || ''));
+      const cards = [];
+      let inString = false;
+      let escaped = false;
+      let depth = 0;
+      let objStart = -1;
+
+      for (let i = 0; i < repaired.length; i++) {
+        const ch = repaired[i];
+        if (inString) {
+          if (escaped) escaped = false;
+          else if (ch === '\\') escaped = true;
+          else if (ch === '"') inString = false;
+          continue;
+        }
+        if (ch === '"') {
+          inString = true;
+        } else if (ch === '{') {
+          if (depth === 0) objStart = i;
+          depth++;
+        } else if (ch === '}') {
+          if (depth > 0) {
+            depth--;
+            if (depth === 0 && objStart !== -1) {
+              try {
+                const obj = JSON.parse(repaired.slice(objStart, i + 1));
+                if (obj && typeof obj === 'object' && obj.content && String(obj.content).trim()) {
+                  cards.push(obj);
+                }
+              } catch {}
+              objStart = -1;
+            }
+          }
+        }
+      }
+      return cards;
+    }
+
+    function tryParseCardsJson(rawText) {
+      const stripped = String(rawText || '')
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/```\s*$/i, '')
+        .trim();
+
+      const attempts = [stripped];
+      const firstBracket = stripped.indexOf('[');
+      const lastBracket = stripped.lastIndexOf(']');
+      if (firstBracket !== -1 && lastBracket > firstBracket) {
+        attempts.push(stripped.slice(firstBracket, lastBracket + 1));
+      }
+
+      for (const candidate of attempts) {
+        for (const variant of [candidate, repairJsonControlChars(candidate)]) {
+          try {
+            const parsed = JSON.parse(variant);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+            if (parsed && Array.isArray(parsed.cards) && parsed.cards.length) return parsed.cards;
+          } catch {}
+        }
+      }
+      return null;
+    }
+
+    // ============================================================
     // Tokenization: Exact 1-to-1 Match Between DOM Spans & Speech Text
     // ============================================================
     function estimateWordWeight(word) {
@@ -1220,7 +1179,6 @@
       if (titleText && !/[.!?]$/.test(titleText)) verbatim += '.';
       verbatim += '\n\n';
 
-      // Split inline bullets safely onto their own lines so text never bunches together
       const normalizedContent = String(card.content || '')
         .replace(/([^\n])\s*([•▪▸])\s+/g, '$1\n$2 ')
         .split(/\n+/)
@@ -1614,7 +1572,7 @@
     async function fetchGeminiTtsAudio(key, verbatimText, voiceName, toneStyle) {
       let lastErr = 'TTS request failed';
       for (const model of TTS_MODELS) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+        const res = await fetch(`[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${key}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1843,26 +1801,26 @@
       document.getElementById('deckSection').style.display = 'none';
 
       const fetchers = [
-        fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&sort=editions&limit=4`)
+        fetch(`[https://openlibrary.org/search.json?q=$](https://openlibrary.org/search.json?q=$){encodeURIComponent(q)}&sort=editions&limit=4`)
           .then(r => r.json()).then(d => (d.docs || []).map(b => ({
             source: 'Open Library', title: b.title, author: (b.author_name && b.author_name[0]) || 'Unknown',
             pop: (b.edition_count || 1) * 100, badge: `${b.edition_count || 1} editions`
           }))).catch(() => []),
 
-        fetch(`https://gutendex.com/books?search=${encodeURIComponent(q)}&sort=popular`)
+        fetch(`[https://gutendex.com/books?search=$](https://gutendex.com/books?search=$){encodeURIComponent(q)}&sort=popular`)
           .then(r => r.json()).then(d => (d.results || []).slice(0, 3).map(b => ({
             source: 'Project Gutenberg', title: b.title, author: (b.authors && b.authors[0] && b.authors[0].name) || 'Unknown',
             pop: b.download_count || 50, badge: `${(b.download_count || 0).toLocaleString()} downloads`
           }))).catch(() => []),
 
-        fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(`(${q}) AND mediatype:texts`)}&fl[]=title&fl[]=creator&fl[]=downloads&sort[]=downloads+desc&rows=3&output=json`)
+        fetch(`[https://archive.org/advancedsearch.php?q=$](https://archive.org/advancedsearch.php?q=$){encodeURIComponent(`(${q}) AND mediatype:texts`)}&fl[]=title&fl[]=creator&fl[]=downloads&sort[]=downloads+desc&rows=3&output=json`)
           .then(r => r.json()).then(d => (d.response?.docs || []).map(b => ({
             source: 'Internet Archive', title: b.title || 'Untitled',
             author: Array.isArray(b.creator) ? b.creator[0] : (b.creator || 'Unknown'),
             pop: b.downloads || 10, badge: `${(b.downloads || 0).toLocaleString()} downloads`
           }))).catch(() => []),
 
-        fetch(`https://directory.doabooks.org/rest/search?query=${encodeURIComponent(q)}&limit=2`)
+        fetch(`[https://directory.doabooks.org/rest/search?query=$](https://directory.doabooks.org/rest/search?query=$){encodeURIComponent(q)}&limit=2`)
           .then(r => r.json()).then(d => (Array.isArray(d) ? d : []).map(item => {
             const meta = item.metadata || [];
             return {
@@ -1900,7 +1858,6 @@
     function startBookInsights(book) {
       stopAudio();
       currentBook = book;
-      // If we already have saved waves for this book, keep numbering continuous when refreshing
       const p = getProfile();
       const existingIdx = findHistoryIndex(p, book);
       if (existingIdx !== -1 && p.history[existingIdx].waves?.length) {
@@ -1924,35 +1881,98 @@
       generateInsights(currentBook, true);
     }
 
-    async function callGeminiWithRetry(key, prompt, isRefresh) {
+    // --- Resilient Gemini Fetch with Schema, Thinking Control, Retry & Salvage ---
+    async function callGeminiCardsWithRetry(key, prompt, isRefresh) {
       let lastError = 'Service busy. Please try again.';
-      for (const model of MODEL_FALLBACKS) {
-        for (let attempt = 1; attempt <= 2; attempt++) {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: {
-                responseMimeType: "application/json",
-                temperature: isRefresh ? 0.85 : 0.72,
-                maxOutputTokens: 8192
-              }
-            })
-          });
-          const data = await res.json();
-          const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
-          if (rawText) return rawText;
+      let bestSalvaged = [];
 
-          const errMsg = data.error?.message || `HTTP ${res.status}`;
-          lastError = errMsg;
-          if (res.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg)) {
-            showLoader(`High demand — retrying automatically (${model})...`);
-            await sleep(1500);
+      for (const modelCfg of MODEL_CONFIGS) {
+        let useStrictSchema = true;
+        let useThinkingCfg = Boolean(modelCfg.thinkingLevel);
+
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const genCfg = {
+            responseMimeType: 'application/json',
+            maxOutputTokens: 16384
+          };
+          if (useStrictSchema) genCfg.responseSchema = CARD_RESPONSE_SCHEMA;
+          if (useThinkingCfg && modelCfg.thinkingLevel) {
+            genCfg.thinkingConfig = { thinkingLevel: modelCfg.thinkingLevel };
+          }
+          if (!modelCfg.dropTemp) {
+            genCfg.temperature = isRefresh ? 0.85 : 0.72;
+          }
+
+          let res;
+          let data;
+          try {
+            res = await fetch(`[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){modelCfg.id}:generateContent?key=${key}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: genCfg
+              })
+            });
+            data = await res.json();
+          } catch (netErr) {
+            lastError = netErr.message || 'Network error';
+            showLoader(`Connection hiccup — retrying (${modelCfg.id})...`);
+            await sleep(1200);
             continue;
           }
-          break;
+
+          const errMsg = data?.error?.message || '';
+          if (!res.ok || errMsg) {
+            lastError = errMsg || `HTTP ${res.status}`;
+            // Compatibility downgrade if a model rejects schema or thinkingConfig
+            if (res.status === 400 && /responseSchema|response_schema|thinkingConfig|thinking_config|thinkingLevel/i.test(errMsg)) {
+              if (/responseSchema|response_schema/i.test(errMsg)) useStrictSchema = false;
+              if (/thinking/i.test(errMsg)) useThinkingCfg = false;
+              continue;
+            }
+            if (res.status === 429 || res.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg)) {
+              showLoader(`High demand — switching/retrying (${modelCfg.id})...`);
+              await sleep(1400);
+              continue;
+            }
+            break;
+          }
+
+          const candidate = data.candidates?.[0];
+          const finishReason = candidate?.finishReason || 'UNKNOWN';
+          const parts = candidate?.content?.parts || [];
+          const rawText = parts
+            .filter(p => !p.thought && typeof p.text === 'string')
+            .map(p => p.text)
+            .join('');
+
+          if (!rawText.trim()) {
+            lastError = `Empty response (${finishReason})`;
+            showLoader(`Empty reply (${finishReason}) — retrying...`);
+            await sleep(1000);
+            continue;
+          }
+
+          const parsed = tryParseCardsJson(rawText);
+          if (parsed && parsed.length) {
+            if (finishReason === 'STOP' || parsed.length >= 6) {
+              return { cards: parsed, partial: finishReason !== 'STOP' && parsed.length < 8 };
+            }
+            if (parsed.length > bestSalvaged.length) bestSalvaged = parsed;
+          } else {
+            const salvaged = salvageCompleteCards(rawText);
+            if (salvaged.length > bestSalvaged.length) bestSalvaged = salvaged;
+          }
+
+          lastError = `Incomplete JSON (${finishReason})`;
+          showLoader(`Response cut off (${finishReason}) — regenerating cleanly...`);
+          await sleep(900);
         }
+      }
+
+      if (bestSalvaged.length >= 3) {
+        return { cards: bestSalvaged, partial: true };
       }
       throw new Error(lastError);
     }
@@ -1967,59 +1987,48 @@
       document.getElementById('deckSection').style.display = 'none';
 
       const bannedTitlesRule = `CRITICAL TITLE RULE:
-Every card's "title" MUST be a unique, vivid, book-specific headline (3 to 7 words) named directly after the actual law, paradox, mechanism, turning point, mental model, story, or argument from "${book.title}".
+Every item's "title" MUST be a unique, vivid, book-specific headline (3 to 7 words) named directly after the actual law, paradox, mechanism, turning point, mental model, story, or argument from "${book.title}".
 STRICTLY FORBIDDEN generic titles or words in any title: "Hook", "The Catchy Hook", "Core Thesis", "Big Idea", "Structural Map", "Chapter Map", "Deep Insights", "Part 1", "Part 2", "Actionable Frameworks", "Case Studies", "Evidence", "Quotes", "Blind Spots", "Daily Playbook", "Hidden Gem", "Deep Chapter Cut", "Psychological Subtext", "Obscure Case Study", "Advanced Application", "Counter-Intuitive Paradox", "Micro-Experiments", "Summary", "Overview", "Key Takeaway", "Introduction", "Conclusion", "Wave", "Card", "Insight 1".
-Do NOT prefix titles with numbers like "1." or "Card 1:".`;
+Do NOT prefix titles with numbers like "1." or "Card 1:".
+
+STYLE & COPYRIGHT RULE:
+Write original paraphrased prose and keep any direct quote very short (under 15 words). Put each bullet on its own line starting with "• ". Avoid markdown ** or #. Keep each card thorough yet crisp (~110 to 160 words per card) so all 8 cards complete cleanly.`;
 
       const prompt = isRefresh
         ? `You are an elite non-fiction research analyst. The reader already finished earlier waves of "${book.title}" by ${book.author}.
-Generate Wave ${insightRound}: 8 COMPLETELY NEW, deeper, lesser-known, non-overlapping insights from this book.
+Produce EXACTLY 8 COMPLETELY NEW, deeper, lesser-known, non-overlapping insight items from this book.
 DO NOT repeat ideas or titles already covered: ${seenTitles.join(' | ') || 'none'}.
 Tailor tone and examples for "${currentMood}" mood at "${currentDepth}" depth.
 
 ${bannedTitlesRule}
 
-Return a JSON array of EXACTLY 8 objects, each with three non-empty string fields:
-- "title": vivid book-specific headline (3-7 words, never generic)
-- "voice_style": 4-7 words describing the ideal spoken vocal delivery, emotion, and pace (NO gender, age, or names)
-- "content": thorough plain-text paragraphs and "• " bullets (each bullet on its own line starting with "• ", no markdown ** or #)
-
 Internal content scope (DO NOT copy these role descriptions as titles):
-Card 1: an overlooked gem or subtle premise most readers miss.
-Card 2: a deep dive into a specific lesser-known chapter or concept.
-Card 3: another distinct principle, doctrine, or hidden mechanism in the book.
-Card 4: the underlying human-nature or systems-level subtext beneath the surface argument.
-Card 5: a specific lesser-cited historical episode, experiment, or anecdote from the book.
-Card 6: how a practitioner applies the book's ideas in high-stakes real-world decisions.
-Card 7: a surprising internal tension, paradox, or boundary condition in the author's thinking.
-Card 8: 2-3 fresh memorable quotes from the book paired with 3 concrete 24-hour experiments.`
-        : `You are an elite non-fiction research analyst. Deliver an EXHAUSTIVE, deeply detailed synthesis of "${book.title}" by ${book.author}.
+Item 1: an overlooked gem or subtle premise most readers miss.
+Item 2: a deep dive into a specific lesser-known chapter or concept.
+Item 3: another distinct principle, doctrine, or hidden mechanism in the book.
+Item 4: the underlying human-nature or systems-level subtext beneath the surface argument.
+Item 5: a specific lesser-cited historical episode, experiment, or anecdote from the book.
+Item 6: how a practitioner applies the book's ideas in high-stakes real-world decisions.
+Item 7: a surprising internal tension, paradox, or boundary condition in the author's thinking.
+Item 8: 2 brief memorable quotes paired with 3 concrete 24-hour experiments.`
+        : `You are an elite non-fiction research analyst. Deliver a deeply insightful synthesis of "${book.title}" by ${book.author} in EXACTLY 8 items.
 Tailor tone and examples for "${currentMood}" mood at "${currentDepth}" depth.
 
 ${bannedTitlesRule}
 
-Return a JSON array of EXACTLY 8 objects, each with three non-empty string fields:
-- "title": vivid book-specific headline (3-7 words, never generic)
-- "voice_style": 4-7 words describing the ideal spoken vocal delivery, emotion, and pace (NO gender, age, or names)
-- "content": thorough plain-text paragraphs and "• " bullets (each bullet on its own line starting with "• ", no markdown ** or #)
-
 Internal content scope (DO NOT copy these role descriptions as titles):
-Card 1: the single most provocative, counter-intuitive opening revelation from the book.
-Card 2: the author's central world-model and why it flips conventional assumptions.
-Card 3: how the book's actual narrative arcs, parts, or named pillars build on each other.
-Card 4: 4 concrete, non-obvious principles from the first half/core of the book with rich explanation.
-Card 5: 4 more advanced laws, nuances, or strategic implications from the book.
-Card 6: step-by-step mental models, formulas, or protocols taught by the author.
-Card 7: landmark historical episodes, scientific experiments, or stories used as proof.
-Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concrete actions to take today.`;
+Item 1: the single most provocative, counter-intuitive opening revelation from the book.
+Item 2: the author's central world-model and why it flips conventional assumptions.
+Item 3: how the book's actual narrative arcs, parts, or named pillars build on each other.
+Item 4: 4 concrete, non-obvious principles from the first half/core of the book with rich explanation.
+Item 5: 4 more advanced laws, nuances, or strategic implications from the book.
+Item 6: step-by-step mental models, formulas, or protocols taught by the author.
+Item 7: landmark historical episodes, scientific experiments, or stories used as proof.
+Item 8: 2 brief defining quotes, 1 major limitation or counter-argument, and 3 concrete actions to take today.`;
 
       try {
-        const rawText = await callGeminiWithRetry(key, prompt, isRefresh);
-        const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        const parsed = JSON.parse(cleanJson);
-        if (!Array.isArray(parsed) || !parsed.length) throw new Error('Unexpected response format.');
-
-        const cards = parsed.map((c, idx) => ({
+        const result = await callGeminiCardsWithRetry(key, prompt, isRefresh);
+        const cards = result.cards.map((c, idx) => ({
           title: sanitizeCardTitle(c.title, `${book.title} — ${idx + 1}`),
           content: String(c.content || '').trim(),
           voice_style: String(c.voice_style || '').trim()
@@ -2031,7 +2040,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
         currentCards = cards;
         activeCardIndex = 0;
 
-        // Auto-save full wave locally immediately
         saveWaveToHistory(book, insightRound, cards);
 
         document.getElementById('deckBookTitle').innerText = `${book.title} • W${insightRound}`;
@@ -2040,6 +2048,10 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
         renderDeckWaveBar();
         renderActiveCard();
         document.getElementById('deckSection').scrollIntoView({ behavior: 'smooth' });
+
+        if (result.partial) {
+          showToast(`Recovered ${cards.length} cards — tap ↻ New for more`);
+        }
       } catch (err) {
         alert('Error: ' + err.message);
       } finally {
@@ -2063,7 +2075,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
       lastActiveWordIdx = -1;
       userScrollPausedUntil = 0;
 
-      // Save this viewed insight card locally right as it appears
       recordViewedCard(currentBook, insightRound, activeCardIndex, card);
 
       document.getElementById('progressFill').style.width = `${((activeCardIndex + 1) / currentCards.length) * 100}%`;
@@ -2284,7 +2295,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
         }
         return;
       }
-      // Fallback: open standalone single card
       closeModals();
       currentBook = { title: v.book, author: v.author || 'Unknown' };
       currentCards = [{ title: v.tag, content: v.body, voice_style: v.voice_style || '' }];
@@ -2315,7 +2325,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
       ctx.font = '600 30px sans-serif';
       ctx.fillText(currentBook.title.toUpperCase().slice(0, 44), 80, 190);
 
-      // Wrap book-specific title cleanly on JPG
       ctx.fillStyle = MOODS[currentMood].accent;
       ctx.font = '700 42px sans-serif';
       const titleWords = (card.title || '').toUpperCase().split(/\s+/);
@@ -2416,7 +2425,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
       const softBgRgb = blendWithColor(accentRgb, [248, 245, 239], 0.085);
       const borderRgb = blendWithColor(accentRgb, [220, 215, 206], 0.35);
 
-      // Page 1: Soft Editorial Background + Border + Top Bar
       doc.setFillColor(softBgRgb[0], softBgRgb[1], softBgRgb[2]);
       doc.rect(0, 0, pageW, pageH, 'F');
 
@@ -2427,7 +2435,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
       doc.setLineWidth(1);
       doc.rect(22, 22, pageW - 44, pageH - 44, 'S');
 
-      // Page 1: Light Diagonal Watermark "SUAESTHETIC" (drawn behind text & dead-center)
       const wmText = 'SUAESTHETIC';
       const angleDeg = 40;
       const rad = (angleDeg * Math.PI) / 180;
@@ -2443,7 +2450,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
       doc.text(wmText, wmX, wmY, { angle: angleDeg });
       doc.restoreGraphicsState();
 
-      // Page 1: Header Block
       let y = 58;
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8.5);
@@ -2472,7 +2478,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
       doc.line(margin, y, pageW - margin, y);
       y += 26;
 
-      // Render All 8 Insight Cards
       currentCards.forEach((c, i) => {
         if (y > pageH - 110) { doc.addPage(); y = 56; }
         doc.setTextColor(20, 22, 28);
@@ -2500,7 +2505,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
         y += 16;
       });
 
-      // Subtle footers across all pages (drawn last at bottom margin only)
       const totalPages = doc.internal.getNumberOfPages();
       for (let pg = 1; pg <= totalPages; pg++) {
         doc.setPage(pg);
@@ -2574,7 +2578,6 @@ Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concr
         return;
       }
 
-      // History Tab (Clickable Waves stored locally offline)
       list.innerHTML = p.history.length
         ? p.history.map((h, hi) => {
             const waves = Array.isArray(h.waves) ? h.waves : [];
