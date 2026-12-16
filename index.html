@@ -486,8 +486,7 @@ Card 5: MIC-DROP QUOTE (One standout quote or takeaway to remember today.)
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }]
+            contents: [{ parts: [{ text: prompt }] }]
           })
         });
 
