@@ -35,7 +35,6 @@
       overflow-x: hidden;
     }
 
-    /* Header */
     header {
       display: flex;
       justify-content: space-between;
@@ -60,7 +59,6 @@
 
     .top-actions { display: flex; gap: 8px; }
 
-    /* Tactile 3D Pill Buttons */
     .pill-btn {
       background: linear-gradient(180deg, var(--surface-hi), var(--surface));
       border: 1px solid var(--border);
@@ -91,7 +89,6 @@
       align-items: center;
     }
 
-    /* 3D Mood Tiles */
     .mood-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -126,7 +123,6 @@
     .mood-title { font-weight: 600; font-size: 0.94rem; margin-bottom: 3px; }
     .mood-sub { font-size: 0.72rem; color: var(--muted); }
 
-    /* Recessed 3D Input */
     .search-row { margin-top: 14px; }
 
     input[type="text"], input[type="password"] {
@@ -147,7 +143,6 @@
       box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.75), 0 0 14px var(--glow);
     }
 
-    /* Recessed Segmented Depth Control */
     .depth-toggle {
       display: flex;
       background: #08090d;
@@ -179,7 +174,6 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
     }
 
-    /* 3D Primary Action Button */
     .primary-btn {
       width: 100%;
       margin-top: 14px;
@@ -204,7 +198,6 @@
       box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 4px 12px var(--glow);
     }
 
-    /* Book List */
     .book-list { display: flex; flex-direction: column; gap: 10px; }
 
     .book-item {
@@ -232,7 +225,6 @@
     .book-title { font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
     .book-author { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
 
-    /* Deck Header + Refresh Button */
     .deck-header {
       display: flex;
       justify-content: space-between;
@@ -266,7 +258,6 @@
 
     .refresh-btn:active { transform: scale(0.95); }
 
-    /* Progress Bar */
     .progress-track {
       width: 100%;
       height: 3px;
@@ -284,7 +275,6 @@
       transition: width 0.25s ease;
     }
 
-    /* 3D Swipeable Insight Deck */
     .deck-container {
       display: flex;
       overflow-x: auto;
@@ -362,7 +352,6 @@
 
     .save-btn:active { transform: scale(0.95); }
 
-    /* 3D Breathing Orb Loader */
     .loader {
       text-align: center;
       padding: 40px 16px;
@@ -385,7 +374,6 @@
       50% { transform: scale(1.12); opacity: 1; }
     }
 
-    /* Modals */
     .modal {
       position: fixed;
       inset: 0;
@@ -506,6 +494,12 @@
       shift:   { accent: '#fb7185', dark: '#e11d48', glow: 'rgba(251, 113, 133, 0.16)', query: 'behavioral psychology habits' }
     };
 
+    const MODEL_FALLBACKS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-2.5-flash-lite'
+    ];
+
     let currentMood = 'locked';
     let currentDepth = 'Exhaustive Deep Dive';
     let currentBook = null;
@@ -513,6 +507,7 @@
     let seenTitles = [];
 
     function haptic() { if (navigator.vibrate) navigator.vibrate(15); }
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
     function setMood(mood, el) {
       haptic();
@@ -623,6 +618,44 @@
       generateInsights(currentBook, true);
     }
 
+    async function callGeminiWithRetry(key, prompt, isRefresh) {
+      let lastError = 'Service busy. Please try again.';
+
+      for (const model of MODEL_FALLBACKS) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: isRefresh ? 0.85 : 0.7,
+                maxOutputTokens: 8192
+              }
+            })
+          });
+
+          const data = await res.json();
+          const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+          if (rawText) return rawText;
+
+          const errMsg = data.error?.message || `HTTP ${res.status}`;
+          lastError = errMsg;
+
+          // If server is overloaded/high demand, wait briefly and retry
+          if (res.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg)) {
+            showLoader(`High demand — retrying automatically (${model})...`);
+            await sleep(1500);
+            continue;
+          }
+          // Otherwise break to try the next fallback model
+          break;
+        }
+      }
+      throw new Error(lastError);
+    }
+
     async function generateInsights(book, isRefresh) {
       haptic();
       const key = localStorage.getItem('gemini_api_key');
@@ -668,23 +701,7 @@ Return a JSON array of EXACTLY 8 objects, each with non-empty "title" and "conte
         `;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: basePrompt }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: isRefresh ? 0.85 : 0.7,
-              maxOutputTokens: 8192
-            }
-          })
-        });
-
-        const data = await res.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
-        if (!rawText) throw new Error(data.error?.message || 'Empty response from Gemini.');
-
+        const rawText = await callGeminiWithRetry(key, basePrompt, isRefresh);
         const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
         const cards = JSON.parse(cleanJson);
         if (!Array.isArray(cards) || !cards.length) throw new Error('Unexpected response format.');
