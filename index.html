@@ -145,6 +145,27 @@
     }
     .primary-btn:active { transform: translateY(3px); }
 
+    /* Continue Reading Offline Banner */
+    .resume-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #131620, #0b0d12);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+    }
+    .resume-bar:active { transform: scale(0.99); }
+    .resume-meta { min-width: 0; flex: 1; }
+    .resume-kicker { font-size: 0.63rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-weight: 700; }
+    .resume-title { font-size: 0.86rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .resume-cta { font-size: 0.72rem; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+
     .book-list { display: flex; flex-direction: column; gap: 10px; }
     .book-item {
       background: linear-gradient(160deg, #141720, #0b0c10);
@@ -154,11 +175,31 @@
       padding: 14px 16px;
       cursor: pointer;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      overflow-wrap: break-word;
     }
     .book-item:active { transform: scale(0.98); border-color: var(--accent); }
-    .book-meta { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--accent); margin-bottom: 5px; }
-    .book-title { font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
-    .book-author { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .book-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.7rem; color: var(--accent); margin-bottom: 5px; }
+    .book-title { font-weight: 600; font-size: 0.94rem; line-height: 1.4; overflow-wrap: break-word; }
+    .book-author { font-size: 0.8rem; color: var(--muted); margin-top: 4px; line-height: 1.55; overflow-wrap: break-word; }
+
+    .profile-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .wave-chip {
+      background: #08090d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wave-chip.accent { border-color: var(--accent); color: var(--accent); }
+    .wave-chip:active { transform: scale(0.95); }
 
     /* Deck Header + Action Bar */
     .deck-header {
@@ -183,6 +224,29 @@
     }
     .mini-action:active { transform: scale(0.95); }
 
+    /* Optional Wave Switcher Strip inside Deck */
+    .deck-wave-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 8px;
+      scrollbar-width: none;
+    }
+    .deck-wave-bar::-webkit-scrollbar { display: none; }
+    .deck-wave-pill {
+      flex-shrink: 0;
+      background: #08090d;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .deck-wave-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(255, 255, 255, 0.05); }
+
     .progress-track { width: 100%; height: 3px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
     .progress-fill { height: 100%; width: 12.5%; background: var(--accent); box-shadow: 0 0 10px var(--accent); transition: width 0.25s ease; }
 
@@ -199,88 +263,28 @@
       box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.7);
     }
 
-    .voice-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .gender-switch {
-      display: flex;
-      background: #0e1015;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2px;
-      flex-shrink: 0;
-    }
-
+    .voice-bar { display: flex; align-items: center; gap: 8px; }
+    .gender-switch { display: flex; background: #0e1015; border: 1px solid var(--border); border-radius: 10px; padding: 2px; flex-shrink: 0; }
     .gender-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      background: transparent; border: none; color: var(--muted); padding: 6px 10px;
+      border-radius: 8px; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
     }
     .gender-btn.active { background: var(--accent); color: #050507; }
 
     .voice-select {
-      flex: 1;
-      min-width: 0;
-      background: #0e1015;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 8px;
-      border-radius: 10px;
-      font-size: 0.74rem;
-      font-weight: 500;
-      outline: none;
+      flex: 1; min-width: 0; background: #0e1015; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 8px; border-radius: 10px; font-size: 0.74rem; font-weight: 500; outline: none;
     }
     .voice-select:focus { border-color: var(--accent); }
 
-    .anim-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding-top: 2px;
-    }
-
-    .anim-label {
-      font-size: 0.65rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      flex-shrink: 0;
-    }
-
-    .anim-switch {
-      display: flex;
-      gap: 4px;
-      flex: 1;
-    }
-
+    .anim-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 2px; }
+    .anim-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; flex-shrink: 0; }
+    .anim-switch { display: flex; gap: 4px; flex: 1; }
     .anim-btn {
-      flex: 1;
-      background: #0e1015;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 4px 6px;
-      border-radius: 8px;
-      font-size: 0.68rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      flex: 1; background: #0e1015; border: 1px solid var(--border); color: var(--muted);
+      padding: 4px 6px; border-radius: 8px; font-size: 0.68rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
     }
-    .anim-btn.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(255, 255, 255, 0.05);
-      box-shadow: 0 0 10px var(--glow);
-    }
+    .anim-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(255, 255, 255, 0.05); box-shadow: 0 0 10px var(--glow); }
 
     .swipe-hint {
       text-align: center;
@@ -301,7 +305,7 @@
     .insight-card {
       position: relative;
       width: 100%;
-      height: clamp(390px, 61vh, 570px);
+      height: clamp(410px, 62vh, 580px);
       background: linear-gradient(155deg, #171a24 0%, #0b0d13 100%);
       border: 1px solid var(--border);
       border-top: 2px solid var(--accent);
@@ -326,67 +330,30 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
-    /* Live Shimmering Audio Progress Beam at Top Edge */
     .tts-progress-line {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: var(--tts-progress);
+      position: absolute; top: 0; left: 0; height: 3px; width: var(--tts-progress);
       background: linear-gradient(90deg, var(--accent-dark), var(--accent), #ffffff, var(--accent));
-      background-size: 200% 100%;
-      box-shadow: 0 0 14px var(--accent);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-      z-index: 4;
+      background-size: 200% 100%; box-shadow: 0 0 14px var(--accent); opacity: 0;
+      transition: opacity 0.25s ease; pointer-events: none; z-index: 4;
     }
-    .insight-card.tts-running .tts-progress-line {
-      opacity: 1;
-      animation: beamShimmer 1.8s linear infinite;
-    }
-    @keyframes beamShimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
+    .insight-card.tts-running .tts-progress-line { opacity: 1; animation: beamShimmer 1.8s linear infinite; }
+    @keyframes beamShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-    /* Swipe Edge Stamps */
     .swipe-badge {
-      position: absolute;
-      top: 18px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 10;
-      transition: opacity 0.12s ease;
+      position: absolute; top: 18px; padding: 6px 12px; border-radius: 10px;
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      opacity: 0; pointer-events: none; z-index: 10; transition: opacity 0.12s ease;
     }
-    .swipe-badge.save {
-      left: 16px;
-      color: #34d399;
-      border: 2px solid #34d399;
-      background: rgba(6, 78, 59, 0.78);
-      transform: rotate(-8deg);
-    }
-    .swipe-badge.next {
-      right: 16px;
-      color: #f3f4f6;
-      border: 2px solid rgba(255, 255, 255, 0.65);
-      background: rgba(17, 24, 39, 0.82);
-      transform: rotate(8deg);
-    }
+    .swipe-badge.save { left: 16px; color: #34d399; border: 2px solid #34d399; background: rgba(6, 78, 59, 0.84); transform: rotate(-8deg); }
+    .swipe-badge.next { right: 16px; color: #f3f4f6; border: 2px solid rgba(255, 255, 255, 0.65); background: rgba(17, 24, 39, 0.86); transform: rotate(8deg); }
 
     .card-top-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
-      flex-shrink: 0;
+      margin-bottom: 12px;
+      flex: 0 0 auto;
     }
 
     .tone-pill {
@@ -434,7 +401,7 @@
     /* Scrollable Reading Viewport inside Flex Card */
     .card-scroll-wrap {
       position: relative;
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-height: 0;
       display: flex;
       flex-direction: column;
@@ -444,11 +411,9 @@
     .card-scroll-wrap::after {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 36px;
-      background: linear-gradient(to bottom, rgba(11, 13, 19, 0), rgba(11, 13, 19, 0.95));
+      left: 0; right: 0; bottom: 0;
+      height: 32px;
+      background: linear-gradient(to bottom, rgba(11, 13, 19, 0), rgba(11, 13, 19, 0.96));
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.2s ease;
@@ -456,13 +421,13 @@
     .card-scroll-wrap.has-more::after { opacity: 1; }
 
     .card-scroll {
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       touch-action: pan-y;
-      padding: 4px 6px 28px 2px;
+      padding: 4px 8px 46px 4px;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
     }
@@ -471,90 +436,95 @@
     .card-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 99px; }
 
     .follow-pill {
-      position: absolute;
-      right: 8px;
-      bottom: 10px;
-      z-index: 6;
-      background: var(--surface-hi);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(6px);
-      transition: all 0.2s ease;
+      position: absolute; right: 8px; bottom: 10px; z-index: 6;
+      background: rgba(22, 25, 34, 0.95); border: 1px solid var(--accent); color: var(--accent);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.8); cursor: pointer;
+      opacity: 0; pointer-events: none; transform: translateY(6px); transition: all 0.2s ease;
     }
     .follow-pill.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
 
+    /* Overlap-Free Card Heading & Paragraph Layout */
     .card-tag {
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       text-transform: uppercase;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.05em;
+      word-spacing: 0.06em;
       color: var(--accent);
       font-weight: 800;
-      margin-bottom: 12px;
-      line-height: 1.45;
+      margin-bottom: 14px;
+      line-height: 1.55;
+      overflow-wrap: break-word;
     }
 
     .card-body {
-      font-size: 0.98rem;
-      line-height: 1.72;
+      font-size: 0.96rem;
+      line-height: 1.9;
+      word-spacing: 0.02em;
       color: #e5e7eb;
+      overflow-wrap: break-word;
     }
 
-    .tts-para { margin-bottom: 11px; }
-    .tts-para.is-bullet { padding-left: 14px; text-indent: -12px; }
-    .tts-bullet { color: var(--accent); font-weight: 700; user-select: none; }
+    .tts-para {
+      margin-bottom: 13px;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    /* Flex bullets prevent text-indent overlap on Android Chrome */
+    .tts-para.is-bullet {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding-left: 2px;
+    }
+    .tts-bullet {
+      color: var(--accent);
+      font-weight: 800;
+      flex: 0 0 auto;
+      line-height: 1.9;
+      user-select: none;
+    }
+    .tts-para-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
 
     /* ============================================================
-       Kinetic TTS Word Animations (Zero Layout Shift)
+       Kinetic TTS Word Animations (Pure Inline — Zero Overlap)
        ============================================================ */
     .tts-word {
-      display: inline-block;
-      padding: 0 2px;
-      margin: 0 -2px;
-      border-radius: 6px;
+      display: inline;
+      padding: 0;
+      margin: 0;
+      border-radius: 5px;
       cursor: pointer;
-      position: relative;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
       transition:
         color 0.14s ease,
         opacity 0.16s ease,
-        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
         background-color 0.14s ease,
         box-shadow 0.14s ease,
         text-shadow 0.14s ease;
     }
 
+    .tts-running .tts-word {
+      padding: 1px 2px;
+    }
+
     /* STYLE 1: GLOW (Luminous Kinetic Aura) */
-    .tts-running[data-anim="glow"] .tts-word.upcoming {
-      opacity: 0.42;
-      color: #d1d5db;
-    }
-    .tts-running[data-anim="glow"] .tts-word.spoken {
-      opacity: 0.95;
-      color: #f9fafb;
-    }
-    .tts-running[data-anim="glow"] .tts-word.near {
-      opacity: 0.8;
-      color: #f3f4f6;
-      text-shadow: 0 0 8px var(--glow);
-    }
+    .tts-running[data-anim="glow"] .tts-word.upcoming { opacity: 0.44; color: #d1d5db; }
+    .tts-running[data-anim="glow"] .tts-word.spoken { opacity: 0.96; color: #f9fafb; }
+    .tts-running[data-anim="glow"] .tts-word.near { opacity: 0.84; color: #f3f4f6; text-shadow: 0 0 8px var(--glow); }
     .tts-running[data-anim="glow"] .tts-word.active {
       opacity: 1;
       color: #ffffff;
-      background: linear-gradient(120deg, var(--glow), rgba(255, 255, 255, 0.14), var(--glow));
-      box-shadow:
-        0 0 0 1px var(--accent),
-        0 0 calc(10px + (var(--tts-energy) * 14px)) var(--glow),
-        0 4px 12px rgba(0, 0, 0, 0.55);
-      text-shadow: 0 0 12px var(--accent), 0 1px 2px rgba(0, 0, 0, 0.9);
-      transform: scale(1.07) translateY(-1px);
-      z-index: 2;
+      background-color: var(--glow);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 calc(8px + (var(--tts-energy) * 12px)) var(--glow);
+      text-shadow: 0 0 12px var(--accent);
       animation: wordAuraPop 0.95s ease-in-out infinite alternate;
     }
     @keyframes wordAuraPop {
@@ -562,61 +532,36 @@
       100% { filter: brightness(1.22); }
     }
 
-    /* STYLE 2: BEAM (Karaoke Sweep Underline + Wave Lift) */
-    .tts-running[data-anim="beam"] .tts-word.upcoming {
-      opacity: 0.52;
-    }
-    .tts-running[data-anim="beam"] .tts-word.spoken {
-      opacity: 0.96;
-      color: #f9fafb;
-    }
-    .tts-running[data-anim="beam"] .tts-word.near {
-      opacity: 0.88;
-      transform: translateY(-0.5px);
-      color: #ffffff;
-    }
+    /* STYLE 2: BEAM (Sweeping Underline Glow) */
+    .tts-running[data-anim="beam"] .tts-word.upcoming { opacity: 0.54; }
+    .tts-running[data-anim="beam"] .tts-word.spoken { opacity: 0.96; color: #f9fafb; }
+    .tts-running[data-anim="beam"] .tts-word.near { opacity: 0.88; color: #ffffff; }
     .tts-running[data-anim="beam"] .tts-word.active {
       opacity: 1;
       color: var(--accent);
-      transform: scale(1.06) translateY(-2px);
-      text-shadow: 0 0 14px var(--glow);
+      text-shadow: 0 0 12px var(--glow);
       background-image: linear-gradient(90deg, transparent, var(--accent), #ffffff, var(--accent), transparent);
       background-repeat: no-repeat;
       background-position: 0 100%;
       background-size: 100% 2.5px;
-      animation: beamTextSweep 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      z-index: 2;
+      animation: beamTextSweep 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes beamTextSweep {
-      0% { background-size: 10% 2.5px; }
+      0% { background-size: 12% 2.5px; }
       100% { background-size: 100% 2.5px; }
     }
 
-    /* STYLE 3: FOCUS (Teleprompter Spotlight Reveal) */
-    .tts-running[data-anim="focus"] .tts-word.upcoming {
-      opacity: 0.22;
-      filter: blur(0.4px);
-    }
-    .tts-running[data-anim="focus"] .tts-word.spoken {
-      opacity: 0.9;
-      color: #f3f4f6;
-      filter: blur(0);
-    }
-    .tts-running[data-anim="focus"] .tts-word.near {
-      opacity: 0.62;
-      filter: blur(0);
-    }
+    /* STYLE 3: FOCUS (Crisp Teleprompter Spotlight — No Blur Bleed) */
+    .tts-running[data-anim="focus"] .tts-word.upcoming { opacity: 0.28; }
+    .tts-running[data-anim="focus"] .tts-word.spoken { opacity: 0.92; color: #f3f4f6; }
+    .tts-running[data-anim="focus"] .tts-word.near { opacity: 0.68; }
     .tts-running[data-anim="focus"] .tts-word.active {
       opacity: 1;
       color: #ffffff;
-      filter: blur(0);
-      transform: scale(1.08) translateY(-1px);
-      text-shadow: 0 0 14px var(--accent), 0 0 24px var(--glow);
-      border-bottom: 2px solid var(--accent);
-      z-index: 2;
+      text-shadow: 0 0 12px var(--accent), 0 0 22px var(--glow);
+      box-shadow: inset 0 -2px 0 var(--accent);
     }
 
-    /* Keep heading words crisp white/accent while active */
     .tts-running .card-tag .tts-word.upcoming { color: var(--accent); opacity: 0.45; }
     .tts-running .card-tag .tts-word.spoken { color: var(--accent); opacity: 1; }
     .tts-running .card-tag .tts-word.active { color: #ffffff; }
@@ -629,7 +574,7 @@
       padding-top: 10px;
       border-top: 1px solid var(--border);
       gap: 6px;
-      flex-shrink: 0;
+      flex: 0 0 auto;
     }
 
     .nav-btn {
@@ -646,22 +591,10 @@
     .nav-btn:active { transform: scale(0.95); }
 
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--accent);
-      color: #050507;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 200;
-      max-width: 90vw;
-      text-align: center;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--accent); color: #050507; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: all 0.25s ease; z-index: 200; max-width: 90vw; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -686,13 +619,13 @@
     }
     .modal-box h3 { margin-bottom: 10px; font-size: 1.05rem; }
 
-    .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
-    .stat-box { background: #08090d; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
-    .stat-num { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
-    .stat-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .profile-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .stat-box { background: #08090d; border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .stat-num { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
     .tab-row { display: flex; gap: 6px; margin-bottom: 12px; }
-    .tab-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: #08090d; color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .tab-btn { flex: 1; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border); background: #08090d; color: var(--muted); font-size: 0.74rem; font-weight: 600; cursor: pointer; }
     .tab-btn.active { border-color: var(--accent); color: var(--accent); background: var(--surface-hi); }
   </style>
 </head>
@@ -701,7 +634,7 @@
   <header>
     <div class="brand">
       <h1>MindLib</h1>
-      <span class="badge">40M+ Books • 4 Libraries</span>
+      <span class="badge">40M+ Books • SUAESTHETIC</span>
     </div>
     <div class="top-actions">
       <button class="pill-btn" onclick="openProfile()">Profile (<span id="vaultCount">0</span>)</button>
@@ -741,6 +674,14 @@
 
   <button class="primary-btn" onclick="searchAllLibraries()">Explore Popular Books</button>
 
+  <div id="resumeBar" class="resume-bar" onclick="openHistoryBook(0)">
+    <div class="resume-meta">
+      <div class="resume-kicker">Continue Saved Deck</div>
+      <div id="resumeTitle" class="resume-title"></div>
+    </div>
+    <div class="resume-cta">Open →</div>
+  </div>
+
   <div id="loader" class="loader">
     <div class="pulse-orb"></div>
     <div id="loaderText" style="font-size:0.86rem; color:var(--muted);">Scanning 40M+ records...</div>
@@ -759,9 +700,9 @@
         <button class="mini-action" onclick="refreshInsights()">↻ New</button>
       </div>
     </div>
+    <div id="deckWaveBar" class="deck-wave-bar"></div>
     <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
 
-    <!-- Male / Female Voice + Kinetic Text Animation Controls -->
     <div class="voice-panel">
       <div class="voice-bar">
         <div class="gender-switch">
@@ -780,7 +721,7 @@
       </div>
     </div>
 
-    <div class="swipe-hint">↕ Scroll to Read &nbsp;•&nbsp; ← Next Card &nbsp;•&nbsp; Save → &nbsp;•&nbsp; Tap word to seek</div>
+    <div class="swipe-hint">↕ Scroll to Read &nbsp;•&nbsp; ← Next &nbsp;•&nbsp; Save → &nbsp;•&nbsp; Tap word to seek</div>
     <div id="cardStage" class="card-stage"></div>
   </div>
 
@@ -807,19 +748,21 @@
       </div>
 
       <div class="profile-stats">
-        <div class="stat-box"><div class="stat-num" id="statSaved">0</div><div class="stat-lbl">Saved Insights</div></div>
-        <div class="stat-box"><div class="stat-num" id="statHistory">0</div><div class="stat-lbl">Books Explored</div></div>
+        <div class="stat-box"><div class="stat-num" id="statSaved">0</div><div class="stat-lbl">Saved</div></div>
+        <div class="stat-box"><div class="stat-num" id="statViewed">0</div><div class="stat-lbl">Viewed</div></div>
+        <div class="stat-box"><div class="stat-num" id="statHistory">0</div><div class="stat-lbl">Books</div></div>
       </div>
 
       <div class="tab-row">
-        <button id="tabSaved" class="tab-btn active" onclick="switchProfileTab('saved')">Right-Swiped</button>
+        <button id="tabSaved" class="tab-btn active" onclick="switchProfileTab('saved')">Saved</button>
+        <button id="tabViewed" class="tab-btn" onclick="switchProfileTab('viewed')">Viewed</button>
         <button id="tabHistory" class="tab-btn" onclick="switchProfileTab('history')">History</button>
       </div>
 
       <div id="profileList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
 
       <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <button class="pill-btn" style="flex:1;" onclick="exportProfileJSON()">Backup Profile</button>
+        <button class="pill-btn" style="flex:1;" onclick="exportProfileJSON()">Backup JSON</button>
         <button class="pill-btn" style="flex:1;" onclick="document.getElementById('importFile').click()">Restore</button>
         <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importProfileJSON(event)" />
       </div>
@@ -853,6 +796,9 @@
       ]
     };
 
+    const MAX_HISTORY_BOOKS = 25;
+    const MAX_VIEWED_CARDS = 120;
+
     let currentMood = 'locked';
     let currentDepth = 'Exhaustive Deep Dive';
     let currentBook = null;
@@ -864,10 +810,10 @@
 
     // --- TTS & Word Sync State ---
     const ttsAudio = new Audio();
-    const audioCache = new Map(); // cacheKey -> { url, wavBlob, timeline, energyBins, duration }
+    const audioCache = new Map();
     let audioDecodeCtx = null;
-    let ttsState = 'idle'; // 'idle' | 'loading' | 'playing'
-    let ttsEngine = 'none'; // 'gemini' | 'browser' | 'none'
+    let ttsState = 'idle';
+    let ttsEngine = 'none';
     let activeSpeechId = 0;
     let syncRafId = null;
     let activeTokens = [];
@@ -943,23 +889,211 @@
       showToast(`Selected ${chosen}`);
     }
 
-    // --- Local Profile Storage ---
+    // --- Local Profile, History Waves & Viewed Insights Storage ---
     function getProfile() {
-      const saved = JSON.parse(localStorage.getItem('mindlib_profile') || 'null');
-      if (saved) return saved;
+      try {
+        const saved = JSON.parse(localStorage.getItem('mindlib_profile') || 'null');
+        if (saved) {
+          if (!Array.isArray(saved.saved)) saved.saved = [];
+          if (!Array.isArray(saved.viewed)) saved.viewed = [];
+          if (!Array.isArray(saved.history)) saved.history = [];
+          return saved;
+        }
+      } catch {}
       const oldVault = JSON.parse(localStorage.getItem('mind_vault') || '[]');
-      const fresh = { name: 'Reader', saved: oldVault, history: [] };
-      localStorage.setItem('mindlib_profile', JSON.stringify(fresh));
+      const fresh = { name: 'Reader', saved: Array.isArray(oldVault) ? oldVault : [], viewed: [], history: [] };
+      saveProfile(fresh);
       return fresh;
     }
 
     function saveProfile(p) {
-      localStorage.setItem('mindlib_profile', JSON.stringify(p));
+      try {
+        localStorage.setItem('mindlib_profile', JSON.stringify(p));
+      } catch {
+        // Gracefully trim oldest non-saved records if localStorage approaches capacity
+        while (p.history.length > 5) {
+          p.history.pop();
+          if (p.viewed.length > 40) p.viewed = p.viewed.slice(0, p.viewed.length - 10);
+          try {
+            localStorage.setItem('mindlib_profile', JSON.stringify(p));
+            break;
+          } catch {}
+        }
+      }
       updateCounts();
+      renderResumeBar();
     }
 
     function updateCounts() {
-      document.getElementById('vaultCount').innerText = getProfile().saved.length;
+      const p = getProfile();
+      document.getElementById('vaultCount').innerText = p.saved.length;
+    }
+
+    function findHistoryIndex(p, book) {
+      const t = String(book?.title || '').trim().toLowerCase();
+      const a = String(book?.author || '').trim().toLowerCase();
+      return p.history.findIndex(h =>
+        String(h.title || '').trim().toLowerCase() === t &&
+        String(h.author || '').trim().toLowerCase() === a
+      );
+    }
+
+    function saveWaveToHistory(book, waveNum, cards) {
+      const p = getProfile();
+      const nowStr = new Date().toLocaleDateString();
+      let idx = findHistoryIndex(p, book);
+      let entry;
+
+      if (idx !== -1) {
+        entry = p.history.splice(idx, 1)[0];
+        if (!Array.isArray(entry.waves)) entry.waves = [];
+      } else {
+        entry = {
+          title: book.title,
+          author: book.author || 'Unknown',
+          mood: currentMood,
+          depth: currentDepth,
+          date: nowStr,
+          waves: []
+        };
+      }
+
+      entry.mood = currentMood;
+      entry.depth = currentDepth;
+      entry.date = nowStr;
+      entry.updatedAt = Date.now();
+
+      const existingWaveIdx = entry.waves.findIndex(w => w.wave === waveNum);
+      const waveRecord = {
+        wave: waveNum,
+        date: nowStr,
+        lastCardIdx: 0,
+        cards: cards.map(c => ({
+          title: c.title,
+          content: c.content,
+          voice_style: c.voice_style || ''
+        }))
+      };
+
+      if (existingWaveIdx !== -1) entry.waves[existingWaveIdx] = waveRecord;
+      else entry.waves.push(waveRecord);
+
+      p.history.unshift(entry);
+      if (p.history.length > MAX_HISTORY_BOOKS) p.history = p.history.slice(0, MAX_HISTORY_BOOKS);
+      saveProfile(p);
+    }
+
+    function recordViewedCard(book, waveNum, cardIdx, card) {
+      if (!book || !card) return;
+      const p = getProfile();
+      const nowStr = new Date().toLocaleDateString();
+      const titleKey = String(card.title || '').trim().toLowerCase();
+      const bookKey = String(book.title || '').trim().toLowerCase();
+
+      // Update last read card index on the book's wave record
+      const hIdx = findHistoryIndex(p, book);
+      if (hIdx !== -1 && Array.isArray(p.history[hIdx].waves)) {
+        const wRec = p.history[hIdx].waves.find(w => w.wave === waveNum);
+        if (wRec) {
+          wRec.lastCardIdx = cardIdx;
+          if (!Array.isArray(wRec.readIndices)) wRec.readIndices = [];
+          if (!wRec.readIndices.includes(cardIdx)) wRec.readIndices.push(cardIdx);
+        }
+      }
+
+      // Deduplicate & push most recently viewed card to top
+      p.viewed = p.viewed.filter(v =>
+        !(String(v.book || '').trim().toLowerCase() === bookKey &&
+          v.wave === waveNum &&
+          String(v.tag || '').trim().toLowerCase() === titleKey)
+      );
+
+      p.viewed.unshift({
+        book: book.title,
+        author: book.author || 'Unknown',
+        wave: waveNum,
+        cardIdx,
+        tag: card.title,
+        body: card.content,
+        voice_style: card.voice_style || '',
+        mood: currentMood,
+        date: nowStr
+      });
+
+      if (p.viewed.length > MAX_VIEWED_CARDS) p.viewed = p.viewed.slice(0, MAX_VIEWED_CARDS);
+      saveProfile(p);
+    }
+
+    function renderResumeBar() {
+      const bar = document.getElementById('resumeBar');
+      const titleEl = document.getElementById('resumeTitle');
+      if (!bar || !titleEl) return;
+      const p = getProfile();
+      const firstValid = p.history.find(h => Array.isArray(h.waves) && h.waves.some(w => Array.isArray(w.cards) && w.cards.length));
+      if (!firstValid) {
+        bar.style.display = 'none';
+        return;
+      }
+      const firstIdx = p.history.indexOf(firstValid);
+      const lastWave = firstValid.waves[firstValid.waves.length - 1];
+      titleEl.innerText = `${firstValid.title} • W${lastWave.wave} (${lastWave.cards.length} cards)`;
+      bar.onclick = () => openHistoryBook(firstIdx, firstValid.waves.length - 1);
+      bar.style.display = 'flex';
+    }
+
+    function renderDeckWaveBar() {
+      const bar = document.getElementById('deckWaveBar');
+      if (!bar || !currentBook) return;
+      const p = getProfile();
+      const hIdx = findHistoryIndex(p, currentBook);
+      if (hIdx === -1 || !Array.isArray(p.history[hIdx].waves) || p.history[hIdx].waves.length <= 1) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      const waves = p.history[hIdx].waves;
+      bar.innerHTML = waves.map((w, wi) =>
+        `<button class="deck-wave-pill${w.wave === insightRound ? ' active' : ''}" onclick="openHistoryBook(${hIdx}, ${wi})">Wave ${w.wave} (${w.cards.length})</button>`
+      ).join('');
+      bar.style.display = 'flex';
+    }
+
+    function openHistoryBook(historyIdx, wavePos = null) {
+      haptic();
+      stopAudio();
+      const p = getProfile();
+      const entry = p.history[historyIdx];
+      if (!entry || !Array.isArray(entry.waves) || !entry.waves.length) {
+        showToast('No saved cards for this book');
+        return;
+      }
+      const targetPos = (wavePos !== null && entry.waves[wavePos]) ? wavePos : entry.waves.length - 1;
+      const waveRec = entry.waves[targetPos];
+      if (!waveRec || !Array.isArray(waveRec.cards) || !waveRec.cards.length) {
+        showToast('Wave has no saved cards');
+        return;
+      }
+
+      closeModals();
+      applyMoodTheme(entry.mood && MOODS[entry.mood] ? entry.mood : currentMood);
+
+      currentBook = { title: entry.title, author: entry.author || 'Unknown' };
+      currentCards = waveRec.cards.map(c => ({
+        title: c.title,
+        content: c.content,
+        voice_style: c.voice_style || ''
+      }));
+      insightRound = waveRec.wave || 1;
+      seenTitles = entry.waves.flatMap(w => (w.cards || []).map(c => c.title)).filter(Boolean);
+      activeCardIndex = Math.min(waveRec.lastCardIdx || 0, currentCards.length - 1);
+
+      document.getElementById('deckBookTitle').innerText = `${currentBook.title} • W${insightRound}`;
+      document.getElementById('deckSection').style.display = 'block';
+      syncVoiceUI();
+      renderDeckWaveBar();
+      renderActiveCard();
+      document.getElementById('deckSection').scrollIntoView({ behavior: 'smooth' });
+      showToast(`Loaded locally • Wave ${insightRound}`);
     }
 
     function haptic() { if (navigator.vibrate) navigator.vibrate(15); }
@@ -971,6 +1105,18 @@
       t.classList.add('show');
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function applyMoodTheme(mood) {
+      if (!MOODS[mood]) return;
+      currentMood = mood;
+      const mapOrder = ['locked', 'calm', 'curious', 'shift'];
+      document.querySelectorAll('.mood-card').forEach((c, idx) => {
+        c.classList.toggle('active', mapOrder[idx] === mood);
+      });
+      document.documentElement.style.setProperty('--accent', MOODS[mood].accent);
+      document.documentElement.style.setProperty('--accent-dark', MOODS[mood].dark);
+      document.documentElement.style.setProperty('--glow', MOODS[mood].glow);
     }
 
     function setMood(mood, el) {
@@ -1007,19 +1153,17 @@
         .trim();
     }
 
+    function sanitizeCardTitle(rawTitle, fallback) {
+      let t = cleanDisplayText(rawTitle || '');
+      t = t.replace(/^(?:card\s*\d+\s*[:\-–—.]\s*|\d+[.)]\s*|title\s*[:\-–—]\s*)/i, '').trim();
+      t = t.replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
+      return t || fallback;
+    }
+
     function getCardToneStyle(card) {
       if (card && card.voice_style && String(card.voice_style).trim()) {
         return String(card.voice_style).trim();
       }
-      const title = (card?.title || '').toUpperCase();
-      if (title.includes('HOOK')) return 'gripping, provocative, deliberate pacing with emphasis on key contrasts';
-      if (title.includes('THESIS') || title.includes('BIG IDEA')) return 'authoritative, clear, and deeply engaging like a master lecturer';
-      if (title.includes('MAP') || title.includes('CHAPTER')) return 'structured, crisp, steady and informative cadence';
-      if (title.includes('FRAMEWORK') || title.includes('APPLICATION')) return 'confident, practical, focused and energizing';
-      if (title.includes('CASE') || title.includes('ANECDOTE') || title.includes('EVIDENCE')) return 'vivid storytelling tone, warm and curious, building intrigue';
-      if (title.includes('QUOTE') || title.includes('PLAYBOOK')) return 'intimate, reflective, unhurried, and resonant';
-      if (title.includes('PARADOX') || title.includes('HIDDEN') || title.includes('SUBTEXT')) return 'thoughtful, slightly conspiratorial, incisive and calm';
-
       const moodFallback = {
         locked: 'sharp, commanding, focused, measured pace',
         calm: 'calm, serene, unhurried, warm and reflective',
@@ -1059,7 +1203,8 @@
       let titleHtml = '';
       let bodyHtml = '';
 
-      const titleText = cleanDisplayText(card.title || `INSIGHT ${activeCardIndex + 1}`);
+      const fallbackLabel = `${currentBook?.title || 'Book'} — ${activeCardIndex + 1}`;
+      const titleText = sanitizeCardTitle(card.title, fallbackLabel);
       const titleWords = titleText.split(/\s+/).filter(Boolean);
       titleWords.forEach((w, i) => {
         const isLast = i === titleWords.length - 1;
@@ -1067,7 +1212,7 @@
         const charStart = verbatim.length;
         verbatim += w;
         const charEnd = verbatim.length;
-        if (i < titleWords.length - 1) verbatim += ' ';
+        if (!isLast) verbatim += ' ';
         const idx = tokens.length;
         tokens.push({ idx, word: w, weight: estimateWordWeight(w), pauseAfter: pause, isSentEnd, charStart, charEnd, startSec: 0, endSec: 0, el: null });
         titleHtml += `<span class="tts-word" data-widx="${idx}">${escapeHtml(w)}</span>${isLast ? '' : ' '}`;
@@ -1075,16 +1220,20 @@
       if (titleText && !/[.!?]$/.test(titleText)) verbatim += '.';
       verbatim += '\n\n';
 
-      const rawLines = String(card.content || '').split(/\n+/);
-      rawLines.forEach((rawLine, lineIdx) => {
-        const trimmed = rawLine.trim();
-        if (!trimmed) return;
+      // Split inline bullets safely onto their own lines so text never bunches together
+      const normalizedContent = String(card.content || '')
+        .replace(/([^\n])\s*([•▪▸])\s+/g, '$1\n$2 ')
+        .split(/\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      normalizedContent.forEach((trimmed, lineIdx) => {
         const isBullet = /^(?:[•▪▸]|[-–—])\s+/.test(trimmed);
         const stripped = cleanDisplayText(trimmed.replace(/^(?:[•▪▸]|[-–—])\s+/, ''));
         if (!stripped) return;
 
         const words = stripped.split(/\s+/).filter(Boolean);
-        let pHtml = isBullet ? '<span class="tts-bullet">• </span>' : '';
+        let textHtml = '';
 
         words.forEach((w, wi) => {
           const isLastInPara = wi === words.length - 1;
@@ -1095,11 +1244,15 @@
           if (!isLastInPara) verbatim += ' ';
           const idx = tokens.length;
           tokens.push({ idx, word: w, weight: estimateWordWeight(w), pauseAfter: pause, isSentEnd, charStart, charEnd, startSec: 0, endSec: 0, el: null });
-          pHtml += `<span class="tts-word" data-widx="${idx}">${escapeHtml(w)}</span>${isLastInPara ? '' : ' '}`;
+          textHtml += `<span class="tts-word" data-widx="${idx}">${escapeHtml(w)}</span>${isLastInPara ? '' : ' '}`;
         });
 
-        if (lineIdx < rawLines.length - 1) verbatim += '.\n';
-        bodyHtml += `<p class="tts-para${isBullet ? ' is-bullet' : ''}">${pHtml}</p>`;
+        if (lineIdx < normalizedContent.length - 1) verbatim += '.\n';
+        if (isBullet) {
+          bodyHtml += `<div class="tts-para is-bullet"><span class="tts-bullet">•</span><span class="tts-para-text">${textHtml}</span></div>`;
+        } else {
+          bodyHtml += `<p class="tts-para">${textHtml}</p>`;
+        }
       });
 
       return { tokens, verbatim: verbatim.replace(/\.{2,}\n/g, '.\n').trim(), titleHtml, bodyHtml };
@@ -1174,7 +1327,6 @@
         const sr = audioBuf.sampleRate;
         const dur = audioBuf.duration;
 
-        // 20ms RMS envelope for pause/speech detection
         const hop = Math.max(1, Math.floor(sr * 0.02));
         const frameCount = Math.floor(chan.length / hop);
         const rmsArr = new Float32Array(frameCount);
@@ -1192,7 +1344,6 @@
           if (rms > peakRms) peakRms = rms;
         }
 
-        // 20 Hz normalized energy array (for reactive glow)
         const binSize = Math.max(1, Math.floor(sr * 0.05));
         const binCount = Math.ceil(chan.length / binSize);
         const energyBins = new Float32Array(binCount);
@@ -1214,7 +1365,6 @@
         const speechStart = Math.max(0, firstVoice * 0.02 - 0.03);
         const speechEnd = Math.min(dur, Math.max(speechStart + 0.3, (lastVoice + 1) * 0.02 + 0.05));
 
-        // Collect internal silence gaps >= 0.16s (8 frames)
         const gaps = [];
         let runStart = -1;
         for (let f = firstVoice; f <= lastVoice; f++) {
@@ -1231,7 +1381,6 @@
           }
         }
 
-        // Cumulative text weight & sentence boundaries
         const cumAfter = [];
         let totalW = 0;
         const sentEnds = [];
@@ -1242,7 +1391,6 @@
         });
         totalW = Math.max(0.01, totalW);
 
-        // Monotonic snapping of sentence boundaries to detected silence gaps
         const anchors = [{ tokenIdx: -1, time: speechStart }];
         let lastGapIdx = -1;
         const speechSpan = speechEnd - speechStart;
@@ -1271,7 +1419,6 @@
         });
         anchors.push({ tokenIdx: tokens.length - 1, time: speechEnd });
 
-        // Map words proportionally inside each locked sentence segment
         const timeline = new Array(tokens.length);
         for (let a = 0; a < anchors.length - 1; a++) {
           const fromIdx = anchors[a].tokenIdx + 1;
@@ -1319,9 +1466,6 @@
       return ans;
     }
 
-    // ============================================================
-    // Kinetic Word Class Sync & Smooth Auto-Scroll
-    // ============================================================
     function setCardRunningVisual(running) {
       const cardEl = document.querySelector('#cardStage .insight-card');
       if (!cardEl) return;
@@ -1357,7 +1501,6 @@
         applyWordHighlightFull(idx);
         return;
       }
-      // O(1) incremental class swap for 120Hz fluidity
       const prev = lastActiveWordIdx;
       const oldRangeStart = Math.max(0, Math.min(prev, idx) - 2);
       const oldRangeEnd = Math.min(activeTokens.length - 1, Math.max(prev, idx) + 2);
@@ -1442,8 +1585,7 @@
             const bIdx = Math.min(bins.length - 1, Math.max(0, Math.floor(t * 20)));
             cardEl.style.setProperty('--tts-energy', bins[bIdx].toFixed(2));
           } else {
-            const pulse = 0.4 + 0.35 * Math.sin(t * 8);
-            cardEl.style.setProperty('--tts-energy', pulse.toFixed(2));
+            cardEl.style.setProperty('--tts-energy', (0.4 + 0.35 * Math.sin(t * 8)).toFixed(2));
           }
         }
         syncRafId = requestAnimationFrame(tick);
@@ -1469,9 +1611,6 @@
       if (ttsState === 'idle') showToast('Tap ▶ Listen first to sync & seek');
     }
 
-    // ============================================================
-    // Gemini 3.8 TTS Fetch + Browser Fallback
-    // ============================================================
     async function fetchGeminiTtsAudio(key, verbatimText, voiceName, toneStyle) {
       let lastErr = 'TTS request failed';
       for (const model of TTS_MODELS) {
@@ -1481,16 +1620,11 @@
           body: JSON.stringify({
             contents: [{
               role: 'user',
-              parts: [{
-                text: verbatimText,
-                speechMetadata: { style: toneStyle }
-              }]
+              parts: [{ text: verbatimText, speechMetadata: { style: toneStyle } }]
             }],
             generationConfig: {
               responseModalities: ['AUDIO'],
-              speechConfig: {
-                voiceConfig: { voice: voiceName }
-              }
+              speechConfig: { voiceConfig: { voice: voiceName } }
             }
           })
         });
@@ -1598,14 +1732,8 @@
           updateWordHighlightFast(idx);
         }
       };
-      utter.onend = () => {
-        if (speechId !== activeSpeechId) return;
-        stopAudio();
-      };
-      utter.onerror = () => {
-        if (speechId !== activeSpeechId) return;
-        stopAudio();
-      };
+      utter.onend = () => { if (speechId === activeSpeechId) stopAudio(); };
+      utter.onerror = () => { if (speechId === activeSpeechId) stopAudio(); };
 
       ttsState = 'playing';
       updatePlayButton('playing');
@@ -1618,26 +1746,17 @@
       const btn = document.getElementById('cardPlayBtn');
       if (!btn) return;
       btn.classList.toggle('playing', state === 'playing');
-      if (state === 'loading') {
-        btn.innerHTML = '<span>Tuning...</span>';
-      } else if (state === 'playing') {
-        btn.innerHTML = '<span class="wave-bars"><span></span><span></span><span></span></span><span>Stop</span>';
-      } else {
-        btn.innerHTML = '<span>▶ Listen</span>';
-      }
+      if (state === 'loading') btn.innerHTML = '<span>Tuning...</span>';
+      else if (state === 'playing') btn.innerHTML = '<span class="wave-bars"><span></span><span></span><span></span></span><span>Stop</span>';
+      else btn.innerHTML = '<span>▶ Listen</span>';
     }
 
     function stopAudio() {
       activeSpeechId++;
       if (syncRafId) { cancelAnimationFrame(syncRafId); syncRafId = null; }
       ttsEngine = 'none';
-      try {
-        ttsAudio.pause();
-        ttsAudio.currentTime = 0;
-      } catch {}
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch {}
-      }
+      try { ttsAudio.pause(); ttsAudio.currentTime = 0; } catch {}
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
       updatePlayButton('idle');
       setCardRunningVisual(false);
     }
@@ -1653,9 +1772,7 @@
       ttsAudio.onended = () => { if (speechId === activeSpeechId) stopAudio(); };
       ttsAudio.onerror = () => { if (speechId === activeSpeechId) { stopAudio(); showToast('Playback error'); } };
 
-      if (seekSec !== null) {
-        try { ttsAudio.currentTime = seekSec; } catch {}
-      }
+      if (seekSec !== null) { try { ttsAudio.currentTime = seekSec; } catch {} }
       updatePlayButton('playing');
       setCardRunningVisual(true);
       applyWordHighlightFull(seekWordIdx);
@@ -1664,19 +1781,13 @@
       try {
         await ttsAudio.play();
       } catch {
-        if (speechId === activeSpeechId) {
-          stopAudio();
-          showToast('Tap Listen again to play');
-        }
+        if (speechId === activeSpeechId) { stopAudio(); showToast('Tap Listen again to play'); }
       }
     }
 
     async function toggleCardAudio() {
       haptic();
-      if (ttsState === 'playing' || ttsState === 'loading') {
-        stopAudio();
-        return;
-      }
+      if (ttsState === 'playing' || ttsState === 'loading') { stopAudio(); return; }
       if (!currentCards.length || !activeTokens.length) return;
 
       const card = currentCards[activeCardIndex];
@@ -1721,6 +1832,8 @@
     }
 
     // --- 4-Library Search ---
+    let lastSearchResults = [];
+
     async function searchAllLibraries() {
       haptic();
       stopAudio();
@@ -1761,15 +1874,15 @@
           })).catch(() => [])
       ];
 
-      const books = (await Promise.all(fetchers)).flat().sort((a, b) => b.pop - a.pop);
+      lastSearchResults = (await Promise.all(fetchers)).flat().sort((a, b) => b.pop - a.pop).slice(0, 8);
       hideLoader();
 
       const list = document.getElementById('bookList');
       list.innerHTML = '';
-      if (!books.length) {
+      if (!lastSearchResults.length) {
         list.innerHTML = '<div style="color:var(--muted); font-size:0.88rem;">No matches found. Try a broader word.</div>';
       } else {
-        books.slice(0, 8).forEach(b => {
+        lastSearchResults.forEach((b, idx) => {
           const div = document.createElement('div');
           div.className = 'book-item';
           div.innerHTML = `
@@ -1777,7 +1890,7 @@
             <div class="book-title">${escapeHtml(b.title)}</div>
             <div class="book-author">${escapeHtml(b.author)}</div>
           `;
-          div.onclick = () => startBookInsights(b);
+          div.onclick = () => startBookInsights(lastSearchResults[idx]);
           list.appendChild(div);
         });
       }
@@ -1787,28 +1900,27 @@
     function startBookInsights(book) {
       stopAudio();
       currentBook = book;
+      // If we already have saved waves for this book, keep numbering continuous when refreshing
+      const p = getProfile();
+      const existingIdx = findHistoryIndex(p, book);
+      if (existingIdx !== -1 && p.history[existingIdx].waves?.length) {
+        openHistoryBook(existingIdx, p.history[existingIdx].waves.length - 1);
+        return;
+      }
       insightRound = 1;
       seenTitles = [];
-      logHistory(book);
       generateInsights(book, false);
-    }
-
-    function logHistory(book) {
-      const p = getProfile();
-      p.history.unshift({
-        title: book.title,
-        author: book.author,
-        mood: currentMood,
-        date: new Date().toLocaleDateString()
-      });
-      p.history = p.history.slice(0, 50);
-      saveProfile(p);
     }
 
     function refreshInsights() {
       if (!currentBook) return;
       stopAudio();
-      insightRound++;
+      const p = getProfile();
+      const hIdx = findHistoryIndex(p, currentBook);
+      const maxWave = (hIdx !== -1 && p.history[hIdx].waves?.length)
+        ? Math.max(...p.history[hIdx].waves.map(w => w.wave))
+        : insightRound;
+      insightRound = maxWave + 1;
       generateInsights(currentBook, true);
     }
 
@@ -1823,7 +1935,7 @@
               contents: [{ parts: [{ text: prompt }] }],
               generationConfig: {
                 responseMimeType: "application/json",
-                temperature: isRefresh ? 0.85 : 0.7,
+                temperature: isRefresh ? 0.85 : 0.72,
                 maxOutputTokens: 8192
               }
             })
@@ -1854,52 +1966,78 @@
       showLoader(isRefresh ? `Unlocking Wave ${insightRound} from "${book.title}"...` : `Distilling "${book.title}"...`);
       document.getElementById('deckSection').style.display = 'none';
 
+      const bannedTitlesRule = `CRITICAL TITLE RULE:
+Every card's "title" MUST be a unique, vivid, book-specific headline (3 to 7 words) named directly after the actual law, paradox, mechanism, turning point, mental model, story, or argument from "${book.title}".
+STRICTLY FORBIDDEN generic titles or words in any title: "Hook", "The Catchy Hook", "Core Thesis", "Big Idea", "Structural Map", "Chapter Map", "Deep Insights", "Part 1", "Part 2", "Actionable Frameworks", "Case Studies", "Evidence", "Quotes", "Blind Spots", "Daily Playbook", "Hidden Gem", "Deep Chapter Cut", "Psychological Subtext", "Obscure Case Study", "Advanced Application", "Counter-Intuitive Paradox", "Micro-Experiments", "Summary", "Overview", "Key Takeaway", "Introduction", "Conclusion", "Wave", "Card", "Insight 1".
+Do NOT prefix titles with numbers like "1." or "Card 1:".`;
+
       const prompt = isRefresh
-        ? `You are an elite non-fiction research analyst. The reader already finished Wave ${insightRound - 1} of "${book.title}" by ${book.author}.
+        ? `You are an elite non-fiction research analyst. The reader already finished earlier waves of "${book.title}" by ${book.author}.
 Generate Wave ${insightRound}: 8 COMPLETELY NEW, deeper, lesser-known, non-overlapping insights from this book.
-DO NOT repeat: ${seenTitles.join(', ')}. Tailor for "${currentMood}" mood at "${currentDepth}" depth.
+DO NOT repeat ideas or titles already covered: ${seenTitles.join(' | ') || 'none'}.
+Tailor tone and examples for "${currentMood}" mood at "${currentDepth}" depth.
+
+${bannedTitlesRule}
+
 Return a JSON array of EXACTLY 8 objects, each with three non-empty string fields:
-- "title": card heading
-- "voice_style": 4-7 words describing the ideal spoken vocal delivery, emotion, and pace for this exact card (NO gender, age, or names — e.g. "thoughtful, slightly conspiratorial, measured pace")
-- "content": rich paragraphs and "• " bullets written cleanly for reading and narration
-Cards:
-1. "HIDDEN GEM / OVERLOOKED IDEA"
-2. "DEEP CHAPTER CUT (1)"
-3. "DEEP CHAPTER CUT (2)"
-4. "PSYCHOLOGICAL / STRATEGIC SUBTEXT"
-5. "OBSCURE CASE STUDY / ANECDOTE"
-6. "ADVANCED APPLICATION"
-7. "COUNTER-INTUITIVE PARADOX"
-8. "FRESH QUOTES & MICRO-EXPERIMENTS"`
+- "title": vivid book-specific headline (3-7 words, never generic)
+- "voice_style": 4-7 words describing the ideal spoken vocal delivery, emotion, and pace (NO gender, age, or names)
+- "content": thorough plain-text paragraphs and "• " bullets (each bullet on its own line starting with "• ", no markdown ** or #)
+
+Internal content scope (DO NOT copy these role descriptions as titles):
+Card 1: an overlooked gem or subtle premise most readers miss.
+Card 2: a deep dive into a specific lesser-known chapter or concept.
+Card 3: another distinct principle, doctrine, or hidden mechanism in the book.
+Card 4: the underlying human-nature or systems-level subtext beneath the surface argument.
+Card 5: a specific lesser-cited historical episode, experiment, or anecdote from the book.
+Card 6: how a practitioner applies the book's ideas in high-stakes real-world decisions.
+Card 7: a surprising internal tension, paradox, or boundary condition in the author's thinking.
+Card 8: 2-3 fresh memorable quotes from the book paired with 3 concrete 24-hour experiments.`
         : `You are an elite non-fiction research analyst. Deliver an EXHAUSTIVE, deeply detailed synthesis of "${book.title}" by ${book.author}.
-Tailor for "${currentMood}" mood at "${currentDepth}" depth.
+Tailor tone and examples for "${currentMood}" mood at "${currentDepth}" depth.
+
+${bannedTitlesRule}
+
 Return a JSON array of EXACTLY 8 objects, each with three non-empty string fields:
-- "title": card heading
-- "voice_style": 4-7 words describing the ideal spoken vocal delivery, emotion, and pace for this exact card (NO gender, age, or names — e.g. "gripping, deliberate, building dramatic tension")
-- "content": rich paragraphs and "• " bullets written cleanly for reading and narration
-Cards:
-1. "THE CATCHY HOOK"
-2. "CORE THESIS & BIG IDEA"
-3. "STRUCTURAL / CHAPTER MAP"
-4. "DEEP INSIGHTS (PART 1)"
-5. "DEEP INSIGHTS (PART 2)"
-6. "ACTIONABLE FRAMEWORKS"
-7. "CASE STUDIES & EVIDENCE"
-8. "QUOTES, BLIND SPOTS & DAILY PLAYBOOK"`;
+- "title": vivid book-specific headline (3-7 words, never generic)
+- "voice_style": 4-7 words describing the ideal spoken vocal delivery, emotion, and pace (NO gender, age, or names)
+- "content": thorough plain-text paragraphs and "• " bullets (each bullet on its own line starting with "• ", no markdown ** or #)
+
+Internal content scope (DO NOT copy these role descriptions as titles):
+Card 1: the single most provocative, counter-intuitive opening revelation from the book.
+Card 2: the author's central world-model and why it flips conventional assumptions.
+Card 3: how the book's actual narrative arcs, parts, or named pillars build on each other.
+Card 4: 4 concrete, non-obvious principles from the first half/core of the book with rich explanation.
+Card 5: 4 more advanced laws, nuances, or strategic implications from the book.
+Card 6: step-by-step mental models, formulas, or protocols taught by the author.
+Card 7: landmark historical episodes, scientific experiments, or stories used as proof.
+Card 8: 2-3 defining quotes, 1 major limitation or counter-argument, and 3 concrete actions to take today.`;
 
       try {
         const rawText = await callGeminiWithRetry(key, prompt, isRefresh);
         const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        const cards = JSON.parse(cleanJson);
-        if (!Array.isArray(cards) || !cards.length) throw new Error('Unexpected response format.');
+        const parsed = JSON.parse(cleanJson);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('Unexpected response format.');
+
+        const cards = parsed.map((c, idx) => ({
+          title: sanitizeCardTitle(c.title, `${book.title} — ${idx + 1}`),
+          content: String(c.content || '').trim(),
+          voice_style: String(c.voice_style || '').trim()
+        })).filter(c => c.content);
+
+        if (!cards.length) throw new Error('No readable card content returned.');
 
         cards.forEach(c => { if (c.title) seenTitles.push(c.title); });
         currentCards = cards;
         activeCardIndex = 0;
 
+        // Auto-save full wave locally immediately
+        saveWaveToHistory(book, insightRound, cards);
+
         document.getElementById('deckBookTitle').innerText = `${book.title} • W${insightRound}`;
         document.getElementById('deckSection').style.display = 'block';
         syncVoiceUI();
+        renderDeckWaveBar();
         renderActiveCard();
         document.getElementById('deckSection').scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
@@ -1924,6 +2062,9 @@ Cards:
       activeCacheKey = `${currentBook?.title || ''}_W${insightRound}_C${activeCardIndex}_${getSelectedVoiceId()}_${toneStyle}`;
       lastActiveWordIdx = -1;
       userScrollPausedUntil = 0;
+
+      // Save this viewed insight card locally right as it appears
+      recordViewedCard(currentBook, insightRound, activeCardIndex, card);
 
       document.getElementById('progressFill').style.width = `${((activeCardIndex + 1) / currentCards.length) * 100}%`;
 
@@ -1962,7 +2103,6 @@ Cards:
 
       stage.appendChild(el);
 
-      // Bind live DOM span refs to activeTokens
       el.querySelectorAll('.tts-word').forEach(span => {
         const idx = parseInt(span.dataset.widx, 10);
         if (activeTokens[idx]) activeTokens[idx].el = span;
@@ -1972,10 +2112,7 @@ Cards:
       const saveBadge = el.querySelector('#swipeBadgeSave');
       const nextBadge = el.querySelector('#swipeBadgeNext');
 
-      // Pause auto-scroll cleanly when user manually scrolls
-      scroller.addEventListener('scroll', () => {
-        updateScrollFade();
-      }, { passive: true });
+      scroller.addEventListener('scroll', () => updateScrollFade(), { passive: true });
       scroller.addEventListener('wheel', () => {
         if (ttsState === 'playing') {
           userScrollPausedUntil = Date.now() + 4000;
@@ -1983,7 +2120,6 @@ Cards:
         }
       }, { passive: true });
 
-      // Tap any word to seek playback
       scroller.addEventListener('click', e => {
         if (Date.now() < suppressWordClickUntil) return;
         const wordEl = e.target.closest('.tts-word');
@@ -1992,7 +2128,6 @@ Cards:
         if (!Number.isNaN(idx)) seekToWord(idx);
       });
 
-      // Axis-locked gesture handling: vertical scrolls smoothly, horizontal swipes cleanly
       let startX = 0, startY = 0, currentX = 0, gestureAxis = null, tracking = false;
 
       el.addEventListener('touchstart', e => {
@@ -2030,7 +2165,6 @@ Cards:
 
         if (gestureAxis === 'vertical') return;
 
-        // Horizontal swipe locked
         e.preventDefault();
         currentX = dx;
         const progress = Math.min(1, Math.abs(dx) / 95);
@@ -2095,21 +2229,71 @@ Cards:
       renderActiveCard();
     }
 
+    function saveCardObject(bookTitle, tag, body, mood) {
+      const p = getProfile();
+      const dup = p.saved.some(s =>
+        String(s.book || '').toLowerCase() === String(bookTitle || '').toLowerCase() &&
+        String(s.tag || '').toLowerCase() === String(tag || '').toLowerCase()
+      );
+      if (dup) {
+        showToast('Already saved in Profile');
+        return false;
+      }
+      p.saved.unshift({
+        book: bookTitle,
+        tag,
+        body,
+        mood: mood || currentMood,
+        date: new Date().toLocaleDateString()
+      });
+      saveProfile(p);
+      return true;
+    }
+
     function swipeRightSave() {
       haptic();
       stopAudio();
       const card = currentCards[activeCardIndex];
-      const p = getProfile();
-      p.saved.unshift({
-        book: currentBook.title,
-        tag: card.title,
-        body: card.content,
-        mood: currentMood,
-        date: new Date().toLocaleDateString()
-      });
-      saveProfile(p);
-      showToast('Right-Swiped & Saved to Profile');
+      const added = saveCardObject(currentBook.title, card.title, card.content, currentMood);
+      if (added) showToast('Right-Swiped & Saved to Profile');
       activeCardIndex = (activeCardIndex + 1) % currentCards.length;
+      renderActiveCard();
+    }
+
+    function saveViewedItem(viewedIdx) {
+      haptic();
+      const v = getProfile().viewed[viewedIdx];
+      if (!v) return;
+      if (saveCardObject(v.book, v.tag, v.body, v.mood)) {
+        showToast('Saved from Viewed');
+        openProfile();
+      }
+    }
+
+    function openViewedItem(viewedIdx) {
+      const v = getProfile().viewed[viewedIdx];
+      if (!v) return;
+      const p = getProfile();
+      const hIdx = p.history.findIndex(h => String(h.title || '').toLowerCase() === String(v.book || '').toLowerCase());
+      if (hIdx !== -1) {
+        const wPos = p.history[hIdx].waves.findIndex(w => w.wave === v.wave);
+        openHistoryBook(hIdx, wPos !== -1 ? wPos : null);
+        if (typeof v.cardIdx === 'number' && v.cardIdx < currentCards.length) {
+          activeCardIndex = v.cardIdx;
+          renderActiveCard();
+        }
+        return;
+      }
+      // Fallback: open standalone single card
+      closeModals();
+      currentBook = { title: v.book, author: v.author || 'Unknown' };
+      currentCards = [{ title: v.tag, content: v.body, voice_style: v.voice_style || '' }];
+      insightRound = v.wave || 1;
+      activeCardIndex = 0;
+      document.getElementById('deckBookTitle').innerText = `${currentBook.title} • W${insightRound}`;
+      document.getElementById('deckSection').style.display = 'block';
+      syncVoiceUI();
+      renderDeckWaveBar();
       renderActiveCard();
     }
 
@@ -2128,42 +2312,62 @@ Cards:
       ctx.fillRect(80, 120, 920, 8);
 
       ctx.fillStyle = '#9ca3af';
-      ctx.font = '600 32px sans-serif';
-      ctx.fillText(currentBook.title.toUpperCase().slice(0, 42), 80, 195);
+      ctx.font = '600 30px sans-serif';
+      ctx.fillText(currentBook.title.toUpperCase().slice(0, 44), 80, 190);
 
+      // Wrap book-specific title cleanly on JPG
       ctx.fillStyle = MOODS[currentMood].accent;
-      ctx.font = '700 44px sans-serif';
-      ctx.fillText((card.title || '').toUpperCase().slice(0, 34), 80, 275);
+      ctx.font = '700 42px sans-serif';
+      const titleWords = (card.title || '').toUpperCase().split(/\s+/);
+      let y = 265;
+      let tLine = '';
+      for (const w of titleWords) {
+        const test = tLine + w + ' ';
+        if (ctx.measureText(test).width > 920 && tLine) {
+          ctx.fillText(tLine.trim(), 80, y);
+          tLine = w + ' ';
+          y += 54;
+        } else {
+          tLine = test;
+        }
+      }
+      if (tLine.trim()) {
+        ctx.fillText(tLine.trim(), 80, y);
+        y += 68;
+      }
 
       ctx.fillStyle = '#f3f4f6';
-      ctx.font = '400 34px sans-serif';
+      ctx.font = '400 33px sans-serif';
       const maxWidth = 920;
-      let y = 365;
-      const paragraphs = cleanDisplayText(card.content || '').split(/\n+/);
+      const paragraphs = String(card.content || '')
+        .replace(/([^\n])\s*([•▪▸])\s+/g, '$1\n$2 ')
+        .split(/\n+/)
+        .map(cleanDisplayText)
+        .filter(Boolean);
 
       for (const para of paragraphs) {
-        const words = para.split(' ');
+        const words = para.split(/\s+/);
         let line = '';
         for (const w of words) {
           const test = line + w + ' ';
           if (ctx.measureText(test).width > maxWidth && line) {
-            ctx.fillText(line, 80, y);
+            ctx.fillText(line.trim(), 80, y);
             line = w + ' ';
-            y += 50;
+            y += 48;
           } else {
             line = test;
           }
           if (y > 1760) break;
         }
-        if (y <= 1760) {
-          ctx.fillText(line, 80, y);
-          y += 62;
+        if (y <= 1760 && line.trim()) {
+          ctx.fillText(line.trim(), 80, y);
+          y += 60;
         }
       }
 
       ctx.fillStyle = '#6b7280';
       ctx.font = '600 26px sans-serif';
-      ctx.fillText('MINDLIB AGENT • PERSONAL INSIGHT CARD', 80, 1840);
+      ctx.fillText('SUAESTHETIC  •  MINDLIB INSIGHT CARD', 80, 1840);
 
       const link = document.createElement('a');
       link.download = `${currentBook.title.replace(/[^a-z0-9]/gi, '_').slice(0, 24)}_card_${idx + 1}.jpg`;
@@ -2172,48 +2376,143 @@ Cards:
       showToast('JPG Downloaded');
     }
 
-    // --- Export All 8 Insights as PDF ---
+    // --- Export All 8 Insights as PDF (Background + Light SUAESTHETIC Watermark on Page 1) ---
+    function hexToRgb(hex) {
+      const clean = String(hex || '#f59e0b').replace('#', '');
+      const num = parseInt(clean, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+
+    function blendWithColor(rgb, baseRgb, weight) {
+      return [
+        Math.round(baseRgb[0] * (1 - weight) + rgb[0] * weight),
+        Math.round(baseRgb[1] * (1 - weight) + rgb[1] * weight),
+        Math.round(baseRgb[2] * (1 - weight) + rgb[2] * weight)
+      ];
+    }
+
+    function pdfSafeText(str) {
+      return String(str || '')
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/[—–]/g, '-')
+        .replace(/…/g, '...')
+        .replace(/[▪▸]/g, '\u2022')
+        .replace(/[*_#`]/g, '')
+        .replace(/[^\x09\x0A\x0D\x20-\x7E\u00A0-\u00FF\u2022]/g, '');
+    }
+
     function downloadAllPDF() {
       haptic();
       if (!window.jspdf || !currentCards.length) { alert('PDF generator still loading.'); return; }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
       const margin = 48;
-      const maxW = 500;
-      let y = 60;
+      const maxW = pageW - margin * 2;
+
+      const accentRgb = hexToRgb(MOODS[currentMood].accent);
+      const softBgRgb = blendWithColor(accentRgb, [248, 245, 239], 0.085);
+      const borderRgb = blendWithColor(accentRgb, [220, 215, 206], 0.35);
+
+      // Page 1: Soft Editorial Background + Border + Top Bar
+      doc.setFillColor(softBgRgb[0], softBgRgb[1], softBgRgb[2]);
+      doc.rect(0, 0, pageW, pageH, 'F');
+
+      doc.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+      doc.rect(0, 0, pageW, 10, 'F');
+
+      doc.setDrawColor(borderRgb[0], borderRgb[1], borderRgb[2]);
+      doc.setLineWidth(1);
+      doc.rect(22, 22, pageW - 44, pageH - 44, 'S');
+
+      // Page 1: Light Diagonal Watermark "SUAESTHETIC" (drawn behind text & dead-center)
+      const wmText = 'SUAESTHETIC';
+      const angleDeg = 40;
+      const rad = (angleDeg * Math.PI) / 180;
+      doc.saveGraphicsState();
+      doc.setGState(new doc.GState({ opacity: 0.085 }));
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(56);
+      doc.setTextColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+      const wmW = doc.getTextWidth(wmText);
+      const capShift = 18;
+      const wmX = pageW / 2 - (wmW / 2) * Math.cos(rad) + capShift * Math.sin(rad);
+      const wmY = pageH / 2 + (wmW / 2) * Math.sin(rad) + capShift * Math.cos(rad);
+      doc.text(wmText, wmX, wmY, { angle: angleDeg });
+      doc.restoreGraphicsState();
+
+      // Page 1: Header Block
+      let y = 58;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+      doc.text('SUAESTHETIC   \u2022   MINDLIB EDITION', margin, y);
+      y += 26;
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(18);
-      doc.text(currentBook.title, margin, y);
-      y += 22;
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(11);
-      doc.setTextColor(100);
-      doc.text(`By ${currentBook.author} • Wave ${insightRound} • Mood: ${currentMood}`, margin, y);
-      y += 30;
+      doc.setFontSize(19);
+      doc.setTextColor(22, 24, 30);
+      const bookTitleLines = doc.splitTextToSize(pdfSafeText(currentBook.title), maxW);
+      for (const line of bookTitleLines) {
+        doc.text(line, margin, y);
+        y += 24;
+      }
 
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(92, 98, 110);
+      const subLine = pdfSafeText(`By ${currentBook.author}  \u2022  Wave ${insightRound}  \u2022  Mood: ${currentMood}  \u2022  ${new Date().toLocaleDateString()}`);
+      doc.text(subLine, margin, y);
+      y += 14;
+
+      doc.setDrawColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+      doc.setLineWidth(1.2);
+      doc.line(margin, y, pageW - margin, y);
+      y += 26;
+
+      // Render All 8 Insight Cards
       currentCards.forEach((c, i) => {
-        if (y > 720) { doc.addPage(); y = 60; }
-        doc.setTextColor(20);
+        if (y > pageH - 110) { doc.addPage(); y = 56; }
+        doc.setTextColor(20, 22, 28);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(13);
-        doc.text(`${i + 1}. ${cleanDisplayText(c.title)}`, margin, y);
-        y += 18;
+        doc.setFontSize(12.5);
+        const titleWrapped = doc.splitTextToSize(pdfSafeText(`${i + 1}. ${c.title}`), maxW);
+        for (const tLine of titleWrapped) {
+          if (y > pageH - 64) { doc.addPage(); y = 56; }
+          doc.text(tLine, margin, y);
+          y += 16;
+        }
+        y += 2;
 
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(10.5);
-        doc.setTextColor(50);
-        const lines = doc.splitTextToSize(c.content || '', maxW);
+        doc.setFontSize(10.3);
+        doc.setTextColor(48, 52, 62);
+
+        const bodyFormatted = pdfSafeText(c.content || '').replace(/([^\n])\s*(\u2022)\s+/g, '$1\n$2 ');
+        const lines = doc.splitTextToSize(bodyFormatted, maxW);
         for (const line of lines) {
-          if (y > 780) { doc.addPage(); y = 60; }
+          if (y > pageH - 58) { doc.addPage(); y = 56; }
           doc.text(line, margin, y);
-          y += 15;
+          y += 14.8;
         }
-        y += 18;
+        y += 16;
       });
 
+      // Subtle footers across all pages (drawn last at bottom margin only)
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let pg = 1; pg <= totalPages; pg++) {
+        doc.setPage(pg);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(125, 130, 140);
+        doc.text('SUAESTHETIC  \u2022  MINDLIB', margin, pageH - 30);
+        doc.text(`Page ${pg} of ${totalPages}`, pageW - margin, pageH - 30, { align: 'right' });
+      }
+
       doc.save(`${currentBook.title.replace(/[^a-z0-9]/gi, '_').slice(0, 28)}_Wave${insightRound}.pdf`);
-      showToast('All 8 Insights Saved as PDF');
+      showToast('PDF Saved with SUAESTHETIC Page 1');
     }
 
     // --- Profile Modal & Backup ---
@@ -2222,6 +2521,7 @@ Cards:
       const p = getProfile();
       document.getElementById('profileNameInput').value = p.name || 'Reader';
       document.getElementById('statSaved').innerText = p.saved.length;
+      document.getElementById('statViewed').innerText = p.viewed.length;
       document.getElementById('statHistory').innerText = p.history.length;
       renderProfileList();
       document.getElementById('profileModal').style.display = 'flex';
@@ -2237,6 +2537,7 @@ Cards:
     function switchProfileTab(tab) {
       profileTab = tab;
       document.getElementById('tabSaved').classList.toggle('active', tab === 'saved');
+      document.getElementById('tabViewed').classList.toggle('active', tab === 'viewed');
       document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
       renderProfileList();
     }
@@ -2244,25 +2545,54 @@ Cards:
     function renderProfileList() {
       const p = getProfile();
       const list = document.getElementById('profileList');
+
       if (profileTab === 'saved') {
         list.innerHTML = p.saved.length
           ? p.saved.map(v => `
               <div class="book-item">
-                <div class="book-meta"><span>${escapeHtml(v.book)}</span><span>${escapeHtml(v.mood)}</span></div>
+                <div class="book-meta"><span>${escapeHtml(v.book)}</span><span>${escapeHtml(v.mood || '')}</span></div>
                 <div class="book-title">${escapeHtml(v.tag)}</div>
                 <div class="book-author" style="color:#d1d5db; margin-top:6px; white-space:pre-line;">${escapeHtml(v.body)}</div>
               </div>`).join('')
           : '<div style="color:var(--muted); font-size:0.84rem;">Swipe right on any insight card to save it here.</div>';
-      } else {
-        list.innerHTML = p.history.length
-          ? p.history.map(h => `
-              <div class="book-item">
-                <div class="book-meta"><span>${escapeHtml(h.mood)}</span><span>${escapeHtml(h.date)}</span></div>
-                <div class="book-title">${escapeHtml(h.title)}</div>
-                <div class="book-author">${escapeHtml(h.author)}</div>
-              </div>`).join('')
-          : '<div style="color:var(--muted); font-size:0.84rem;">No books explored yet.</div>';
+        return;
       }
+
+      if (profileTab === 'viewed') {
+        list.innerHTML = p.viewed.length
+          ? p.viewed.map((v, i) => `
+              <div class="book-item">
+                <div class="book-meta"><span>${escapeHtml(v.book)} • W${v.wave || 1}</span><span>${escapeHtml(v.date || '')}</span></div>
+                <div class="book-title">${escapeHtml(v.tag)}</div>
+                <div class="book-author" style="color:#d1d5db; margin-top:6px;">${escapeHtml(String(v.body || '').slice(0, 150))}${String(v.body || '').length > 150 ? '…' : ''}</div>
+                <div class="profile-item-actions">
+                  <button class="wave-chip accent" onclick="openViewedItem(${i})">Open Card</button>
+                  <button class="wave-chip" onclick="saveViewedItem(${i})">Save</button>
+                </div>
+              </div>`).join('')
+          : '<div style="color:var(--muted); font-size:0.84rem;">Cards you view are saved here automatically.</div>';
+        return;
+      }
+
+      // History Tab (Clickable Waves stored locally offline)
+      list.innerHTML = p.history.length
+        ? p.history.map((h, hi) => {
+            const waves = Array.isArray(h.waves) ? h.waves : [];
+            const totalCards = waves.reduce((sum, w) => sum + ((w.cards && w.cards.length) || 0), 0);
+            const waveBtns = waves.length
+              ? waves.map((w, wi) =>
+                  `<button class="wave-chip accent" onclick="openHistoryBook(${hi}, ${wi})">Open W${w.wave} (${(w.cards && w.cards.length) || 0})</button>`
+                ).join('')
+              : '<span style="font-size:0.72rem; color:var(--muted);">No cached cards</span>';
+            return `
+              <div class="book-item">
+                <div class="book-meta"><span>${escapeHtml(h.mood || '')} • ${totalCards} cards</span><span>${escapeHtml(h.date || '')}</span></div>
+                <div class="book-title">${escapeHtml(h.title)}</div>
+                <div class="book-author">${escapeHtml(h.author || 'Unknown')}</div>
+                <div class="profile-item-actions">${waveBtns}</div>
+              </div>`;
+          }).join('')
+        : '<div style="color:var(--muted); font-size:0.84rem;">No books explored yet.</div>';
     }
 
     function exportProfileJSON() {
@@ -2282,7 +2612,10 @@ Cards:
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (parsed && Array.isArray(parsed.saved)) {
+          if (parsed && (Array.isArray(parsed.saved) || Array.isArray(parsed.history))) {
+            if (!Array.isArray(parsed.saved)) parsed.saved = [];
+            if (!Array.isArray(parsed.viewed)) parsed.viewed = [];
+            if (!Array.isArray(parsed.history)) parsed.history = [];
             saveProfile(parsed);
             openProfile();
             showToast('Profile Restored');
@@ -2316,6 +2649,7 @@ Cards:
 
     syncVoiceUI();
     updateCounts();
+    renderResumeBar();
   </script>
 </body>
 </html>
