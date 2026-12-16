@@ -557,12 +557,13 @@
 
   <div id="settingsModal" class="modal">
     <div class="modal-box">
-      <h3>Gemini API Key</h3>
-      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;">
-        Used for book insights &amp; Gemini 3.8 expressive TTS. Stored locally on your phone only.
+      <h3>API Access (Optional)</h3>
+      <p id="keyModalInfo" style="font-size:0.78rem; color:var(--muted); margin-bottom:12px; line-height:1.5;">
+        Built-in free access is active — visitors do not need an API key.
       </p>
-      <input type="password" id="apiKeyInput" placeholder="Paste AQ... or AIza... key" />
+      <input type="password" id="apiKeyInput" placeholder="Optional personal AQ... key" />
       <button type="button" id="saveKeyBtn" class="primary-btn">Save Key</button>
+      <button type="button" id="clearKeyBtn" class="pill-btn" style="width:100%; margin-top:10px; display:none;">Use Built-In Access (Clear Key)</button>
       <button type="button" id="closeSettingsBtn" class="pill-btn" style="width:100%; margin-top:10px;">Close</button>
     </div>
   </div>
@@ -600,6 +601,8 @@
     (function () {
       'use strict';
 
+      var PROXY_URL = 'https://mindlib-proxy.sabbystar007.workers.dev';
+
       var FENCE = String.fromCharCode(96, 96, 96);
 
       var memStore = {};
@@ -612,6 +615,10 @@
         try { localStorage.setItem(k, v); return true; }
         catch (e) { return false; }
       }
+      function safeRemove(k) {
+        delete memStore[k];
+        try { localStorage.removeItem(k); } catch (e) {}
+      }
       function safeParse(raw, fallback) {
         if (!raw) return fallback;
         try { return JSON.parse(raw); }
@@ -620,6 +627,30 @@
       function safeHttpUrl(u) {
         var s = String(u || '').trim();
         return /^https?:\/\//i.test(s) ? s : '';
+      }
+
+      function hasProxyConfigured() {
+        return Boolean(PROXY_URL && /^https:\/\//i.test(PROXY_URL) && PROXY_URL.indexOf('YOUR-WORKER-NAME') === -1);
+      }
+
+      function buildGeminiRequest(model, personalKey) {
+        var path = '/v1beta/models/' + model + ':generateContent';
+        if (personalKey) {
+          return {
+            url: 'https://generativelanguage.googleapis.com' + path,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': personalKey
+            }
+          };
+        }
+        if (hasProxyConfigured()) {
+          return {
+            url: PROXY_URL.replace(/\/+$/, '') + path,
+            headers: { 'Content-Type': 'application/json' }
+          };
+        }
+        return null;
       }
 
       var MOODS = {
@@ -783,19 +814,11 @@
         var el = $('deckSourceLink');
         if (!el) return;
         var url = safeHttpUrl(book && book.sourceUrl);
-        if (url) {
-          el.href = url;
-          el.style.display = 'inline-block';
-        } else {
-          el.href = '#';
-          el.style.display = 'none';
-        }
+        if (url) { el.href = url; el.style.display = 'inline-block'; }
+        else { el.href = '#'; el.style.display = 'none'; }
       }
 
-      function showLoader(msg) {
-        $('loaderText').textContent = msg;
-        $('loader').style.display = 'block';
-      }
+      function showLoader(msg) { $('loaderText').textContent = msg; $('loader').style.display = 'block'; }
       function hideLoader() { $('loader').style.display = 'none'; }
 
       // --- Local Profile / History / Viewed ---
@@ -847,31 +870,19 @@
           if (!Array.isArray(entry.waves)) entry.waves = [];
         } else {
           entry = {
-            title: book.title,
-            author: book.author || 'Unknown',
-            sourceUrl: safeHttpUrl(book.sourceUrl),
-            mood: currentMood,
-            depth: currentDepth,
-            date: nowStr,
-            waves: []
+            title: book.title, author: book.author || 'Unknown',
+            sourceUrl: safeHttpUrl(book.sourceUrl), mood: currentMood,
+            depth: currentDepth, date: nowStr, waves: []
           };
         }
         if (safeHttpUrl(book.sourceUrl)) entry.sourceUrl = safeHttpUrl(book.sourceUrl);
-        entry.mood = currentMood;
-        entry.depth = currentDepth;
-        entry.date = nowStr;
-        entry.updatedAt = Date.now();
-
+        entry.mood = currentMood; entry.depth = currentDepth; entry.date = nowStr; entry.updatedAt = Date.now();
         var rec = {
-          wave: waveNum,
-          date: nowStr,
-          lastCardIdx: 0,
+          wave: waveNum, date: nowStr, lastCardIdx: 0,
           cards: cards.map(function (c) { return { title: c.title, content: c.content, voice_style: c.voice_style || '' }; })
         };
         var wIdx = entry.waves.findIndex(function (w) { return w.wave === waveNum; });
-        if (wIdx !== -1) entry.waves[wIdx] = rec;
-        else entry.waves.push(rec);
-
+        if (wIdx !== -1) entry.waves[wIdx] = rec; else entry.waves.push(rec);
         p.history.unshift(entry);
         if (p.history.length > MAX_HISTORY_BOOKS) p.history = p.history.slice(0, MAX_HISTORY_BOOKS);
         saveProfile(p);
@@ -879,11 +890,9 @@
 
       function recordViewedCard(book, waveNum, cardIdx, card) {
         if (!book || !card) return;
-        var p = getProfile();
-        var nowStr = new Date().toLocaleDateString();
+        var p = getProfile(), nowStr = new Date().toLocaleDateString();
         var titleKey = String(card.title || '').trim().toLowerCase();
         var bookKey = String(book.title || '').trim().toLowerCase();
-
         var hIdx = findHistoryIndex(p, book);
         if (hIdx !== -1 && Array.isArray(p.history[hIdx].waves)) {
           var wRec = p.history[hIdx].waves.find(function (w) { return w.wave === waveNum; });
@@ -893,7 +902,6 @@
             if (wRec.readIndices.indexOf(cardIdx) === -1) wRec.readIndices.push(cardIdx);
           }
         }
-
         p.viewed = p.viewed.filter(function (v) {
           return !(String(v.book || '').trim().toLowerCase() === bookKey &&
                    v.wave === waveNum &&
@@ -909,20 +917,15 @@
       }
 
       function renderResumeBar() {
-        var bar = $('resumeBar');
-        var p = getProfile();
-        var foundIdx = -1;
+        var bar = $('resumeBar'), p = getProfile(), foundIdx = -1;
         for (var i = 0; i < p.history.length; i++) {
           var h = p.history[i];
           if (Array.isArray(h.waves) && h.waves.some(function (w) { return Array.isArray(w.cards) && w.cards.length; })) {
-            foundIdx = i;
-            break;
+            foundIdx = i; break;
           }
         }
         if (foundIdx === -1) { bar.style.display = 'none'; resumeTarget = null; return; }
-        var entry = p.history[foundIdx];
-        var lastPos = entry.waves.length - 1;
-        var lw = entry.waves[lastPos];
+        var entry = p.history[foundIdx], lastPos = entry.waves.length - 1, lw = entry.waves[lastPos];
         $('resumeTitle').textContent = entry.title + ' • W' + lw.wave + ' (' + lw.cards.length + ' cards)';
         resumeTarget = { hIdx: foundIdx, wPos: lastPos };
         bar.style.display = 'flex';
@@ -931,12 +934,9 @@
       function renderDeckWaveBar() {
         var bar = $('deckWaveBar');
         if (!currentBook) { bar.style.display = 'none'; return; }
-        var p = getProfile();
-        var hIdx = findHistoryIndex(p, currentBook);
+        var p = getProfile(), hIdx = findHistoryIndex(p, currentBook);
         if (hIdx === -1 || !Array.isArray(p.history[hIdx].waves) || p.history[hIdx].waves.length <= 1) {
-          bar.style.display = 'none';
-          bar.innerHTML = '';
-          return;
+          bar.style.display = 'none'; bar.innerHTML = ''; return;
         }
         bar.innerHTML = p.history[hIdx].waves.map(function (w, wi) {
           return '<button type="button" class="deck-wave-pill' + (w.wave === insightRound ? ' active' : '') +
@@ -946,47 +946,30 @@
       }
 
       function openHistoryBook(historyIdx, wavePos) {
-        haptic();
-        stopAudio();
-        var p = getProfile();
-        var entry = p.history[historyIdx];
-        if (!entry || !Array.isArray(entry.waves) || !entry.waves.length) {
-          showToast('No saved cards for this book');
-          return;
-        }
+        haptic(); stopAudio();
+        var p = getProfile(), entry = p.history[historyIdx];
+        if (!entry || !Array.isArray(entry.waves) || !entry.waves.length) { showToast('No saved cards for this book'); return; }
         var targetPos = (typeof wavePos === 'number' && entry.waves[wavePos]) ? wavePos : entry.waves.length - 1;
         var waveRec = entry.waves[targetPos];
-        if (!waveRec || !Array.isArray(waveRec.cards) || !waveRec.cards.length) {
-          showToast('Wave has no saved cards');
-          return;
-        }
+        if (!waveRec || !Array.isArray(waveRec.cards) || !waveRec.cards.length) { showToast('Wave has no saved cards'); return; }
         closeModals();
         applyMoodTheme(entry.mood && MOODS[entry.mood] ? entry.mood : currentMood);
-        currentBook = {
-          title: entry.title,
-          author: entry.author || 'Unknown',
-          sourceUrl: safeHttpUrl(entry.sourceUrl)
-        };
-        currentCards = waveRec.cards.map(function (c) {
-          return { title: c.title, content: c.content, voice_style: c.voice_style || '' };
-        });
+        currentBook = { title: entry.title, author: entry.author || 'Unknown', sourceUrl: safeHttpUrl(entry.sourceUrl) };
+        currentCards = waveRec.cards.map(function (c) { return { title: c.title, content: c.content, voice_style: c.voice_style || '' }; });
         insightRound = waveRec.wave || 1;
         seenTitles = entry.waves.reduce(function (acc, w) {
           return acc.concat((w.cards || []).map(function (c) { return c.title; }));
         }, []).filter(Boolean);
         activeCardIndex = Math.min(waveRec.lastCardIdx || 0, currentCards.length - 1);
-
         $('deckBookTitle').textContent = currentBook.title + ' • W' + insightRound;
         updateDeckSourceLink(currentBook);
         $('deckSection').style.display = 'block';
-        syncVoiceUI();
-        renderDeckWaveBar();
-        renderActiveCard();
+        syncVoiceUI(); renderDeckWaveBar(); renderActiveCard();
         $('deckSection').scrollIntoView({ behavior: 'smooth' });
         showToast('Loaded locally • Wave ' + insightRound);
       }
 
-      // --- Resilient Fetch (10s timeout + 1 auto-retry) ---
+      // --- 4-Library Search ---
       async function fetchJsonWithRetry(url, timeoutMs) {
         var lastErr = null;
         for (var attempt = 0; attempt < 2; attempt++) {
@@ -1007,30 +990,23 @@
       }
 
       function renderBookResults(items) {
-        // Interleave top results per source first so every responding catalogue gets visible slots, then sort remaining by pop
         var bySource = {};
         items.forEach(function (item) {
           if (!bySource[item.source]) bySource[item.source] = [];
           bySource[item.source].push(item);
         });
-        var merged = [];
-        var keys = Object.keys(bySource);
+        var merged = [], keys = Object.keys(bySource);
         keys.forEach(function (k) { bySource[k].sort(function (a, b) { return b.pop - a.pop; }); });
         var round = 0;
         while (merged.length < 12) {
           var addedAny = false;
           for (var i = 0; i < keys.length; i++) {
             var arr = bySource[keys[i]];
-            if (arr[round]) {
-              merged.push(arr[round]);
-              addedAny = true;
-              if (merged.length >= 12) break;
-            }
+            if (arr[round]) { merged.push(arr[round]); addedAny = true; if (merged.length >= 12) break; }
           }
           if (!addedAny) break;
           round++;
         }
-
         lastSearchResults = merged;
         var list = $('bookList');
         if (!lastSearchResults.length) {
@@ -1042,40 +1018,27 @@
               ? '<a class="book-source-link" href="' + escapeAttr(sUrl) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>'
               : '';
             return '<div class="book-item" data-bidx="' + idx + '">' +
-              '<div class="book-meta">' +
-                '<span>' + escapeHtml(b.source) + '</span>' +
-                '<span class="book-meta-right"><span>' + escapeHtml(b.badge) + '</span>' + linkHtml + '</span>' +
-              '</div>' +
+              '<div class="book-meta"><span>' + escapeHtml(b.source) + '</span>' +
+              '<span class="book-meta-right"><span>' + escapeHtml(b.badge) + '</span>' + linkHtml + '</span></div>' +
               '<div class="book-title">' + escapeHtml(b.title) + '</div>' +
-              '<div class="book-author">' + escapeHtml(b.author) + '</div>' +
-              '</div>';
+              '<div class="book-author">' + escapeHtml(b.author) + '</div></div>';
           }).join('');
         }
         $('resultsSection').style.display = 'block';
       }
 
       async function searchAllLibraries() {
-        haptic();
-        stopAudio();
-        var runId = ++searchRunId;
-        var btn = $('exploreBtn');
-        var statusEl = $('searchStatus');
+        haptic(); stopAudio();
+        var runId = ++searchRunId, btn = $('exploreBtn'), statusEl = $('searchStatus');
         var q = $('topicInput').value.trim() || MOODS[currentMood].query;
-
-        btn.disabled = true;
-        btn.textContent = 'Searching Libraries...';
+        btn.disabled = true; btn.textContent = 'Searching Libraries...';
         statusEl.textContent = 'Checking Open Library, Internet Archive, Gutenberg & Crossref...';
         showLoader('Scanning 4 free CORS-ready libraries for "' + q + '"...');
         $('resultsSection').style.display = 'none';
         $('deckSection').style.display = 'none';
         $('bookList').innerHTML = '';
 
-        var collected = [];
-        var doneCount = 0;
-        var okLibs = [];
-        var emptyLibs = [];
-        var failLibs = [];
-
+        var collected = [], doneCount = 0, okLibs = [], emptyLibs = [], failLibs = [];
         function updateStatus() {
           if (runId !== searchRunId) return;
           var parts = [];
@@ -1084,121 +1047,84 @@
           if (failLibs.length) parts.push(failLibs.join(', ') + ' (failed)');
           statusEl.textContent = doneCount < 4
             ? 'Checking (' + doneCount + '/4): ' + (parts.join(' • ') || 'waiting...')
-            : (collected.length
-                ? 'Showing ' + Math.min(12, collected.length) + ' matches — ' + parts.join(' • ')
-                : 'No matches returned — ' + parts.join(' • '));
+            : (collected.length ? 'Showing ' + Math.min(12, collected.length) + ' matches — ' + parts.join(' • ') : 'No matches returned — ' + parts.join(' • '));
         }
-
         function attachTask(label, promise) {
           return promise.then(function (rows) {
             if (runId !== searchRunId) return;
             doneCount++;
-            if (rows && rows.length) {
-              okLibs.push(label);
-              collected = collected.concat(rows);
-              hideLoader();
-              renderBookResults(collected);
-            } else {
-              emptyLibs.push(label);
-            }
+            if (rows && rows.length) { okLibs.push(label); collected = collected.concat(rows); hideLoader(); renderBookResults(collected); }
+            else emptyLibs.push(label);
             updateStatus();
           }).catch(function () {
             if (runId !== searchRunId) return;
-            doneCount++;
-            failLibs.push(label);
-            updateStatus();
+            doneCount++; failLibs.push(label); updateStatus();
           });
         }
 
-        var tasks = [
+        await Promise.all([
           attachTask('Open Library',
-            fetchJsonWithRetry(
-              'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&sort=editions&fields=key,title,author_name,edition_count&limit=5',
-              10000
-            ).then(function (d) {
-              return (d.docs || []).map(function (b) {
-                var key = b.key || '';
-                return {
-                  source: 'Open Library',
-                  title: b.title || 'Untitled',
-                  author: (b.author_name && b.author_name[0]) || 'Unknown',
-                  pop: Number(b.edition_count || 1) * 100,
-                  badge: (b.edition_count || 1) + ' editions',
-                  sourceUrl: key ? 'https://openlibrary.org' + key : ''
-                };
-              });
-            })
+            fetchJsonWithRetry('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&sort=editions&fields=key,title,author_name,edition_count&limit=5', 10000)
+              .then(function (d) {
+                return (d.docs || []).map(function (b) {
+                  var key = b.key || '';
+                  return {
+                    source: 'Open Library', title: b.title || 'Untitled',
+                    author: (b.author_name && b.author_name[0]) || 'Unknown',
+                    pop: Number(b.edition_count || 1) * 100, badge: (b.edition_count || 1) + ' editions',
+                    sourceUrl: key ? 'https://openlibrary.org' + key : ''
+                  };
+                });
+              })
           ),
           attachTask('Internet Archive',
-            fetchJsonWithRetry(
-              'https://archive.org/advancedsearch.php?q=' + encodeURIComponent('(' + q + ') AND mediatype:texts') +
-                '&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=downloads&sort[]=downloads+desc&rows=5&output=json',
-              10000
-            ).then(function (d) {
-              return ((d.response && d.response.docs) || []).map(function (b) {
-                var ident = b.identifier || '';
-                return {
-                  source: 'Internet Archive',
-                  title: b.title || 'Untitled',
-                  author: Array.isArray(b.creator) ? b.creator[0] : (b.creator || 'Unknown'),
-                  pop: Number(b.downloads || 10),
-                  badge: Number(b.downloads || 0).toLocaleString() + ' downloads',
-                  sourceUrl: ident ? 'https://archive.org/details/' + encodeURIComponent(ident) : ''
-                };
-              });
-            })
+            fetchJsonWithRetry('https://archive.org/advancedsearch.php?q=' + encodeURIComponent('(' + q + ') AND mediatype:texts') + '&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=downloads&sort[]=downloads+desc&rows=5&output=json', 10000)
+              .then(function (d) {
+                return ((d.response && d.response.docs) || []).map(function (b) {
+                  var ident = b.identifier || '';
+                  return {
+                    source: 'Internet Archive', title: b.title || 'Untitled',
+                    author: Array.isArray(b.creator) ? b.creator[0] : (b.creator || 'Unknown'),
+                    pop: Number(b.downloads || 10), badge: Number(b.downloads || 0).toLocaleString() + ' downloads',
+                    sourceUrl: ident ? 'https://archive.org/details/' + encodeURIComponent(ident) : ''
+                  };
+                });
+              })
           ),
           attachTask('Gutenberg',
-            fetchJsonWithRetry(
-              'https://gutendex.com/books?search=' + encodeURIComponent(q) + '&sort=popular',
-              10000
-            ).then(function (d) {
-              return (d.results || []).slice(0, 4).map(function (b) {
-                return {
-                  source: 'Project Gutenberg',
-                  title: b.title || 'Untitled',
-                  author: (b.authors && b.authors[0] && b.authors[0].name) || 'Unknown',
-                  pop: Number(b.download_count || 50),
-                  badge: Number(b.download_count || 0).toLocaleString() + ' downloads',
-                  sourceUrl: b.id ? 'https://www.gutenberg.org/ebooks/' + encodeURIComponent(b.id) : ''
-                };
-              });
-            })
+            fetchJsonWithRetry('https://gutendex.com/books?search=' + encodeURIComponent(q) + '&sort=popular', 10000)
+              .then(function (d) {
+                return (d.results || []).slice(0, 4).map(function (b) {
+                  return {
+                    source: 'Project Gutenberg', title: b.title || 'Untitled',
+                    author: (b.authors && b.authors[0] && b.authors[0].name) || 'Unknown',
+                    pop: Number(b.download_count || 50), badge: Number(b.download_count || 0).toLocaleString() + ' downloads',
+                    sourceUrl: b.id ? 'https://www.gutenberg.org/ebooks/' + encodeURIComponent(b.id) : ''
+                  };
+                });
+              })
           ),
           attachTask('Crossref Books',
-            fetchJsonWithRetry(
-              'https://api.crossref.org/works?query=' + encodeURIComponent(q) +
-                '&filter=type:book,type:monograph&select=DOI,title,author,is-referenced-by-count&rows=4',
-              10000
-            ).then(function (d) {
-              var items = (d && d.message && d.message.items) || [];
-              return items.map(function (it) {
-                var t = Array.isArray(it.title) ? it.title[0] : (it.title || 'Untitled');
-                var auth = (Array.isArray(it.author) && it.author.length)
-                  ? it.author.slice(0, 2).map(function (a) {
-                      return [a.given, a.family].filter(Boolean).join(' ') || a.name || '';
-                    }).filter(Boolean).join(', ')
-                  : 'Unknown';
-                var cites = Number(it['is-referenced-by-count'] || 0);
-                var doi = it.DOI || '';
-                return {
-                  source: 'Crossref Books',
-                  title: t || 'Untitled',
-                  author: auth || 'Unknown',
-                  pop: cites * 50,
-                  badge: cites ? cites.toLocaleString() + ' citations' : 'Book / Monograph',
-                  sourceUrl: doi ? 'https://doi.org/' + doi : ''
-                };
-              });
-            })
+            fetchJsonWithRetry('https://api.crossref.org/works?query=' + encodeURIComponent(q) + '&filter=type:book,type:monograph&select=DOI,title,author,is-referenced-by-count&rows=4', 10000)
+              .then(function (d) {
+                var items = (d && d.message && d.message.items) || [];
+                return items.map(function (it) {
+                  var t = Array.isArray(it.title) ? it.title[0] : (it.title || 'Untitled');
+                  var auth = (Array.isArray(it.author) && it.author.length)
+                    ? it.author.slice(0, 2).map(function (a) { return [a.given, a.family].filter(Boolean).join(' ') || a.name || ''; }).filter(Boolean).join(', ')
+                    : 'Unknown';
+                  var cites = Number(it['is-referenced-by-count'] || 0), doi = it.DOI || '';
+                  return {
+                    source: 'Crossref Books', title: t || 'Untitled', author: auth || 'Unknown',
+                    pop: cites * 50, badge: cites ? cites.toLocaleString() + ' citations' : 'Book / Monograph',
+                    sourceUrl: doi ? 'https://doi.org/' + doi : ''
+                  };
+                });
+              })
           )
-        ];
-
-        await Promise.all(tasks);
+        ]);
         if (runId !== searchRunId) return;
-        hideLoader();
-        btn.disabled = false;
-        btn.textContent = 'Explore Popular Books';
+        hideLoader(); btn.disabled = false; btn.textContent = 'Explore Popular Books';
         if (!collected.length) renderBookResults([]);
         else $('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
@@ -1225,15 +1151,13 @@
             else if (ch.charCodeAt(0) < 32) out += ' ';
             else out += ch;
           } else {
-            out += ch;
-            if (ch === '"') inString = true;
+            out += ch; if (ch === '"') inString = true;
           }
         }
         return out;
       }
       function tryParseCardsJson(rawText) {
-        var stripped = stripMarkdownFences(rawText);
-        var attempts = [stripped];
+        var stripped = stripMarkdownFences(rawText), attempts = [stripped];
         var firstB = stripped.indexOf('['), lastB = stripped.lastIndexOf(']');
         if (firstB !== -1 && lastB > firstB) attempts.push(stripped.slice(firstB, lastB + 1));
         for (var i = 0; i < attempts.length; i++) {
@@ -1275,13 +1199,14 @@
         return cards;
       }
 
-      // --- Gemini Card Generation ---
-      async function callGeminiCardsWithRetry(key, prompt, isRefresh) {
+      // --- Gemini Card Generation (Via Proxy or Optional Personal Key) ---
+      async function callGeminiCardsWithRetry(personalKey, prompt, isRefresh) {
         var lastError = 'Service busy. Please try again.';
         var bestSalvaged = [];
         for (var m = 0; m < MODEL_CONFIGS.length; m++) {
-          var cfg = MODEL_CONFIGS[m];
-          var useSchema = true, useThink = Boolean(cfg.thinkingLevel);
+          var cfg = MODEL_CONFIGS[m], useSchema = true, useThink = Boolean(cfg.thinkingLevel);
+          var req = buildGeminiRequest(cfg.id, personalKey);
+          if (!req) throw new Error('Proxy URL not configured yet.');
           for (var attempt = 1; attempt <= 2; attempt++) {
             var genCfg = { responseMimeType: 'application/json', maxOutputTokens: 16384 };
             if (useSchema) genCfg.responseSchema = CARD_RESPONSE_SCHEMA;
@@ -1290,17 +1215,16 @@
 
             var res, data;
             try {
-              res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + cfg.id + ':generateContent?key=' + encodeURIComponent(key), {
+              res = await fetch(req.url, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: req.headers,
                 body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: genCfg })
               });
               data = await res.json();
             } catch (netErr) {
               lastError = (netErr && netErr.message) || 'Network error';
               showLoader('Connection hiccup — retrying (' + cfg.id + ')...');
-              await sleep(1200);
-              continue;
+              await sleep(1200); continue;
             }
 
             var errMsg = (data && data.error && data.error.message) || '';
@@ -1313,8 +1237,7 @@
               }
               if (res.status === 429 || res.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg)) {
                 showLoader('High demand — retrying (' + cfg.id + ')...');
-                await sleep(1400);
-                continue;
+                await sleep(1400); continue;
               }
               break;
             }
@@ -1328,8 +1251,7 @@
             if (!rawText.trim()) {
               lastError = 'Empty response (' + finishReason + ')';
               showLoader('Empty reply — retrying...');
-              await sleep(1000);
-              continue;
+              await sleep(1000); continue;
             }
 
             var parsed = tryParseCardsJson(rawText);
@@ -1342,7 +1264,6 @@
               var salvaged = salvageCompleteCards(rawText);
               if (salvaged.length > bestSalvaged.length) bestSalvaged = salvaged;
             }
-
             lastError = 'Incomplete JSON (' + finishReason + ')';
             showLoader('Response cut off — regenerating cleanly...');
             await sleep(900);
@@ -1353,28 +1274,20 @@
       }
 
       function startBookInsights(book) {
-        stopAudio();
-        currentBook = book;
-        var p = getProfile();
-        var existingIdx = findHistoryIndex(p, book);
+        stopAudio(); currentBook = book;
+        var p = getProfile(), existingIdx = findHistoryIndex(p, book);
         if (existingIdx !== -1 && p.history[existingIdx].waves && p.history[existingIdx].waves.length) {
-          if (safeHttpUrl(book.sourceUrl)) {
-            p.history[existingIdx].sourceUrl = safeHttpUrl(book.sourceUrl);
-            saveProfile(p);
-          }
+          if (safeHttpUrl(book.sourceUrl)) { p.history[existingIdx].sourceUrl = safeHttpUrl(book.sourceUrl); saveProfile(p); }
           openHistoryBook(existingIdx, p.history[existingIdx].waves.length - 1);
           return;
         }
-        insightRound = 1;
-        seenTitles = [];
+        insightRound = 1; seenTitles = [];
         generateInsights(book, false);
       }
 
       function refreshInsights() {
-        if (!currentBook) return;
-        stopAudio();
-        var p = getProfile();
-        var hIdx = findHistoryIndex(p, currentBook);
+        if (!currentBook) return; stopAudio();
+        var p = getProfile(), hIdx = findHistoryIndex(p, currentBook);
         var maxWave = (hIdx !== -1 && p.history[hIdx].waves && p.history[hIdx].waves.length)
           ? Math.max.apply(null, p.history[hIdx].waves.map(function (w) { return w.wave; }))
           : insightRound;
@@ -1383,10 +1296,9 @@
       }
 
       async function generateInsights(book, isRefresh) {
-        haptic();
-        stopAudio();
-        var key = safeGet('gemini_api_key');
-        if (!key) { openSettings(); return; }
+        haptic(); stopAudio();
+        var personalKey = safeGet('gemini_api_key') || '';
+        if (!personalKey && !hasProxyConfigured()) { openSettings(); return; }
 
         showLoader(isRefresh ? 'Unlocking Wave ' + insightRound + ' from "' + book.title + '"...' : 'Distilling "' + book.title + '"...');
         $('deckSection').style.display = 'none';
@@ -1409,7 +1321,7 @@
             'Scope: 1 provocative opening revelation, 2 central world-model flipping assumptions, 3 how the book\'s actual parts/pillars build, 4 four non-obvious core principles, 5 four advanced strategic laws/nuances, 6 step-by-step mental models/protocols, 7 landmark historical episodes or experiments, 8 two short quotes, 1 major limitation, and 3 concrete actions today.';
 
         try {
-          var result = await callGeminiCardsWithRetry(key, prompt, isRefresh);
+          var result = await callGeminiCardsWithRetry(personalKey, prompt, isRefresh);
           var cards = result.cards.map(function (c, idx) {
             return {
               title: sanitizeCardTitle(c.title, book.title + ' — ' + (idx + 1)),
@@ -1420,16 +1332,12 @@
 
           if (!cards.length) throw new Error('No readable card content returned.');
           cards.forEach(function (c) { if (c.title) seenTitles.push(c.title); });
-          currentCards = cards;
-          activeCardIndex = 0;
-
+          currentCards = cards; activeCardIndex = 0;
           saveWaveToHistory(book, insightRound, cards);
           $('deckBookTitle').textContent = book.title + ' • W' + insightRound;
           updateDeckSourceLink(book);
           $('deckSection').style.display = 'block';
-          syncVoiceUI();
-          renderDeckWaveBar();
-          renderActiveCard();
+          syncVoiceUI(); renderDeckWaveBar(); renderActiveCard();
           $('deckSection').scrollIntoView({ behavior: 'smooth' });
           if (result.partial) showToast('Recovered ' + cards.length + ' cards — tap ↻ New for more');
         } catch (err) {
@@ -1474,8 +1382,7 @@
         var titleText = sanitizeCardTitle(card.title, ((currentBook && currentBook.title) || 'Book') + ' — ' + (activeCardIndex + 1));
         var titleWords = titleText.split(/\s+/).filter(Boolean);
         titleWords.forEach(function (w, i) {
-          var isLast = i === titleWords.length - 1;
-          var p = getPauseAfter(w, false, isLast);
+          var isLast = i === titleWords.length - 1, p = getPauseAfter(w, false, isLast);
           var cs = verbatim.length; verbatim += w; var ce = verbatim.length;
           if (!isLast) verbatim += ' ';
           var idx = tokens.length;
@@ -1484,7 +1391,6 @@
         });
         if (titleText && !/[.!?]$/.test(titleText)) verbatim += '.';
         verbatim += '\n\n';
-
         var lines = String(card.content || '').replace(/([^\n])\s*([•▪▸])\s+/g, '$1\n$2 ').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
         lines.forEach(function (trimmed, li) {
           var isBullet = /^(?:[•▪▸]|[-–—])\s+/.test(trimmed);
@@ -1492,8 +1398,7 @@
           if (!stripped) return;
           var words = stripped.split(/\s+/).filter(Boolean), textHtml = '';
           words.forEach(function (w, wi) {
-            var isLast = wi === words.length - 1;
-            var p = getPauseAfter(w, isLast, false);
+            var isLast = wi === words.length - 1, p = getPauseAfter(w, isLast, false);
             var cs = verbatim.length; verbatim += w; var ce = verbatim.length;
             if (!isLast) verbatim += ' ';
             var idx = tokens.length;
@@ -1548,8 +1453,7 @@
             if (!AC) return null;
             audioDecodeCtx = new AC();
           }
-          var arr = await wavBlob.arrayBuffer();
-          var buf = await audioDecodeCtx.decodeAudioData(arr.slice(0));
+          var arr = await wavBlob.arrayBuffer(), buf = await audioDecodeCtx.decodeAudioData(arr.slice(0));
           var chan = buf.getChannelData(0), sr = buf.sampleRate, dur = buf.duration;
           var hop = Math.max(1, Math.floor(sr * 0.02)), fc = Math.floor(chan.length / hop);
           var rmsArr = new Float32Array(fc), peak = 0;
@@ -1568,8 +1472,7 @@
           var thr = Math.max(0.008, peak * 0.055);
           var fv = 0; while (fv < fc && rmsArr[fv] < thr) fv++;
           var lv = fc - 1; while (lv > fv && rmsArr[lv] < thr) lv--;
-          var spStart = Math.max(0, fv * 0.02 - 0.03);
-          var spEnd = Math.min(dur, Math.max(spStart + 0.3, (lv + 1) * 0.02 + 0.05));
+          var spStart = Math.max(0, fv * 0.02 - 0.03), spEnd = Math.min(dur, Math.max(spStart + 0.3, (lv + 1) * 0.02 + 0.05));
           var gaps = [], rs = -1;
           for (var g = fv; g <= lv; g++) {
             if (rmsArr[g] < thr) { if (rs === -1) rs = g; }
@@ -1603,16 +1506,14 @@
           anchors.push({ tokenIdx: tokens.length - 1, time: spEnd });
           var timeline = new Array(tokens.length);
           for (var a = 0; a < anchors.length - 1; a++) {
-            var fi = anchors[a].tokenIdx + 1, ti = anchors[a + 1].tokenIdx;
-            var t0 = anchors[a].time, t1 = anchors[a + 1].time;
+            var fi = anchors[a].tokenIdx + 1, ti = anchors[a + 1].tokenIdx, t0 = anchors[a].time, t1 = anchors[a + 1].time;
             if (ti < fi) continue;
             var seg = Math.max(0.05, t1 - t0), sw = 0;
             for (var x = fi; x <= ti; x++) sw += tokens[x].weight + (x < ti ? tokens[x].pauseAfter : 0);
             sw = Math.max(0.01, sw);
             var c = t0;
             for (var y = fi; y <= ti; y++) {
-              var wd = seg * (tokens[y].weight / sw);
-              var pd = y < ti ? seg * (tokens[y].pauseAfter / sw) : 0;
+              var wd = seg * (tokens[y].weight / sw), pd = y < ti ? seg * (tokens[y].pauseAfter / sw) : 0;
               timeline[y] = { startSec: c, endSec: c + wd }; c += wd + pd;
             }
           }
@@ -1631,8 +1532,7 @@
         return ans;
       }
       function setCardRunningVisual(running) {
-        var cardEl = document.querySelector('#cardStage .insight-card');
-        if (!cardEl) return;
+        var cardEl = document.querySelector('#cardStage .insight-card'); if (!cardEl) return;
         cardEl.classList.toggle('tts-running', running);
         if (!running) {
           cardEl.style.setProperty('--tts-energy', '0'); cardEl.style.setProperty('--tts-progress', '0%');
@@ -1644,8 +1544,7 @@
       function hideFollowPill() { var p = $('followPill'); if (p) p.classList.remove('show'); }
       function scrollWordIntoView(idx, force) {
         if (!force && Date.now() < userScrollPausedUntil) { showFollowPill(); return; }
-        var scroller = $('cardScroll'), tok = activeTokens[idx];
-        if (!scroller || !tok || !tok.el) return;
+        var scroller = $('cardScroll'), tok = activeTokens[idx]; if (!scroller || !tok || !tok.el) return;
         var sRect = scroller.getBoundingClientRect(), wRect = tok.el.getBoundingClientRect();
         var target = Math.max(0, wRect.top - sRect.top + scroller.scrollTop - sRect.height * 0.36);
         if (force || Math.abs(target - scroller.scrollTop) > 26) scroller.scrollTo({ top: target, behavior: 'smooth' });
@@ -1673,13 +1572,11 @@
         lastActiveWordIdx = idx; scrollWordIntoView(idx, false);
       }
       function updateScrollFade() {
-        var wrap = $('cardScrollWrap'), sc = $('cardScroll');
-        if (!wrap || !sc) return;
+        var wrap = $('cardScrollWrap'), sc = $('cardScroll'); if (!wrap || !sc) return;
         wrap.classList.toggle('has-more', sc.scrollHeight - sc.scrollTop - sc.clientHeight > 12);
       }
       function updatePlayButton(state) {
-        ttsState = state;
-        var btn = $('cardPlayBtn'); if (!btn) return;
+        ttsState = state; var btn = $('cardPlayBtn'); if (!btn) return;
         btn.classList.toggle('playing', state === 'playing');
         if (state === 'loading') btn.innerHTML = '<span>Tuning...</span>';
         else if (state === 'playing') btn.innerHTML = '<span class="wave-bars"><span></span><span></span><span></span></span><span>Stop</span>';
@@ -1721,12 +1618,13 @@
         updatePlayButton('playing'); setCardRunningVisual(true); applyHighlightFull(seekWordIdx); startGeminiSyncLoop(speechId, entry);
         try { await ttsAudio.play(); } catch (e) { if (speechId === activeSpeechId) { stopAudio(); showToast('Tap Listen again to play'); } }
       }
-      async function fetchGeminiTtsAudio(key, verbatim, voiceName, toneStyle) {
+      async function fetchGeminiTtsAudio(personalKey, verbatim, voiceName, toneStyle) {
         var lastErr = 'TTS request failed';
         for (var i = 0; i < TTS_MODELS.length; i++) {
-          var model = TTS_MODELS[i];
-          var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
+          var model = TTS_MODELS[i], req = buildGeminiRequest(model, personalKey);
+          if (!req) throw new Error('Proxy URL not configured.');
+          var res = await fetch(req.url, {
+            method: 'POST', headers: req.headers,
             body: JSON.stringify({
               contents: [{ role: 'user', parts: [{ text: verbatim, speechMetadata: { style: toneStyle } }] }],
               generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: voiceName } } }
@@ -1802,11 +1700,11 @@
         var cacheKey = ((currentBook && currentBook.title) || '') + '_W' + insightRound + '_C' + activeCardIndex + '_' + voiceName + '_' + toneStyle;
         activeCacheKey = cacheKey;
         if (audioCache.has(cacheKey)) { await playCachedEntry(cacheKey, null, 0); return; }
-        var speechId = ++activeSpeechId, key = safeGet('gemini_api_key');
-        if (!key) { playBrowserFallbackTTS(activeVerbatim, toneStyle, prefs.gender, speechId); return; }
+        var speechId = ++activeSpeechId, personalKey = safeGet('gemini_api_key') || '';
+        if (!personalKey && !hasProxyConfigured()) { playBrowserFallbackTTS(activeVerbatim, toneStyle, prefs.gender, speechId); return; }
         updatePlayButton('loading');
         try {
-          var out = await fetchGeminiTtsAudio(key, activeVerbatim, voiceName, toneStyle);
+          var out = await fetchGeminiTtsAudio(personalKey, activeVerbatim, voiceName, toneStyle);
           var analysis = await analyzeWavAndAlign(out.wavBlob, activeTokens);
           audioCache.set(cacheKey, {
             url: out.url, wavBlob: out.wavBlob,
@@ -2053,7 +1951,20 @@
       }
 
       // --- Modals ---
-      function openSettings() { stopAudio(); $('apiKeyInput').value = safeGet('gemini_api_key') || ''; $('settingsModal').style.display = 'flex'; }
+      function openSettings() {
+        stopAudio();
+        var info = $('keyModalInfo');
+        if (info) {
+          info.textContent = hasProxyConfigured()
+            ? 'Built-in free access is active — visitors do not need an API key. Paste your own Gemini key below only as an optional backup if the shared quota fills up.'
+            : 'Proxy URL is not configured yet in index.html. Paste a personal key below, or deploy your Cloudflare Worker proxy so visitors never need one.';
+        }
+        var existingKey = safeGet('gemini_api_key') || '';
+        $('apiKeyInput').value = existingKey;
+        var clearBtn = $('clearKeyBtn');
+        if (clearBtn) clearBtn.style.display = existingKey ? 'block' : 'none';
+        $('settingsModal').style.display = 'flex';
+      }
       function openProfile() {
         stopAudio(); var p = getProfile();
         $('profileNameInput').value = p.name || 'Reader';
@@ -2101,7 +2012,16 @@
       // --- Wire All Event Listeners Cleanly ---
       $('profileBtn').addEventListener('click', openProfile);
       $('keyBtn').addEventListener('click', openSettings);
-      $('saveKeyBtn').addEventListener('click', function () { safeSet('gemini_api_key', $('apiKeyInput').value.trim()); closeModals(); showToast('API Key Saved'); });
+      $('saveKeyBtn').addEventListener('click', function () {
+        var val = $('apiKeyInput').value.trim();
+        if (val) { safeSet('gemini_api_key', val); showToast('Personal Key Saved'); }
+        else { safeRemove('gemini_api_key'); showToast(hasProxyConfigured() ? 'Using Built-In Proxy' : 'Key Cleared'); }
+        closeModals();
+      });
+      $('clearKeyBtn').addEventListener('click', function () {
+        safeRemove('gemini_api_key'); $('apiKeyInput').value = ''; closeModals();
+        showToast('Switched Back to Built-In Access');
+      });
       $('closeSettingsBtn').addEventListener('click', closeModals);
       $('closeProfileBtn').addEventListener('click', closeModals);
       $('saveProfileNameBtn').addEventListener('click', function () {
@@ -2117,7 +2037,7 @@
       $('topicInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); searchAllLibraries(); } });
       $('resumeBar').addEventListener('click', function () { if (resumeTarget) openHistoryBook(resumeTarget.hIdx, resumeTarget.wPos); });
       $('bookList').addEventListener('click', function (e) {
-        if (e.target.closest('a')) return; // let Open ↗ open the library page without starting AI distillation
+        if (e.target.closest('a')) return;
         var item = e.target.closest('.book-item'); if (!item) return;
         var idx = parseInt(item.getAttribute('data-bidx'), 10);
         if (!isNaN(idx) && lastSearchResults[idx]) startBookInsights(lastSearchResults[idx]);
