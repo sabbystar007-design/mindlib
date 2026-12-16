@@ -6,117 +6,156 @@
   <title>MindLib — 40M+ Book Insight Agent</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <meta name="theme-color" content="#050507" />
+  <meta name="theme-color" content="#040406" />
   <style>
     :root {
-      --bg: #050507;
-      --card: #111216;
-      --border: #22242c;
+      --bg: #040406;
+      --surface: #0e1015;
+      --surface-hi: #161922;
+      --border: rgba(255, 255, 255, 0.08);
+      --highlight: rgba(255, 255, 255, 0.12);
       --text: #f3f4f6;
-      --muted: #9ca3af;
+      --muted: #8b92a2;
       --accent: #f59e0b;
-      --glow: rgba(245, 158, 11, 0.16);
+      --accent-dark: #b45309;
+      --glow: rgba(245, 158, 11, 0.18);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, var(--glow), var(--bg) 55%);
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, var(--glow), transparent 55%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 16px 80px;
-      transition: background 0.4s ease;
+      padding: 18px 16px 84px;
+      transition: background 0.5s ease;
+      overflow-x: hidden;
     }
 
+    /* Header */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 24px;
     }
 
-    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
     .badge {
       display: inline-block;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--accent);
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-top: 4px;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+      opacity: 0.9;
     }
 
-    .icon-btn {
-      background: var(--card);
+    .top-actions { display: flex; gap: 8px; }
+
+    /* Tactile 3D Pill Buttons */
+    .pill-btn {
+      background: linear-gradient(180deg, var(--surface-hi), var(--surface));
       border: 1px solid var(--border);
+      border-top-color: var(--highlight);
       color: var(--text);
-      padding: 8px 12px;
+      padding: 8px 13px;
       border-radius: 12px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .pill-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
     }
 
     .section-label {
-      font-size: 0.8rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.12em;
       color: var(--muted);
-      margin: 18px 0 10px;
+      margin: 22px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
+    /* 3D Mood Tiles */
     .mood-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
+      perspective: 900px;
     }
 
     .mood-card {
-      background: var(--card);
+      background: linear-gradient(155deg, #151821, #0b0d12);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-top-color: var(--highlight);
+      border-radius: 18px;
+      padding: 15px 14px;
       cursor: pointer;
-      transition: all 0.25s ease;
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
     }
+
+    .mood-card:active { transform: scale(0.97) translateY(2px); }
 
     .mood-card.active {
       border-color: var(--accent);
-      box-shadow: 0 0 20px var(--glow);
-      transform: translateY(-2px);
+      transform: translateY(-3px);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.75),
+        0 0 22px var(--glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
-    .mood-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
-    .mood-sub { font-size: 0.75rem; color: var(--muted); }
+    .mood-title { font-weight: 600; font-size: 0.94rem; margin-bottom: 3px; }
+    .mood-sub { font-size: 0.72rem; color: var(--muted); }
 
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-    }
+    /* Recessed 3D Input */
+    .search-row { margin-top: 14px; }
 
     input[type="text"], input[type="password"] {
       width: 100%;
-      background: var(--card);
+      background: #08090d;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px 14px;
+      padding: 13px 15px;
       border-radius: 14px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.75);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    input:focus { border-color: var(--accent); }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.75), 0 0 14px var(--glow);
+    }
 
+    /* Recessed Segmented Depth Control */
     .depth-toggle {
       display: flex;
-      background: var(--card);
+      background: #08090d;
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 4px;
       margin-top: 12px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.7);
     }
 
     .depth-btn {
@@ -124,74 +163,157 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 8px;
+      padding: 9px 6px;
       border-radius: 10px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
 
     .depth-btn.active {
-      background: var(--accent);
-      color: #000;
+      background: linear-gradient(180deg, var(--surface-hi), var(--surface));
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-top-color: var(--highlight);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
     }
 
+    /* 3D Primary Action Button */
     .primary-btn {
       width: 100%;
       margin-top: 14px;
       padding: 14px;
-      border-radius: 14px;
+      border-radius: 15px;
       border: none;
-      background: var(--accent);
-      color: #000;
+      background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+      color: #050507;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+      letter-spacing: 0.01em;
       cursor: pointer;
+      box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.45),
+        0 12px 24px var(--glow),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
 
-    .book-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-    .book-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      cursor: pointer;
-      transition: border-color 0.2s;
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 4px 12px var(--glow);
     }
-    .book-item:active { border-color: var(--accent); }
+
+    /* Book List */
+    .book-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .book-item {
+      background: linear-gradient(160deg, #141720, #0b0c10);
+      border: 1px solid var(--border);
+      border-top-color: var(--highlight);
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s ease, border-color 0.2s;
+    }
+
+    .book-item:active { transform: scale(0.98); border-color: var(--accent); }
+
     .book-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--accent);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      letter-spacing: 0.03em;
     }
-    .book-title { font-weight: 600; font-size: 0.95rem; }
-    .book-author { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
+    .book-title { font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
+    .book-author { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    /* Deck Header + Refresh Button */
+    .deck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 22px 0 8px;
+      gap: 10px;
+    }
+
+    .deck-book-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .refresh-btn {
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--surface-hi), var(--surface));
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--glow);
+      transition: transform 0.12s ease;
+    }
+
+    .refresh-btn:active { transform: scale(0.95); }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    /* 3D Swipeable Insight Deck */
     .deck-container {
       display: flex;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
-      gap: 12px;
-      padding: 10px 0 18px;
+      gap: 14px;
+      padding: 6px 2px 20px;
       scrollbar-width: none;
+      perspective: 1200px;
     }
     .deck-container::-webkit-scrollbar { display: none; }
 
     .insight-card {
       min-width: 88vw;
       max-width: 88vw;
-      max-height: 68vh;
+      max-height: 66vh;
       scroll-snap-align: center;
-      background: linear-gradient(160deg, #16181f, #0d0e12);
+      background: linear-gradient(155deg, #171a24 0%, #0c0e14 100%);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--accent);
-      border-radius: 20px;
-      padding: 20px 18px;
+      border-top: 2px solid var(--accent);
+      border-radius: 22px;
+      padding: 22px 18px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      box-shadow:
+        0 18px 36px rgba(0, 0, 0, 0.75),
+        0 0 24px -8px var(--glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transform: translateZ(0);
     }
 
     .card-scroll {
@@ -200,9 +322,9 @@
     }
 
     .card-tag {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       color: var(--accent);
       font-weight: 700;
       margin-bottom: 12px;
@@ -210,7 +332,7 @@
 
     .card-body {
       font-size: 0.96rem;
-      line-height: 1.62;
+      line-height: 1.65;
       color: #e5e7eb;
       white-space: pre-line;
     }
@@ -222,85 +344,98 @@
       margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       flex-shrink: 0;
     }
 
     .save-btn {
-      background: transparent;
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--accent);
       color: var(--accent);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.75rem;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
+    .save-btn:active { transform: scale(0.95); }
+
+    /* 3D Breathing Orb Loader */
     .loader {
       text-align: center;
-      padding: 36px 16px;
+      padding: 40px 16px;
       display: none;
     }
-    .pulse-ring {
-      width: 54px;
-      height: 54px;
+
+    .pulse-orb {
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
-      background: var(--glow);
-      border: 2px solid var(--accent);
+      background: radial-gradient(circle at 35% 35%, var(--accent), transparent 72%);
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 28px var(--glow);
       margin: 0 auto 14px;
-      animation: breathe 2.2s infinite ease-in-out;
-    }
-    @keyframes breathe {
-      0%, 100% { transform: scale(0.85); opacity: 0.6; }
-      50% { transform: scale(1.15); opacity: 1; }
+      animation: breathe 2s infinite ease-in-out;
     }
 
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.86); opacity: 0.65; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    /* Modals */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.82);
+      background: rgba(4, 4, 6, 0.85);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
       z-index: 99;
     }
+
     .modal-box {
-      background: var(--card);
+      background: linear-gradient(160deg, #161922, #0c0e13);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
+      border-top-color: var(--highlight);
+      border-radius: 22px;
+      padding: 22px;
       width: 100%;
       max-width: 400px;
       max-height: 80vh;
       overflow-y: auto;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.85);
     }
-    .modal-box h3 { margin-bottom: 12px; }
+
+    .modal-box h3 { margin-bottom: 10px; font-size: 1.05rem; }
   </style>
 </head>
 <body>
 
   <header>
     <div class="brand">
-      <h1>MindLib Agent</h1>
-      <span class="badge">40M+ Books • 4 Free Libraries</span>
+      <h1>MindLib</h1>
+      <span class="badge">40M+ Books • 4 Libraries</span>
     </div>
-    <div style="display:flex; gap:8px;">
-      <button class="icon-btn" onclick="openVault()">Vault (<span id="vaultCount">0</span>)</button>
-      <button class="icon-btn" onclick="openSettings()">API Key</button>
+    <div class="top-actions">
+      <button class="pill-btn" onclick="openVault()">Vault (<span id="vaultCount">0</span>)</button>
+      <button class="pill-btn" onclick="openSettings()">Key</button>
     </div>
   </header>
 
-  <div class="section-label">1. What does your mind need right now?</div>
+  <div class="section-label"><span>Mood</span></div>
   <div class="mood-grid">
     <div class="mood-card active" onclick="setMood('locked', this)">
       <div class="mood-title">Locked In</div>
-      <div class="mood-sub">Strategy, Power, Economics</div>
+      <div class="mood-sub">Strategy, Power, Finance</div>
     </div>
     <div class="mood-card" onclick="setMood('calm', this)">
       <div class="mood-title">Seeking Calm</div>
-      <div class="mood-sub">Stoicism, Philosophy, Peace</div>
+      <div class="mood-sub">Stoicism, Philosophy</div>
     </div>
     <div class="mood-card" onclick="setMood('curious', this)">
       <div class="mood-title">Rabbit Hole</div>
@@ -308,12 +443,12 @@
     </div>
     <div class="mood-card" onclick="setMood('shift', this)">
       <div class="mood-title">Need a Shift</div>
-      <div class="mood-sub">Psychology, Habits, Mindset</div>
+      <div class="mood-sub">Psychology, Habits</div>
     </div>
   </div>
 
   <div class="search-row">
-    <input type="text" id="topicInput" placeholder="Optional: specific book or topic..." />
+    <input type="text" id="topicInput" placeholder="Book title or topic (optional)..." />
   </div>
 
   <div class="depth-toggle">
@@ -322,53 +457,60 @@
     <button class="depth-btn active" onclick="setDepth('Exhaustive Deep Dive', this)">Exhaustive</button>
   </div>
 
-  <button class="primary-btn" onclick="searchAllLibraries()">Find Most Popular Books</button>
+  <button class="primary-btn" onclick="searchAllLibraries()">Explore Popular Books</button>
 
   <div id="loader" class="loader">
-    <div class="pulse-ring"></div>
-    <div id="loaderText" style="font-size:0.9rem; color:var(--muted);">Scanning 40M+ records...</div>
+    <div class="pulse-orb"></div>
+    <div id="loaderText" style="font-size:0.86rem; color:var(--muted);">Scanning 40M+ records...</div>
   </div>
 
   <div id="resultsSection" style="display:none;">
-    <div class="section-label">2. Top Popular Matches (Tap to Extract)</div>
+    <div class="section-label"><span>Top Matches</span><span>Tap to Distill</span></div>
     <div id="bookList" class="book-list"></div>
   </div>
 
   <div id="deckSection" style="display:none;">
-    <div class="section-label">3. Swipeable Insights (Scroll Inside Each Card)</div>
+    <div class="deck-header">
+      <div id="deckBookTitle" class="deck-book-name">Insights</div>
+      <button class="refresh-btn" onclick="refreshInsights()">↻ New Insights</button>
+    </div>
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
     <div id="deck" class="deck-container"></div>
   </div>
 
   <div id="settingsModal" class="modal">
     <div class="modal-box">
-      <h3>Free Gemini API Key</h3>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
-        Get yours free at aistudio.google.com. Stored locally on your phone only.
+      <h3>Gemini API Key</h3>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;">
+        Stored locally on your phone only.
       </p>
-      <input type="password" id="apiKeyInput" placeholder="Paste AQ... or AIza... key here" />
+      <input type="password" id="apiKeyInput" placeholder="Paste AQ... or AIza... key" />
       <button class="primary-btn" onclick="saveApiKey()">Save Key</button>
-      <button class="icon-btn" style="width:100%; margin-top:8px;" onclick="closeModals()">Close</button>
+      <button class="pill-btn" style="width:100%; margin-top:10px;" onclick="closeModals()">Close</button>
     </div>
   </div>
 
   <div id="vaultModal" class="modal">
     <div class="modal-box">
-      <h3>Your Mind Vault</h3>
+      <h3>Mind Vault</h3>
       <div id="vaultList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
-      <button class="icon-btn" style="width:100%;" onclick="closeModals()">Close</button>
+      <button class="pill-btn" style="width:100%;" onclick="closeModals()">Close</button>
     </div>
   </div>
 
   <script>
     const MOODS = {
-      locked:  { accent: '#f59e0b', glow: 'rgba(245, 158, 11, 0.16)', query: 'strategy power economics' },
-      calm:    { accent: '#34d399', glow: 'rgba(52, 211, 153, 0.14)', query: 'stoicism philosophy meditation' },
-      curious: { accent: '#38bdf8', glow: 'rgba(56, 189, 248, 0.15)', query: 'neuroscience history science' },
-      shift:   { accent: '#fb7185', glow: 'rgba(251, 113, 133, 0.15)', query: 'behavioral psychology habits' }
+      locked:  { accent: '#f59e0b', dark: '#b45309', glow: 'rgba(245, 158, 11, 0.18)', query: 'strategy power economics' },
+      calm:    { accent: '#34d399', dark: '#059669', glow: 'rgba(52, 211, 153, 0.16)', query: 'stoicism philosophy meditation' },
+      curious: { accent: '#38bdf8', dark: '#0284c7', glow: 'rgba(56, 189, 248, 0.16)', query: 'neuroscience history science' },
+      shift:   { accent: '#fb7185', dark: '#e11d48', glow: 'rgba(251, 113, 133, 0.16)', query: 'behavioral psychology habits' }
     };
 
     let currentMood = 'locked';
     let currentDepth = 'Exhaustive Deep Dive';
+    let currentBook = null;
+    let insightRound = 1;
+    let seenTitles = [];
 
     function haptic() { if (navigator.vibrate) navigator.vibrate(15); }
 
@@ -378,6 +520,7 @@
       document.querySelectorAll('.mood-card').forEach(c => c.classList.remove('active'));
       el.classList.add('active');
       document.documentElement.style.setProperty('--accent', MOODS[mood].accent);
+      document.documentElement.style.setProperty('--accent-dark', MOODS[mood].dark);
       document.documentElement.style.setProperty('--glow', MOODS[mood].glow);
     }
 
@@ -397,7 +540,7 @@
     async function searchAllLibraries() {
       haptic();
       const q = document.getElementById('topicInput').value.trim() || MOODS[currentMood].query;
-      showLoader(`Scanning Gutenberg, Open Library, Internet Archive & DOAB for "${q}"...`);
+      showLoader(`Scanning 40M+ books for "${q}"...`);
       document.getElementById('resultsSection').style.display = 'none';
       document.getElementById('deckSection').style.display = 'none';
 
@@ -450,39 +593,70 @@
       list.innerHTML = '';
 
       if (!books.length) {
-        list.innerHTML = '<div style="color:var(--muted); font-size:0.9rem;">No matches found. Try a broader word.</div>';
+        list.innerHTML = '<div style="color:var(--muted); font-size:0.88rem;">No matches found. Try a broader word.</div>';
       } else {
         books.slice(0, 8).forEach(b => {
           const div = document.createElement('div');
           div.className = 'book-item';
           div.innerHTML = `
-            <div class="book-meta"><span>${b.source}</span><span>${b.badge}</span></div>
-            <div class="book-title">${b.title}</div>
-            <div class="book-author">${b.author}</div>
+            <div class="book-meta"><span>${escapeHtml(b.source)}</span><span>${escapeHtml(b.badge)}</span></div>
+            <div class="book-title">${escapeHtml(b.title)}</div>
+            <div class="book-author">${escapeHtml(b.author)}</div>
           `;
-          div.onclick = () => generateInsights(b);
+          div.onclick = () => startBookInsights(b);
           list.appendChild(div);
         });
       }
       document.getElementById('resultsSection').style.display = 'block';
     }
 
-    async function generateInsights(book) {
+    function startBookInsights(book) {
+      currentBook = book;
+      insightRound = 1;
+      seenTitles = [];
+      generateInsights(book, false);
+    }
+
+    function refreshInsights() {
+      if (!currentBook) return;
+      insightRound++;
+      generateInsights(currentBook, true);
+    }
+
+    async function generateInsights(book, isRefresh) {
       haptic();
       const key = localStorage.getItem('gemini_api_key');
       if (!key) { openSettings(); return; }
 
-      showLoader(`Building exhaustive breakdown of "${book.title}"...`);
+      showLoader(
+        isRefresh
+          ? `Unlocking Wave ${insightRound} — fresh, deeper insights from "${book.title}"...`
+          : `Distilling "${book.title}"...`
+      );
       document.getElementById('deckSection').style.display = 'none';
 
-      const prompt = `
+      const basePrompt = isRefresh
+        ? `
+You are an elite non-fiction research analyst. The reader already finished Wave ${insightRound - 1} of "${book.title}" by ${book.author}.
+Generate Wave ${insightRound}: 8 COMPLETELY NEW, deeper, lesser-known, non-overlapping insights from this book.
+DO NOT repeat basic summaries or these previously covered angles: ${seenTitles.join(', ')}.
+Tailor for "${currentMood}" mood at "${currentDepth}" depth.
+
+Return a JSON array of EXACTLY 8 objects, each with non-empty "title" and "content" strings (rich paragraphs and "• " bullets):
+1. "HIDDEN GEM / OVERLOOKED IDEA": A brilliant idea most readers miss.
+2. "DEEP CHAPTER CUT (1)": Detailed breakdown of a specific lesser-known chapter or section.
+3. "DEEP CHAPTER CUT (2)": Another distinct chapter, principle, or sub-argument.
+4. "PSYCHOLOGICAL / STRATEGIC SUBTEXT": The underlying human-nature or systems-level truth beneath the surface.
+5. "OBSCURE CASE STUDY / ANECDOTE": A specific story, experiment, or historical example not usually cited in short summaries.
+6. "ADVANCED APPLICATION": How an expert applies this book's ideas in high-stakes real-world situations.
+7. "COUNTER-INTUITIVE PARADOX": A surprising tension, nuance, or critique within the author's framework.
+8. "FRESH QUOTES & MICRO-EXPERIMENTS": 2-3 fresh quotes and 3 concrete 24-hour experiments to test the ideas.
+        `
+        : `
 You are an elite non-fiction research analyst. Deliver an EXHAUSTIVE, deeply detailed synthesis of "${book.title}" by ${book.author}.
-Tailor the tone for a reader in a "${currentMood}" mood at "${currentDepth}" depth.
+Tailor for "${currentMood}" mood at "${currentDepth}" depth.
 
-Return a JSON array of EXACTLY 8 objects. Each object MUST have two non-empty string fields: "title" and "content".
-Write thorough, rich, concrete paragraphs and bullet points (using "• ") inside "content". Never leave any content short or generic.
-
-The 8 cards must be:
+Return a JSON array of EXACTLY 8 objects, each with non-empty "title" and "content" strings (rich paragraphs and "• " bullets):
 1. "THE CATCHY HOOK": The single most provocative, contrarian, or mind-shifting idea in the book, explained vividly.
 2. "CORE THESIS & BIG IDEA": A thorough breakdown of the author's central argument and why it matters.
 3. "STRUCTURAL / CHAPTER MAP": How the book unfolds across its major sections, parts, or pillars.
@@ -490,18 +664,18 @@ The 8 cards must be:
 5. "DEEP INSIGHTS (PART 2)": 4 more high-level takeaways, nuances, or psychological/strategic laws from the book.
 6. "ACTIONABLE FRAMEWORKS": Step-by-step mental models, formulas, or methods from the book you can apply immediately.
 7. "CASE STUDIES & EVIDENCE": Specific historical examples, experiments, stories, or data points the author uses.
-8. "QUOTES, BLIND SPOTS & DAILY PLAYBOOK": 2-3 standout quotes, 1 major critique/limitation of the book, and 3 concrete actions to take today.
-      `;
+8. "QUOTES, BLIND SPOTS & DAILY PLAYBOOK": 2-3 standout quotes, 1 major critique/limitation, and 3 concrete actions to take today.
+        `;
 
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
+            contents: [{ parts: [{ text: basePrompt }] }],
             generationConfig: {
               responseMimeType: "application/json",
-              temperature: 0.7,
+              temperature: isRefresh ? 0.85 : 0.7,
               maxOutputTokens: 8192
             }
           })
@@ -513,11 +687,9 @@ The 8 cards must be:
 
         const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
         const cards = JSON.parse(cleanJson);
+        if (!Array.isArray(cards) || !cards.length) throw new Error('Unexpected response format.');
 
-        if (!Array.isArray(cards) || !cards.length) {
-          throw new Error('Unexpected response format.');
-        }
-
+        cards.forEach(c => { if (c.title) seenTitles.push(c.title); });
         renderDeck(book, cards);
       } catch (err) {
         alert('Error: ' + err.message);
@@ -536,6 +708,7 @@ The 8 cards must be:
     function renderDeck(book, cards) {
       const deck = document.getElementById('deck');
       deck.innerHTML = '';
+      document.getElementById('deckBookTitle').innerText = `${book.title} • Wave ${insightRound}`;
 
       cards.forEach((card, i) => {
         const tag = card.title || `INSIGHT ${i + 1}`;
@@ -566,8 +739,19 @@ The 8 cards must be:
         deck.appendChild(el);
       });
 
+      deck.scrollLeft = 0;
+      updateProgress(deck, cards.length);
+      deck.onscroll = () => updateProgress(deck, cards.length);
+
       document.getElementById('deckSection').style.display = 'block';
       document.getElementById('deckSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateProgress(deck, total) {
+      const maxScroll = deck.scrollWidth - deck.clientWidth;
+      const pct = maxScroll > 0 ? (deck.scrollLeft / maxScroll) : 0;
+      const fill = Math.max((1 / total) * 100, pct * 100);
+      document.getElementById('progressFill').style.width = `${Math.min(100, fill)}%`;
     }
 
     function saveToVault(book, tag, body) {
