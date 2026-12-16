@@ -181,30 +181,36 @@
 
     .insight-card {
       min-width: 88vw;
+      max-width: 88vw;
+      max-height: 68vh;
       scroll-snap-align: center;
       background: linear-gradient(160deg, #16181f, #0d0e12);
       border: 1px solid var(--border);
       border-top: 3px solid var(--accent);
       border-radius: 20px;
-      padding: 22px 18px;
+      padding: 20px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 280px;
+    }
+
+    .card-scroll {
+      overflow-y: auto;
+      padding-right: 4px;
     }
 
     .card-tag {
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--accent);
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .card-body {
-      font-size: 1.02rem;
-      line-height: 1.55;
+      font-size: 0.96rem;
+      line-height: 1.62;
       color: #e5e7eb;
       white-space: pre-line;
     }
@@ -213,11 +219,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 18px;
+      margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
       font-size: 0.75rem;
       color: var(--muted);
+      flex-shrink: 0;
     }
 
     .save-btn {
@@ -310,9 +317,9 @@
   </div>
 
   <div class="depth-toggle">
-    <button class="depth-btn active" onclick="setDepth('Spark (1 min)', this)">Spark (1m)</button>
-    <button class="depth-btn" onclick="setDepth('Blueprint (5 min)', this)">Blueprint (5m)</button>
-    <button class="depth-btn" onclick="setDepth('Deep Dive (10 min)', this)">Deep Dive</button>
+    <button class="depth-btn" onclick="setDepth('Spark (Concise)', this)">Spark</button>
+    <button class="depth-btn" onclick="setDepth('Blueprint (Detailed)', this)">Blueprint</button>
+    <button class="depth-btn active" onclick="setDepth('Exhaustive Deep Dive', this)">Exhaustive</button>
   </div>
 
   <button class="primary-btn" onclick="searchAllLibraries()">Find Most Popular Books</button>
@@ -328,7 +335,7 @@
   </div>
 
   <div id="deckSection" style="display:none;">
-    <div class="section-label">3. Swipeable Insights (Catchy Hook First)</div>
+    <div class="section-label">3. Swipeable Insights (Scroll Inside Each Card)</div>
     <div id="deck" class="deck-container"></div>
   </div>
 
@@ -361,7 +368,7 @@
     };
 
     let currentMood = 'locked';
-    let currentDepth = 'Spark (1 min)';
+    let currentDepth = 'Exhaustive Deep Dive';
 
     function haptic() { if (navigator.vibrate) navigator.vibrate(15); }
 
@@ -465,20 +472,25 @@
       const key = localStorage.getItem('gemini_api_key');
       if (!key) { openSettings(); return; }
 
-      showLoader(`Distilling "${book.title}" for your ${currentMood} mood...`);
+      showLoader(`Building exhaustive breakdown of "${book.title}"...`);
       document.getElementById('deckSection').style.display = 'none';
 
       const prompt = `
-You are an elite non-fiction synthesizer. Analyze "${book.title}" by ${book.author}.
-User Mood: ${currentMood}. Reading Depth: ${currentDepth}.
+You are an elite non-fiction research analyst. Deliver an EXHAUSTIVE, deeply detailed synthesis of "${book.title}" by ${book.author}.
+Tailor the tone for a reader in a "${currentMood}" mood at "${currentDepth}" depth.
 
-Return EXACTLY 5 cards separated by "===CARD===".
-Format each card with a short uppercase TITLE on line 1, followed by punchy, high-signal content:
-Card 1: THE HOOK (Start with the single most catchy, contrarian, or mind-blowing insight from this book in 2-3 punchy sentences.)
-Card 2: CORE THESIS (The central argument in plain English.)
-Card 3: KEY MENTAL MODEL (One actionable framework or psychological mechanism from the book.)
-Card 4: REAL-WORLD PROOF (A memorable case study, experiment, or historical example from the book.)
-Card 5: MIC-DROP QUOTE (One standout quote or takeaway to remember today.)
+Return a JSON array of EXACTLY 8 objects. Each object MUST have two non-empty string fields: "title" and "content".
+Write thorough, rich, concrete paragraphs and bullet points (using "• ") inside "content". Never leave any content short or generic.
+
+The 8 cards must be:
+1. "THE CATCHY HOOK": The single most provocative, contrarian, or mind-shifting idea in the book, explained vividly.
+2. "CORE THESIS & BIG IDEA": A thorough breakdown of the author's central argument and why it matters.
+3. "STRUCTURAL / CHAPTER MAP": How the book unfolds across its major sections, parts, or pillars.
+4. "DEEP INSIGHTS (PART 1)": 4 concrete, non-obvious takeaways with full explanation.
+5. "DEEP INSIGHTS (PART 2)": 4 more high-level takeaways, nuances, or psychological/strategic laws from the book.
+6. "ACTIONABLE FRAMEWORKS": Step-by-step mental models, formulas, or methods from the book you can apply immediately.
+7. "CASE STUDIES & EVIDENCE": Specific historical examples, experiments, stories, or data points the author uses.
+8. "QUOTES, BLIND SPOTS & DAILY PLAYBOOK": 2-3 standout quotes, 1 major critique/limitation of the book, and 3 concrete actions to take today.
       `;
 
       try {
@@ -486,15 +498,26 @@ Card 5: MIC-DROP QUOTE (One standout quote or takeaway to remember today.)
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }]
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.7,
+              maxOutputTokens: 8192
+            }
           })
         });
 
         const data = await res.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || '';
+        const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
         if (!rawText) throw new Error(data.error?.message || 'Empty response from Gemini.');
 
-        const cards = rawText.split('===CARD===').map(c => c.trim()).filter(Boolean);
+        const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const cards = JSON.parse(cleanJson);
+
+        if (!Array.isArray(cards) || !cards.length) {
+          throw new Error('Unexpected response format.');
+        }
+
         renderDeck(book, cards);
       } catch (err) {
         alert('Error: ' + err.message);
@@ -503,27 +526,43 @@ Card 5: MIC-DROP QUOTE (One standout quote or takeaway to remember today.)
       }
     }
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
     function renderDeck(book, cards) {
       const deck = document.getElementById('deck');
       deck.innerHTML = '';
 
-      cards.forEach((cardText, i) => {
-        const lines = cardText.split('\n').filter(l => l.trim());
-        const tag = lines[0].replace(/[*#]/g, '').trim();
-        const body = lines.slice(1).join('\n').trim();
+      cards.forEach((card, i) => {
+        const tag = card.title || `INSIGHT ${i + 1}`;
+        const body = card.content || 'No content returned.';
 
         const el = document.createElement('div');
         el.className = 'insight-card';
-        el.innerHTML = `
-          <div>
-            <div class="card-tag">${tag}</div>
-            <div class="card-body">${body}</div>
-          </div>
-          <div class="card-footer">
-            <span>${i + 1} / ${cards.length} • Swipe →</span>
-            <button class="save-btn" onclick="saveToVault('${book.title.replace(/'/g, "\\'")}', '${tag.replace(/'/g, "\\'")}', \`${body.replace(/`/g, '')}\`)">Save</button>
-          </div>
+
+        const scrollWrap = document.createElement('div');
+        scrollWrap.className = 'card-scroll';
+        scrollWrap.innerHTML = `
+          <div class="card-tag">${escapeHtml(tag)}</div>
+          <div class="card-body">${escapeHtml(body)}</div>
         `;
+
+        const footer = document.createElement('div');
+        footer.className = 'card-footer';
+        footer.innerHTML = `<span>${i + 1} / ${cards.length} • Swipe →</span>`;
+
+        const saveBtn = document.createElement('button');
+        saveBtn.className = 'save-btn';
+        saveBtn.innerText = 'Save';
+        saveBtn.onclick = () => saveToVault(book.title, tag, body);
+
+        footer.appendChild(saveBtn);
+        el.appendChild(scrollWrap);
+        el.appendChild(footer);
         deck.appendChild(el);
       });
 
@@ -549,7 +588,7 @@ Card 5: MIC-DROP QUOTE (One standout quote or takeaway to remember today.)
       const vault = JSON.parse(localStorage.getItem('mind_vault') || '[]');
       const list = document.getElementById('vaultList');
       list.innerHTML = vault.length
-        ? vault.map(v => `<div class="book-item"><div class="book-meta"><span>${v.book}</span><span>${v.mood}</span></div><div class="book-title">${v.tag}</div><div class="book-author" style="color:#d1d5db; margin-top:6px;">${v.body}</div></div>`).join('')
+        ? vault.map(v => `<div class="book-item"><div class="book-meta"><span>${escapeHtml(v.book)}</span><span>${escapeHtml(v.mood)}</span></div><div class="book-title">${escapeHtml(v.tag)}</div><div class="book-author" style="color:#d1d5db; margin-top:6px; white-space:pre-line;">${escapeHtml(v.body)}</div></div>`).join('')
         : '<div style="color:var(--muted); font-size:0.85rem;">No saved insights yet.</div>';
       document.getElementById('vaultModal').style.display = 'flex';
     }
