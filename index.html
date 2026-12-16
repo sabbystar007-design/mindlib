@@ -63,7 +63,7 @@
       overflow-x: hidden;
     }
 
-    button, .mood-card, .book-item, .resume-bar, .deck-wave-pill, .wave-chip {
+    button, .mood-card, .book-item, .resume-bar, .deck-wave-pill, .wave-chip, a {
       touch-action: manipulation;
       cursor: pointer;
     }
@@ -170,12 +170,12 @@
     .primary-btn:disabled { opacity: 0.7; }
 
     .search-status {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
       margin-top: 10px;
       min-height: 16px;
       text-align: center;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .resume-bar {
@@ -208,7 +208,19 @@
       overflow-wrap: break-word;
     }
     .book-item:active { transform: scale(0.98); border-color: var(--accent); }
-    .book-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.7rem; color: var(--accent); margin-bottom: 5px; }
+    .book-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.7rem; color: var(--accent); margin-bottom: 5px; }
+    .book-meta-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .book-source-link {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .book-source-link:active { border-color: var(--accent); color: var(--accent); }
     .book-title { font-weight: 600; font-size: 0.94rem; line-height: 1.4; overflow-wrap: break-word; }
     .book-author { font-size: 0.8rem; color: var(--muted); margin-top: 4px; line-height: 1.55; overflow-wrap: break-word; }
 
@@ -216,17 +228,19 @@
     .wave-chip {
       background: #08090d; border: 1px solid var(--border); color: var(--text);
       padding: 5px 10px; border-radius: 8px; font-size: 0.68rem; font-weight: 600;
+      text-decoration: none; display: inline-block;
     }
     .wave-chip.accent { border-color: var(--accent); color: var(--accent); }
     .wave-chip:active { transform: scale(0.95); }
 
     .deck-header { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 8px; gap: 8px; }
     .deck-book-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-    .deck-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .deck-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
     .mini-action {
       background: linear-gradient(180deg, var(--surface-hi), var(--surface));
       border: 1px solid var(--accent); color: var(--accent);
-      padding: 6px 10px; border-radius: 10px; font-size: 0.72rem; font-weight: 600;
+      padding: 6px 9px; border-radius: 10px; font-size: 0.7rem; font-weight: 600;
+      text-decoration: none; display: inline-block;
     }
     .mini-action:active { transform: scale(0.95); }
 
@@ -503,7 +517,7 @@
   </div>
 
   <div id="resultsSection" style="display:none;">
-    <div class="section-label"><span>Top Matches</span><span>Tap to Distill</span></div>
+    <div class="section-label"><span>Top Matches</span><span>Tap Book to Distill</span></div>
     <div id="bookList" class="book-list"></div>
   </div>
 
@@ -511,7 +525,8 @@
     <div class="deck-header">
       <div id="deckBookTitle" class="deck-book-name">Insights</div>
       <div class="deck-actions">
-        <button type="button" id="pdfBtn" class="mini-action">PDF (All 8)</button>
+        <a id="deckSourceLink" class="mini-action" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Source ↗</a>
+        <button type="button" id="pdfBtn" class="mini-action">PDF</button>
         <button type="button" id="refreshWaveBtn" class="mini-action">↻ New</button>
       </div>
     </div>
@@ -587,7 +602,6 @@
 
       var FENCE = String.fromCharCode(96, 96, 96);
 
-      // Safe localStorage wrapper with in-memory fallback
       var memStore = {};
       function safeGet(k) {
         try { return localStorage.getItem(k); }
@@ -602,6 +616,10 @@
         if (!raw) return fallback;
         try { return JSON.parse(raw); }
         catch (e) { return fallback; }
+      }
+      function safeHttpUrl(u) {
+        var s = String(u || '').trim();
+        return /^https?:\/\//i.test(s) ? s : '';
       }
 
       var MOODS = {
@@ -691,6 +709,9 @@
       function escapeHtml(str) {
         return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/"/g, '&quot;');
+      }
       function cleanDisplayText(str) {
         return String(str || '').replace(/[*_#`]+/g, '').replace(/[ \t]+/g, ' ').trim();
       }
@@ -701,7 +722,6 @@
         return t || fallback;
       }
 
-      // --- Theme / Controls ---
       function applyMoodTheme(mood) {
         if (!MOODS[mood]) return;
         currentMood = mood;
@@ -759,6 +779,19 @@
         syncAnimUI();
       }
 
+      function updateDeckSourceLink(book) {
+        var el = $('deckSourceLink');
+        if (!el) return;
+        var url = safeHttpUrl(book && book.sourceUrl);
+        if (url) {
+          el.href = url;
+          el.style.display = 'inline-block';
+        } else {
+          el.href = '#';
+          el.style.display = 'none';
+        }
+      }
+
       function showLoader(msg) {
         $('loaderText').textContent = msg;
         $('loader').style.display = 'block';
@@ -813,8 +846,17 @@
           entry = p.history.splice(idx, 1)[0];
           if (!Array.isArray(entry.waves)) entry.waves = [];
         } else {
-          entry = { title: book.title, author: book.author || 'Unknown', mood: currentMood, depth: currentDepth, date: nowStr, waves: [] };
+          entry = {
+            title: book.title,
+            author: book.author || 'Unknown',
+            sourceUrl: safeHttpUrl(book.sourceUrl),
+            mood: currentMood,
+            depth: currentDepth,
+            date: nowStr,
+            waves: []
+          };
         }
+        if (safeHttpUrl(book.sourceUrl)) entry.sourceUrl = safeHttpUrl(book.sourceUrl);
         entry.mood = currentMood;
         entry.depth = currentDepth;
         entry.date = nowStr;
@@ -858,9 +900,9 @@
                    String(v.tag || '').trim().toLowerCase() === titleKey);
         });
         p.viewed.unshift({
-          book: book.title, author: book.author || 'Unknown', wave: waveNum, cardIdx: cardIdx,
-          tag: card.title, body: card.content, voice_style: card.voice_style || '',
-          mood: currentMood, date: nowStr
+          book: book.title, author: book.author || 'Unknown', sourceUrl: safeHttpUrl(book.sourceUrl),
+          wave: waveNum, cardIdx: cardIdx, tag: card.title, body: card.content,
+          voice_style: card.voice_style || '', mood: currentMood, date: nowStr
         });
         if (p.viewed.length > MAX_VIEWED_CARDS) p.viewed = p.viewed.slice(0, MAX_VIEWED_CARDS);
         saveProfile(p);
@@ -920,7 +962,11 @@
         }
         closeModals();
         applyMoodTheme(entry.mood && MOODS[entry.mood] ? entry.mood : currentMood);
-        currentBook = { title: entry.title, author: entry.author || 'Unknown' };
+        currentBook = {
+          title: entry.title,
+          author: entry.author || 'Unknown',
+          sourceUrl: safeHttpUrl(entry.sourceUrl)
+        };
         currentCards = waveRec.cards.map(function (c) {
           return { title: c.title, content: c.content, voice_style: c.voice_style || '' };
         });
@@ -931,6 +977,7 @@
         activeCardIndex = Math.min(waveRec.lastCardIdx || 0, currentCards.length - 1);
 
         $('deckBookTitle').textContent = currentBook.title + ' • W' + insightRound;
+        updateDeckSourceLink(currentBook);
         $('deckSection').style.display = 'block';
         syncVoiceUI();
         renderDeckWaveBar();
@@ -939,27 +986,66 @@
         showToast('Loaded locally • Wave ' + insightRound);
       }
 
-      // --- Resilient Fetch with AbortController Timeout ---
-      function fetchJsonWithTimeout(url, timeoutMs) {
-        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
-        return fetch(url, controller ? { signal: controller.signal } : {})
-          .then(function (r) {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.json();
-          })
-          .finally(function () { if (timer) clearTimeout(timer); });
+      // --- Resilient Fetch (10s timeout + 1 auto-retry) ---
+      async function fetchJsonWithRetry(url, timeoutMs) {
+        var lastErr = null;
+        for (var attempt = 0; attempt < 2; attempt++) {
+          var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
+          try {
+            var res = await fetch(url, controller ? { signal: controller.signal } : {});
+            if (timer) clearTimeout(timer);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return await res.json();
+          } catch (err) {
+            if (timer) clearTimeout(timer);
+            lastErr = err;
+            if (attempt === 0) await sleep(650);
+          }
+        }
+        throw lastErr || new Error('Network error');
       }
 
       function renderBookResults(items) {
-        lastSearchResults = items.slice().sort(function (a, b) { return b.pop - a.pop; }).slice(0, 10);
+        // Interleave top results per source first so every responding catalogue gets visible slots, then sort remaining by pop
+        var bySource = {};
+        items.forEach(function (item) {
+          if (!bySource[item.source]) bySource[item.source] = [];
+          bySource[item.source].push(item);
+        });
+        var merged = [];
+        var keys = Object.keys(bySource);
+        keys.forEach(function (k) { bySource[k].sort(function (a, b) { return b.pop - a.pop; }); });
+        var round = 0;
+        while (merged.length < 12) {
+          var addedAny = false;
+          for (var i = 0; i < keys.length; i++) {
+            var arr = bySource[keys[i]];
+            if (arr[round]) {
+              merged.push(arr[round]);
+              addedAny = true;
+              if (merged.length >= 12) break;
+            }
+          }
+          if (!addedAny) break;
+          round++;
+        }
+
+        lastSearchResults = merged;
         var list = $('bookList');
         if (!lastSearchResults.length) {
           list.innerHTML = '<div style="color:var(--muted); font-size:0.88rem;">No matches yet. Try a broader word.</div>';
         } else {
           list.innerHTML = lastSearchResults.map(function (b, idx) {
+            var sUrl = safeHttpUrl(b.sourceUrl);
+            var linkHtml = sUrl
+              ? '<a class="book-source-link" href="' + escapeAttr(sUrl) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>'
+              : '';
             return '<div class="book-item" data-bidx="' + idx + '">' +
-              '<div class="book-meta"><span>' + escapeHtml(b.source) + '</span><span>' + escapeHtml(b.badge) + '</span></div>' +
+              '<div class="book-meta">' +
+                '<span>' + escapeHtml(b.source) + '</span>' +
+                '<span class="book-meta-right"><span>' + escapeHtml(b.badge) + '</span>' + linkHtml + '</span>' +
+              '</div>' +
               '<div class="book-title">' + escapeHtml(b.title) + '</div>' +
               '<div class="book-author">' + escapeHtml(b.author) + '</div>' +
               '</div>';
@@ -978,8 +1064,8 @@
 
         btn.disabled = true;
         btn.textContent = 'Searching Libraries...';
-        statusEl.textContent = 'Checking Open Library, Internet Archive, Gutenberg & DOAB...';
-        showLoader('Scanning 40M+ books for "' + q + '"...');
+        statusEl.textContent = 'Checking Open Library, Internet Archive, Gutenberg & Crossref...';
+        showLoader('Scanning 4 free CORS-ready libraries for "' + q + '"...');
         $('resultsSection').style.display = 'none';
         $('deckSection').style.display = 'none';
         $('bookList').innerHTML = '';
@@ -987,16 +1073,20 @@
         var collected = [];
         var doneCount = 0;
         var okLibs = [];
+        var emptyLibs = [];
         var failLibs = [];
 
         function updateStatus() {
           if (runId !== searchRunId) return;
           var parts = [];
           if (okLibs.length) parts.push(okLibs.join(', ') + ' ✓');
-          if (failLibs.length) parts.push(failLibs.join(', ') + ' skipped');
+          if (emptyLibs.length) parts.push(emptyLibs.join(', ') + ' (0 hits)');
+          if (failLibs.length) parts.push(failLibs.join(', ') + ' (failed)');
           statusEl.textContent = doneCount < 4
             ? 'Checking (' + doneCount + '/4): ' + (parts.join(' • ') || 'waiting...')
-            : (collected.length ? 'Found ' + Math.min(10, collected.length) + ' popular matches (' + parts.join(' • ') + ')' : 'No matches returned. Check internet and try again.');
+            : (collected.length
+                ? 'Showing ' + Math.min(12, collected.length) + ' matches — ' + parts.join(' • ')
+                : 'No matches returned — ' + parts.join(' • '));
         }
 
         function attachTask(label, promise) {
@@ -1009,7 +1099,7 @@
               hideLoader();
               renderBookResults(collected);
             } else {
-              failLibs.push(label);
+              emptyLibs.push(label);
             }
             updateStatus();
           }).catch(function () {
@@ -1022,63 +1112,85 @@
 
         var tasks = [
           attachTask('Open Library',
-            fetchJsonWithTimeout('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&sort=editions&limit=4', 7500)
-              .then(function (d) {
-                return (d.docs || []).map(function (b) {
-                  return {
-                    source: 'Open Library',
-                    title: b.title || 'Untitled',
-                    author: (b.author_name && b.author_name[0]) || 'Unknown',
-                    pop: (b.edition_count || 1) * 100,
-                    badge: (b.edition_count || 1) + ' editions'
-                  };
-                });
-              })
+            fetchJsonWithRetry(
+              'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&sort=editions&fields=key,title,author_name,edition_count&limit=5',
+              10000
+            ).then(function (d) {
+              return (d.docs || []).map(function (b) {
+                var key = b.key || '';
+                return {
+                  source: 'Open Library',
+                  title: b.title || 'Untitled',
+                  author: (b.author_name && b.author_name[0]) || 'Unknown',
+                  pop: Number(b.edition_count || 1) * 100,
+                  badge: (b.edition_count || 1) + ' editions',
+                  sourceUrl: key ? 'https://openlibrary.org' + key : ''
+                };
+              });
+            })
           ),
           attachTask('Internet Archive',
-            fetchJsonWithTimeout('https://archive.org/advancedsearch.php?q=' + encodeURIComponent('(' + q + ') AND mediatype:texts') + '&fl[]=title&fl[]=creator&fl[]=downloads&sort[]=downloads+desc&rows=4&output=json', 7500)
-              .then(function (d) {
-                return ((d.response && d.response.docs) || []).map(function (b) {
-                  return {
-                    source: 'Internet Archive',
-                    title: b.title || 'Untitled',
-                    author: Array.isArray(b.creator) ? b.creator[0] : (b.creator || 'Unknown'),
-                    pop: b.downloads || 10,
-                    badge: Number(b.downloads || 0).toLocaleString() + ' downloads'
-                  };
-                });
-              })
+            fetchJsonWithRetry(
+              'https://archive.org/advancedsearch.php?q=' + encodeURIComponent('(' + q + ') AND mediatype:texts') +
+                '&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=downloads&sort[]=downloads+desc&rows=5&output=json',
+              10000
+            ).then(function (d) {
+              return ((d.response && d.response.docs) || []).map(function (b) {
+                var ident = b.identifier || '';
+                return {
+                  source: 'Internet Archive',
+                  title: b.title || 'Untitled',
+                  author: Array.isArray(b.creator) ? b.creator[0] : (b.creator || 'Unknown'),
+                  pop: Number(b.downloads || 10),
+                  badge: Number(b.downloads || 0).toLocaleString() + ' downloads',
+                  sourceUrl: ident ? 'https://archive.org/details/' + encodeURIComponent(ident) : ''
+                };
+              });
+            })
           ),
           attachTask('Gutenberg',
-            fetchJsonWithTimeout('https://gutendex.com/books?search=' + encodeURIComponent(q) + '&sort=popular', 7000)
-              .then(function (d) {
-                return (d.results || []).slice(0, 3).map(function (b) {
-                  return {
-                    source: 'Project Gutenberg',
-                    title: b.title || 'Untitled',
-                    author: (b.authors && b.authors[0] && b.authors[0].name) || 'Unknown',
-                    pop: b.download_count || 50,
-                    badge: Number(b.download_count || 0).toLocaleString() + ' downloads'
-                  };
-                });
-              })
+            fetchJsonWithRetry(
+              'https://gutendex.com/books?search=' + encodeURIComponent(q) + '&sort=popular',
+              10000
+            ).then(function (d) {
+              return (d.results || []).slice(0, 4).map(function (b) {
+                return {
+                  source: 'Project Gutenberg',
+                  title: b.title || 'Untitled',
+                  author: (b.authors && b.authors[0] && b.authors[0].name) || 'Unknown',
+                  pop: Number(b.download_count || 50),
+                  badge: Number(b.download_count || 0).toLocaleString() + ' downloads',
+                  sourceUrl: b.id ? 'https://www.gutenberg.org/ebooks/' + encodeURIComponent(b.id) : ''
+                };
+              });
+            })
           ),
-          attachTask('DOAB',
-            fetchJsonWithTimeout('https://directory.doabooks.org/rest/search?query=' + encodeURIComponent(q) + '&limit=2', 6000)
-              .then(function (d) {
-                return (Array.isArray(d) ? d : []).map(function (item) {
-                  var meta = item.metadata || [];
-                  var tObj = meta.find(function (m) { return m.key === 'dc.title'; });
-                  var aObj = meta.find(function (m) { return m.key === 'dc.contributor.author'; });
-                  return {
-                    source: 'DOAB',
-                    title: (tObj && tObj.value) || 'Untitled',
-                    author: (aObj && aObj.value) || 'Unknown',
-                    pop: 500,
-                    badge: 'Open Access'
-                  };
-                });
-              })
+          attachTask('Crossref Books',
+            fetchJsonWithRetry(
+              'https://api.crossref.org/works?query=' + encodeURIComponent(q) +
+                '&filter=type:book,type:monograph&select=DOI,title,author,is-referenced-by-count&rows=4',
+              10000
+            ).then(function (d) {
+              var items = (d && d.message && d.message.items) || [];
+              return items.map(function (it) {
+                var t = Array.isArray(it.title) ? it.title[0] : (it.title || 'Untitled');
+                var auth = (Array.isArray(it.author) && it.author.length)
+                  ? it.author.slice(0, 2).map(function (a) {
+                      return [a.given, a.family].filter(Boolean).join(' ') || a.name || '';
+                    }).filter(Boolean).join(', ')
+                  : 'Unknown';
+                var cites = Number(it['is-referenced-by-count'] || 0);
+                var doi = it.DOI || '';
+                return {
+                  source: 'Crossref Books',
+                  title: t || 'Untitled',
+                  author: auth || 'Unknown',
+                  pop: cites * 50,
+                  badge: cites ? cites.toLocaleString() + ' citations' : 'Book / Monograph',
+                  sourceUrl: doi ? 'https://doi.org/' + doi : ''
+                };
+              });
+            })
           )
         ];
 
@@ -1087,14 +1199,11 @@
         hideLoader();
         btn.disabled = false;
         btn.textContent = 'Explore Popular Books';
-        if (!collected.length) {
-          renderBookResults([]);
-        } else {
-          $('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
+        if (!collected.length) renderBookResults([]);
+        else $('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      // --- Bulletproof JSON Sanitizer, Parser & Salvage (No Literal Triple Backticks) ---
+      // --- Bulletproof JSON Sanitizer, Parser & Salvage ---
       function stripMarkdownFences(raw) {
         var s = String(raw || '').trim();
         if (s.toLowerCase().indexOf(FENCE + 'json') === 0) s = s.slice(7).trim();
@@ -1102,11 +1211,8 @@
         if (s.slice(-3) === FENCE) s = s.slice(0, -3).trim();
         return s;
       }
-
       function repairJsonControlChars(str) {
-        var out = '';
-        var inString = false;
-        var escaped = false;
+        var out = '', inString = false, escaped = false;
         for (var i = 0; i < str.length; i++) {
           var ch = str[i];
           if (inString) {
@@ -1125,14 +1231,11 @@
         }
         return out;
       }
-
       function tryParseCardsJson(rawText) {
         var stripped = stripMarkdownFences(rawText);
         var attempts = [stripped];
-        var firstB = stripped.indexOf('[');
-        var lastB = stripped.lastIndexOf(']');
+        var firstB = stripped.indexOf('['), lastB = stripped.lastIndexOf(']');
         if (firstB !== -1 && lastB > firstB) attempts.push(stripped.slice(firstB, lastB + 1));
-
         for (var i = 0; i < attempts.length; i++) {
           var variants = [attempts[i], repairJsonControlChars(attempts[i])];
           for (var v = 0; v < variants.length; v++) {
@@ -1145,14 +1248,9 @@
         }
         return null;
       }
-
       function salvageCompleteCards(raw) {
         var repaired = repairJsonControlChars(String(raw || ''));
-        var cards = [];
-        var inString = false;
-        var escaped = false;
-        var depth = 0;
-        var objStart = -1;
+        var cards = [], inString = false, escaped = false, depth = 0, objStart = -1;
         for (var i = 0; i < repaired.length; i++) {
           var ch = repaired[i];
           if (inString) {
@@ -1181,12 +1279,9 @@
       async function callGeminiCardsWithRetry(key, prompt, isRefresh) {
         var lastError = 'Service busy. Please try again.';
         var bestSalvaged = [];
-
         for (var m = 0; m < MODEL_CONFIGS.length; m++) {
           var cfg = MODEL_CONFIGS[m];
-          var useSchema = true;
-          var useThink = Boolean(cfg.thinkingLevel);
-
+          var useSchema = true, useThink = Boolean(cfg.thinkingLevel);
           for (var attempt = 1; attempt <= 2; attempt++) {
             var genCfg = { responseMimeType: 'application/json', maxOutputTokens: 16384 };
             if (useSchema) genCfg.responseSchema = CARD_RESPONSE_SCHEMA;
@@ -1253,7 +1348,6 @@
             await sleep(900);
           }
         }
-
         if (bestSalvaged.length >= 3) return { cards: bestSalvaged, partial: true };
         throw new Error(lastError);
       }
@@ -1264,6 +1358,10 @@
         var p = getProfile();
         var existingIdx = findHistoryIndex(p, book);
         if (existingIdx !== -1 && p.history[existingIdx].waves && p.history[existingIdx].waves.length) {
+          if (safeHttpUrl(book.sourceUrl)) {
+            p.history[existingIdx].sourceUrl = safeHttpUrl(book.sourceUrl);
+            saveProfile(p);
+          }
           openHistoryBook(existingIdx, p.history[existingIdx].waves.length - 1);
           return;
         }
@@ -1327,6 +1425,7 @@
 
           saveWaveToHistory(book, insightRound, cards);
           $('deckBookTitle').textContent = book.title + ' • W' + insightRound;
+          updateDeckSourceLink(book);
           $('deckSection').style.display = 'block';
           syncVoiceUI();
           renderDeckWaveBar();
@@ -1351,7 +1450,6 @@
         };
         return map[currentMood] || 'warm, clear, engaging audiobook narration';
       }
-
       function estimateWordWeight(word) {
         var bare = word.replace(/[^A-Za-z0-9\u00C0-\u024F\u0900-\u097F]/g, '');
         if (!bare) return 0.5;
@@ -1360,7 +1458,6 @@
         var syl = (bare.match(/[aeiouyAEIOUY]+/g) || []).length || Math.ceil(bare.length / 3);
         return Math.max(0.75, syl * 0.68 + bare.length * 0.08);
       }
-
       function getPauseAfter(word, isLastInPara, isTitleEnd) {
         if (isTitleEnd) return { pause: 2.3, isSentEnd: true };
         var endsStrong = /[.!?]+["'”’)\]]*$/.test(word);
@@ -1372,21 +1469,14 @@
         if (endsComma) return { pause: 0.7, isSentEnd: false };
         return { pause: 0, isSentEnd: false };
       }
-
       function buildTokenizedCard(card) {
-        var tokens = [];
-        var verbatim = '';
-        var titleHtml = '';
-        var bodyHtml = '';
-
+        var tokens = [], verbatim = '', titleHtml = '', bodyHtml = '';
         var titleText = sanitizeCardTitle(card.title, ((currentBook && currentBook.title) || 'Book') + ' — ' + (activeCardIndex + 1));
         var titleWords = titleText.split(/\s+/).filter(Boolean);
         titleWords.forEach(function (w, i) {
           var isLast = i === titleWords.length - 1;
           var p = getPauseAfter(w, false, isLast);
-          var cs = verbatim.length;
-          verbatim += w;
-          var ce = verbatim.length;
+          var cs = verbatim.length; verbatim += w; var ce = verbatim.length;
           if (!isLast) verbatim += ' ';
           var idx = tokens.length;
           tokens.push({ idx: idx, word: w, weight: estimateWordWeight(w), pauseAfter: p.pause, isSentEnd: p.isSentEnd, charStart: cs, charEnd: ce, startSec: 0, endSec: 0, el: null });
@@ -1400,14 +1490,11 @@
           var isBullet = /^(?:[•▪▸]|[-–—])\s+/.test(trimmed);
           var stripped = cleanDisplayText(trimmed.replace(/^(?:[•▪▸]|[-–—])\s+/, ''));
           if (!stripped) return;
-          var words = stripped.split(/\s+/).filter(Boolean);
-          var textHtml = '';
+          var words = stripped.split(/\s+/).filter(Boolean), textHtml = '';
           words.forEach(function (w, wi) {
             var isLast = wi === words.length - 1;
             var p = getPauseAfter(w, isLast, false);
-            var cs = verbatim.length;
-            verbatim += w;
-            var ce = verbatim.length;
+            var cs = verbatim.length; verbatim += w; var ce = verbatim.length;
             if (!isLast) verbatim += ' ';
             var idx = tokens.length;
             tokens.push({ idx: idx, word: w, weight: estimateWordWeight(w), pauseAfter: p.pause, isSentEnd: p.isSentEnd, charStart: cs, charEnd: ce, startSec: 0, endSec: 0, el: null });
@@ -1417,19 +1504,16 @@
           if (isBullet) bodyHtml += '<div class="tts-para is-bullet"><span class="tts-bullet">•</span><span class="tts-para-text">' + textHtml + '</span></div>';
           else bodyHtml += '<p class="tts-para">' + textHtml + '</p>';
         });
-
         return { tokens: tokens, verbatim: verbatim.replace(/\.{2,}\n/g, '.\n').trim(), titleHtml: titleHtml, bodyHtml: bodyHtml };
       }
 
       function base64ToBytes(b64) {
-        var bin = atob(b64);
-        var bytes = new Uint8Array(bin.length);
+        var bin = atob(b64), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return bytes;
       }
       function wrapPcmAsWav(pcmBytes, sampleRate) {
-        var header = new ArrayBuffer(44);
-        var view = new DataView(header);
+        var header = new ArrayBuffer(44), view = new DataView(header);
         var ws = function (o, s) { for (var i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
         ws(0, 'RIFF'); view.setUint32(4, 36 + pcmBytes.length, true);
         ws(8, 'WAVE'); ws(12, 'fmt '); view.setUint32(16, 16, true);
@@ -1446,14 +1530,12 @@
         return wrapPcmAsWav(bytes, m ? parseInt(m[1], 10) : 24000);
       }
       function buildWeightedTimeline(tokens, startT, endT) {
-        var span = Math.max(0.2, endT - startT);
-        var totalW = 0;
+        var span = Math.max(0.2, endT - startT), totalW = 0;
         tokens.forEach(function (t) { totalW += t.weight + t.pauseAfter; });
         totalW = Math.max(0.01, totalW);
         var cur = startT;
         return tokens.map(function (t) {
-          var s = cur;
-          var wd = span * (t.weight / totalW);
+          var s = cur, wd = span * (t.weight / totalW);
           cur += span * ((t.weight + t.pauseAfter) / totalW);
           return { startSec: s, endSec: s + wd };
         });
@@ -1468,64 +1550,44 @@
           }
           var arr = await wavBlob.arrayBuffer();
           var buf = await audioDecodeCtx.decodeAudioData(arr.slice(0));
-          var chan = buf.getChannelData(0);
-          var sr = buf.sampleRate;
-          var dur = buf.duration;
-
-          var hop = Math.max(1, Math.floor(sr * 0.02));
-          var fc = Math.floor(chan.length / hop);
-          var rmsArr = new Float32Array(fc);
-          var peak = 0;
+          var chan = buf.getChannelData(0), sr = buf.sampleRate, dur = buf.duration;
+          var hop = Math.max(1, Math.floor(sr * 0.02)), fc = Math.floor(chan.length / hop);
+          var rmsArr = new Float32Array(fc), peak = 0;
           for (var f = 0; f < fc; f++) {
             var sq = 0, off = f * hop;
             for (var j = 0; j < hop; j++) { var s = chan[off + j]; sq += s * s; }
-            var rms = Math.sqrt(sq / hop);
-            rmsArr[f] = rms;
-            if (rms > peak) peak = rms;
+            var rms = Math.sqrt(sq / hop); rmsArr[f] = rms; if (rms > peak) peak = rms;
           }
-
-          var bs = Math.max(1, Math.floor(sr * 0.05));
-          var bc = Math.ceil(chan.length / bs);
-          var bins = new Float32Array(bc);
-          var norm = Math.max(0.02, peak * 0.72);
+          var bs = Math.max(1, Math.floor(sr * 0.05)), bc = Math.ceil(chan.length / bs);
+          var bins = new Float32Array(bc), norm = Math.max(0.02, peak * 0.72);
           for (var b = 0; b < bc; b++) {
             var sq2 = 0, n = 0, st = b * bs, en = Math.min(chan.length, st + bs);
             for (var k = st; k < en; k += 4) { sq2 += chan[k] * chan[k]; n++; }
             bins[b] = Math.min(1, Math.sqrt(sq2 / Math.max(1, n)) / norm);
           }
-
           var thr = Math.max(0.008, peak * 0.055);
           var fv = 0; while (fv < fc && rmsArr[fv] < thr) fv++;
           var lv = fc - 1; while (lv > fv && rmsArr[lv] < thr) lv--;
           var spStart = Math.max(0, fv * 0.02 - 0.03);
           var spEnd = Math.min(dur, Math.max(spStart + 0.3, (lv + 1) * 0.02 + 0.05));
-
           var gaps = [], rs = -1;
           for (var g = fv; g <= lv; g++) {
             if (rmsArr[g] < thr) { if (rs === -1) rs = g; }
             else if (rs !== -1) {
-              if (g - rs >= 8) {
-                var gs = rs * 0.02, ge = g * 0.02;
-                gaps.push({ mid: (gs + ge) / 2, dur: ge - gs });
-              }
+              if (g - rs >= 8) { var gs = rs * 0.02, ge = g * 0.02; gaps.push({ mid: (gs + ge) / 2, dur: ge - gs }); }
               rs = -1;
             }
           }
-
           var cum = [], totalW = 0, sentEnds = [];
           tokens.forEach(function (tok, idx) {
-            totalW += tok.weight + tok.pauseAfter;
-            cum.push(totalW);
+            totalW += tok.weight + tok.pauseAfter; cum.push(totalW);
             if (tok.isSentEnd && idx < tokens.length - 1) sentEnds.push(idx);
           });
           totalW = Math.max(0.01, totalW);
-
           var anchors = [{ tokenIdx: -1, time: spStart }], lastG = -1, spSpan = spEnd - spStart;
           sentEnds.forEach(function (tokIdx, sp) {
-            var rem = sentEnds.length - sp;
-            var expT = spStart + (cum[tokIdx] / totalW) * spSpan;
-            var maxSh = Math.max(1.2, spSpan * 0.16);
-            var prevT = anchors[anchors.length - 1].time;
+            var rem = sentEnds.length - sp, expT = spStart + (cum[tokIdx] / totalW) * spSpan;
+            var maxSh = Math.max(1.2, spSpan * 0.16), prevT = anchors[anchors.length - 1].time;
             var bestScore = Infinity, bestIdx = -1;
             for (var gi = lastG + 1; gi < gaps.length; gi++) {
               var gp = gaps[gi];
@@ -1539,7 +1601,6 @@
             if (bestIdx !== -1) { anchors.push({ tokenIdx: tokIdx, time: gaps[bestIdx].mid }); lastG = bestIdx; }
           });
           anchors.push({ tokenIdx: tokens.length - 1, time: spEnd });
-
           var timeline = new Array(tokens.length);
           for (var a = 0; a < anchors.length - 1; a++) {
             var fi = anchors[a].tokenIdx + 1, ti = anchors[a + 1].tokenIdx;
@@ -1552,129 +1613,92 @@
             for (var y = fi; y <= ti; y++) {
               var wd = seg * (tokens[y].weight / sw);
               var pd = y < ti ? seg * (tokens[y].pauseAfter / sw) : 0;
-              timeline[y] = { startSec: c, endSec: c + wd };
-              c += wd + pd;
+              timeline[y] = { startSec: c, endSec: c + wd }; c += wd + pd;
             }
           }
           return { timeline: timeline, energyBins: bins, duration: dur };
-        } catch (e) {
-          return null;
-        }
+        } catch (e) { return null; }
       }
 
       function findTokenAtTime(timeline, t) {
         var lo = 0, hi = timeline.length - 1, ans = 0;
-        while (lo <= hi) {
-          var mid = (lo + hi) >> 1;
-          if (timeline[mid].startSec <= t) { ans = mid; lo = mid + 1; }
-          else hi = mid - 1;
-        }
+        while (lo <= hi) { var mid = (lo + hi) >> 1; if (timeline[mid].startSec <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
         return ans;
       }
       function findTokenAtChar(tokens, ci) {
         var lo = 0, hi = tokens.length - 1, ans = 0;
-        while (lo <= hi) {
-          var mid = (lo + hi) >> 1;
-          if (tokens[mid].charStart <= ci) { ans = mid; lo = mid + 1; }
-          else hi = mid - 1;
-        }
+        while (lo <= hi) { var mid = (lo + hi) >> 1; if (tokens[mid].charStart <= ci) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
         return ans;
       }
-
       function setCardRunningVisual(running) {
         var cardEl = document.querySelector('#cardStage .insight-card');
         if (!cardEl) return;
         cardEl.classList.toggle('tts-running', running);
         if (!running) {
-          cardEl.style.setProperty('--tts-energy', '0');
-          cardEl.style.setProperty('--tts-progress', '0%');
+          cardEl.style.setProperty('--tts-energy', '0'); cardEl.style.setProperty('--tts-progress', '0%');
           activeTokens.forEach(function (tok) { if (tok.el) tok.el.classList.remove('active', 'spoken', 'upcoming', 'near'); });
-          lastActiveWordIdx = -1;
-          hideFollowPill();
+          lastActiveWordIdx = -1; hideFollowPill();
         }
       }
-      function showFollowPill() {
-        var p = $('followPill');
-        if (p && ttsState === 'playing') p.classList.add('show');
-      }
-      function hideFollowPill() {
-        var p = $('followPill');
-        if (p) p.classList.remove('show');
-      }
+      function showFollowPill() { var p = $('followPill'); if (p && ttsState === 'playing') p.classList.add('show'); }
+      function hideFollowPill() { var p = $('followPill'); if (p) p.classList.remove('show'); }
       function scrollWordIntoView(idx, force) {
         if (!force && Date.now() < userScrollPausedUntil) { showFollowPill(); return; }
-        var scroller = $('cardScroll');
-        var tok = activeTokens[idx];
+        var scroller = $('cardScroll'), tok = activeTokens[idx];
         if (!scroller || !tok || !tok.el) return;
-        var sRect = scroller.getBoundingClientRect();
-        var wRect = tok.el.getBoundingClientRect();
+        var sRect = scroller.getBoundingClientRect(), wRect = tok.el.getBoundingClientRect();
         var target = Math.max(0, wRect.top - sRect.top + scroller.scrollTop - sRect.height * 0.36);
         if (force || Math.abs(target - scroller.scrollTop) > 26) scroller.scrollTo({ top: target, behavior: 'smooth' });
         hideFollowPill();
       }
       function applyHighlightFull(idx) {
         for (var i = 0; i < activeTokens.length; i++) {
-          var el = activeTokens[i].el;
-          if (!el) continue;
+          var el = activeTokens[i].el; if (!el) continue;
           el.classList.remove('active', 'spoken', 'upcoming', 'near');
-          if (i < idx) el.classList.add('spoken');
-          else if (i === idx) el.classList.add('active');
-          else el.classList.add('upcoming');
+          if (i < idx) el.classList.add('spoken'); else if (i === idx) el.classList.add('active'); else el.classList.add('upcoming');
           if (Math.abs(i - idx) === 1) el.classList.add('near');
         }
-        lastActiveWordIdx = idx;
-        scrollWordIntoView(idx, false);
+        lastActiveWordIdx = idx; scrollWordIntoView(idx, false);
       }
       function updateHighlightFast(idx) {
         if (idx === lastActiveWordIdx || idx < 0 || idx >= activeTokens.length) return;
         if (lastActiveWordIdx === -1 || Math.abs(idx - lastActiveWordIdx) > 3) { applyHighlightFull(idx); return; }
-        var lo = Math.max(0, Math.min(lastActiveWordIdx, idx) - 2);
-        var hi = Math.min(activeTokens.length - 1, Math.max(lastActiveWordIdx, idx) + 2);
+        var lo = Math.max(0, Math.min(lastActiveWordIdx, idx) - 2), hi = Math.min(activeTokens.length - 1, Math.max(lastActiveWordIdx, idx) + 2);
         for (var i = lo; i <= hi; i++) {
-          var el = activeTokens[i].el;
-          if (!el) continue;
+          var el = activeTokens[i].el; if (!el) continue;
           el.classList.remove('active', 'spoken', 'upcoming', 'near');
-          if (i < idx) el.classList.add('spoken');
-          else if (i === idx) el.classList.add('active');
-          else el.classList.add('upcoming');
+          if (i < idx) el.classList.add('spoken'); else if (i === idx) el.classList.add('active'); else el.classList.add('upcoming');
           if (Math.abs(i - idx) === 1) el.classList.add('near');
         }
-        lastActiveWordIdx = idx;
-        scrollWordIntoView(idx, false);
+        lastActiveWordIdx = idx; scrollWordIntoView(idx, false);
       }
       function updateScrollFade() {
         var wrap = $('cardScrollWrap'), sc = $('cardScroll');
         if (!wrap || !sc) return;
         wrap.classList.toggle('has-more', sc.scrollHeight - sc.scrollTop - sc.clientHeight > 12);
       }
-
       function updatePlayButton(state) {
         ttsState = state;
-        var btn = $('cardPlayBtn');
-        if (!btn) return;
+        var btn = $('cardPlayBtn'); if (!btn) return;
         btn.classList.toggle('playing', state === 'playing');
         if (state === 'loading') btn.innerHTML = '<span>Tuning...</span>';
         else if (state === 'playing') btn.innerHTML = '<span class="wave-bars"><span></span><span></span><span></span></span><span>Stop</span>';
         else btn.innerHTML = '<span>▶ Listen</span>';
       }
-
       function stopAudio() {
         activeSpeechId++;
         if (syncRafId) { cancelAnimationFrame(syncRafId); syncRafId = null; }
         ttsEngine = 'none';
         try { ttsAudio.pause(); ttsAudio.currentTime = 0; } catch (e) {}
         if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-        updatePlayButton('idle');
-        setCardRunningVisual(false);
+        updatePlayButton('idle'); setCardRunningVisual(false);
       }
-
       function startGeminiSyncLoop(speechId, entry) {
         if (syncRafId) cancelAnimationFrame(syncRafId);
         var cardEl = document.querySelector('#cardStage .insight-card');
         var tick = function () {
           if (speechId !== activeSpeechId || ttsState !== 'playing') return;
-          var dur = ttsAudio.duration || entry.duration || 1;
-          var t = ttsAudio.currentTime || 0;
+          var dur = ttsAudio.duration || entry.duration || 1, t = ttsAudio.currentTime || 0;
           if (!entry.timeline) entry.timeline = buildWeightedTimeline(activeTokens, 0.06, Math.max(0.3, dur - 0.1));
           updateHighlightFast(findTokenAtTime(entry.timeline, t));
           if (cardEl) {
@@ -1687,32 +1711,22 @@
         };
         syncRafId = requestAnimationFrame(tick);
       }
-
       async function playCachedEntry(cacheKey, seekSec, seekWordIdx) {
-        var entry = audioCache.get(cacheKey);
-        if (!entry) return;
-        var speechId = ++activeSpeechId;
-        ttsEngine = 'gemini';
-        userScrollPausedUntil = 0;
+        var entry = audioCache.get(cacheKey); if (!entry) return;
+        var speechId = ++activeSpeechId; ttsEngine = 'gemini'; userScrollPausedUntil = 0;
         ttsAudio.src = entry.url;
         ttsAudio.onended = function () { if (speechId === activeSpeechId) stopAudio(); };
         ttsAudio.onerror = function () { if (speechId === activeSpeechId) { stopAudio(); showToast('Playback error'); } };
         if (seekSec !== null) { try { ttsAudio.currentTime = seekSec; } catch (e) {} }
-        updatePlayButton('playing');
-        setCardRunningVisual(true);
-        applyHighlightFull(seekWordIdx);
-        startGeminiSyncLoop(speechId, entry);
-        try { await ttsAudio.play(); }
-        catch (e) { if (speechId === activeSpeechId) { stopAudio(); showToast('Tap Listen again to play'); } }
+        updatePlayButton('playing'); setCardRunningVisual(true); applyHighlightFull(seekWordIdx); startGeminiSyncLoop(speechId, entry);
+        try { await ttsAudio.play(); } catch (e) { if (speechId === activeSpeechId) { stopAudio(); showToast('Tap Listen again to play'); } }
       }
-
       async function fetchGeminiTtsAudio(key, verbatim, voiceName, toneStyle) {
         var lastErr = 'TTS request failed';
         for (var i = 0; i < TTS_MODELS.length; i++) {
           var model = TTS_MODELS[i];
           var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ role: 'user', parts: [{ text: verbatim, speechMetadata: { style: toneStyle } }] }],
               generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: voiceName } } }
@@ -1730,13 +1744,11 @@
         }
         throw new Error(lastErr);
       }
-
       function pickBrowserVoice(gender) {
         var voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
         if (!voices.length) return null;
         var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
-        var pool = en.length ? en : voices;
-        var wantF = gender === 'female';
+        var pool = en.length ? en : voices, wantF = gender === 'female';
         var fRe = /\bfemale\b|woman|samantha|aria|libby|sonia|veena|karen|moira|tessa|zira|ava|allison|google us english/i;
         var mRe = /\bmale\b|man|daniel|david|rishi|george|ryan|arthur|oliver|guy|fred|thomas|gordon|mark/i;
         return pool.map(function (v) {
@@ -1747,84 +1759,57 @@
           return { v: v, sc: sc };
         }).sort(function (a, b) { return b.sc - a.sc; })[0].v;
       }
-
       function playBrowserFallbackTTS(text, toneStyle, gender, speechId) {
         if (!('speechSynthesis' in window)) { updatePlayButton('idle'); showToast('Audio unavailable on this browser'); return; }
-        window.speechSynthesis.cancel();
-        ttsEngine = 'browser';
+        window.speechSynthesis.cancel(); ttsEngine = 'browser';
         var utter = new SpeechSynthesisUtterance(text);
-        var voice = pickBrowserVoice(gender);
-        if (voice) utter.voice = voice;
-        var s = toneStyle.toLowerCase();
-        var rate = 1.0, pitch = gender === 'female' ? 1.06 : 0.9;
+        var voice = pickBrowserVoice(gender); if (voice) utter.voice = voice;
+        var s = toneStyle.toLowerCase(), rate = 1.0, pitch = gender === 'female' ? 1.06 : 0.9;
         if (/calm|serene|unhurried|reflective|intimate/.test(s)) rate = 0.88;
         else if (/gripping|commanding|deliberate|measured|authoritative/.test(s)) { rate = 0.94; pitch -= 0.04; }
         else if (/energizing|exciting|provocative|storytelling/.test(s)) rate = 1.04;
-        utter.rate = rate;
-        utter.pitch = Math.max(0.7, Math.min(1.25, pitch));
-
+        utter.rate = rate; utter.pitch = Math.max(0.7, Math.min(1.25, pitch));
         var fbTimeline = buildWeightedTimeline(activeTokens, 0.05, Math.max(2, (activeTokens.length / (2.55 * rate)) * 1.08));
-        var cardEl = document.querySelector('#cardStage .insight-card');
-        var gotBoundary = false, startTs = 0;
-
+        var cardEl = document.querySelector('#cardStage .insight-card'), gotBoundary = false, startTs = 0;
         var tickFb = function (ts) {
           if (speechId !== activeSpeechId || ttsState !== 'playing') return;
           var elapsed = (ts - startTs) / 1000;
           if (!gotBoundary) updateHighlightFast(findTokenAtTime(fbTimeline, elapsed));
           if (cardEl) {
-            var pct = Math.min(99, (lastActiveWordIdx / Math.max(1, activeTokens.length - 1)) * 100);
-            cardEl.style.setProperty('--tts-progress', pct.toFixed(1) + '%');
+            cardEl.style.setProperty('--tts-progress', Math.min(99, (lastActiveWordIdx / Math.max(1, activeTokens.length - 1)) * 100).toFixed(1) + '%');
             cardEl.style.setProperty('--tts-energy', (0.45 + 0.3 * Math.sin(elapsed * 7)).toFixed(2));
           }
           syncRafId = requestAnimationFrame(tickFb);
         };
-
         utter.onstart = function () {
-          if (speechId !== activeSpeechId) return;
-          startTs = performance.now();
-          updatePlayButton('playing');
-          setCardRunningVisual(true);
-          applyHighlightFull(0);
-          if (syncRafId) cancelAnimationFrame(syncRafId);
-          syncRafId = requestAnimationFrame(tickFb);
+          if (speechId !== activeSpeechId) return; startTs = performance.now();
+          updatePlayButton('playing'); setCardRunningVisual(true); applyHighlightFull(0);
+          if (syncRafId) cancelAnimationFrame(syncRafId); syncRafId = requestAnimationFrame(tickFb);
         };
         utter.onboundary = function (e) {
-          if (speechId === activeSpeechId && typeof e.charIndex === 'number') {
-            gotBoundary = true;
-            updateHighlightFast(findTokenAtChar(activeTokens, e.charIndex));
-          }
+          if (speechId === activeSpeechId && typeof e.charIndex === 'number') { gotBoundary = true; updateHighlightFast(findTokenAtChar(activeTokens, e.charIndex)); }
         };
         utter.onend = function () { if (speechId === activeSpeechId) stopAudio(); };
         utter.onerror = function () { if (speechId === activeSpeechId) stopAudio(); };
-
-        updatePlayButton('playing');
-        showToast('Phone ' + gender + ' voice (Gemini TTS busy/limited)');
+        updatePlayButton('playing'); showToast('Phone ' + gender + ' voice (Gemini TTS busy/limited)');
         window.speechSynthesis.speak(utter);
       }
-
       async function toggleCardAudio() {
         haptic();
         if (ttsState === 'playing' || ttsState === 'loading') { stopAudio(); return; }
         if (!currentCards.length || !activeTokens.length) return;
-        var card = currentCards[activeCardIndex];
-        var prefs = getVoicePrefs();
-        var voiceName = getSelectedVoiceId();
-        var toneStyle = getCardToneStyle(card);
+        var card = currentCards[activeCardIndex], prefs = getVoicePrefs(), voiceName = getSelectedVoiceId(), toneStyle = getCardToneStyle(card);
         var cacheKey = ((currentBook && currentBook.title) || '') + '_W' + insightRound + '_C' + activeCardIndex + '_' + voiceName + '_' + toneStyle;
         activeCacheKey = cacheKey;
-
         if (audioCache.has(cacheKey)) { await playCachedEntry(cacheKey, null, 0); return; }
-        var speechId = ++activeSpeechId;
-        var key = safeGet('gemini_api_key');
+        var speechId = ++activeSpeechId, key = safeGet('gemini_api_key');
         if (!key) { playBrowserFallbackTTS(activeVerbatim, toneStyle, prefs.gender, speechId); return; }
-
         updatePlayButton('loading');
         try {
           var out = await fetchGeminiTtsAudio(key, activeVerbatim, voiceName, toneStyle);
           var analysis = await analyzeWavAndAlign(out.wavBlob, activeTokens);
           audioCache.set(cacheKey, {
-            url: out.url,
-            wavBlob: out.wavBlob,
+            url: out.url, wavBlob: out.wavBlob,
             timeline: analysis ? analysis.timeline : null,
             energyBins: analysis ? analysis.energyBins : null,
             duration: analysis ? analysis.duration : 0
@@ -1837,7 +1822,6 @@
           playBrowserFallbackTTS(activeVerbatim, toneStyle, prefs.gender, speechId);
         }
       }
-
       function seekToWord(idx) {
         if (idx < 0 || idx >= activeTokens.length) return;
         var entry = audioCache.get(activeCacheKey);
@@ -1846,10 +1830,7 @@
           return;
         }
         if (ttsEngine === 'gemini' && entry && entry.timeline && entry.timeline[idx]) {
-          haptic();
-          ttsAudio.currentTime = entry.timeline[idx].startSec;
-          userScrollPausedUntil = 0;
-          applyHighlightFull(idx);
+          haptic(); ttsAudio.currentTime = entry.timeline[idx].startSec; userScrollPausedUntil = 0; applyHighlightFull(idx);
           if (ttsAudio.paused) ttsAudio.play().catch(function () {});
           return;
         }
@@ -1859,31 +1840,23 @@
       // --- 3D Scrollable + Swipable Card Rendering ---
       function renderActiveCard() {
         stopAudio();
-        var stage = $('cardStage');
-        stage.innerHTML = '';
+        var stage = $('cardStage'); stage.innerHTML = '';
         if (!currentCards.length) return;
-
-        var card = currentCards[activeCardIndex];
-        var toneStyle = getCardToneStyle(card);
-        var tok = buildTokenizedCard(card);
-        activeTokens = tok.tokens;
-        activeVerbatim = tok.verbatim;
+        var card = currentCards[activeCardIndex], toneStyle = getCardToneStyle(card), tok = buildTokenizedCard(card);
+        activeTokens = tok.tokens; activeVerbatim = tok.verbatim;
         activeCacheKey = ((currentBook && currentBook.title) || '') + '_W' + insightRound + '_C' + activeCardIndex + '_' + getSelectedVoiceId() + '_' + toneStyle;
-        lastActiveWordIdx = -1;
-        userScrollPausedUntil = 0;
-
+        lastActiveWordIdx = -1; userScrollPausedUntil = 0;
         recordViewedCard(currentBook, insightRound, activeCardIndex, card);
         $('progressFill').style.width = (((activeCardIndex + 1) / currentCards.length) * 100) + '%';
 
         var el = document.createElement('div');
-        el.className = 'insight-card';
-        el.setAttribute('data-anim', getAnimStyle());
+        el.className = 'insight-card'; el.setAttribute('data-anim', getAnimStyle());
         el.innerHTML =
           '<div class="tts-progress-line"></div>' +
           '<div id="swipeBadgeSave" class="swipe-badge save">SAVE TO PROFILE</div>' +
           '<div id="swipeBadgeNext" class="swipe-badge next">NEXT →</div>' +
           '<div class="card-top-row">' +
-            '<div class="tone-pill" title="' + escapeHtml(toneStyle) + '">Tone: ' + escapeHtml(toneStyle) + '</div>' +
+            '<div class="tone-pill" title="' + escapeAttr(toneStyle) + '">Tone: ' + escapeHtml(toneStyle) + '</div>' +
             '<button type="button" id="cardPlayBtn" class="play-btn"><span>▶ Listen</span></button>' +
           '</div>' +
           '<div id="cardScrollWrap" class="card-scroll-wrap">' +
@@ -1913,40 +1886,32 @@
         $('jpgCardBtn').addEventListener('click', function () { downloadCardJPG(activeCardIndex); });
         $('saveCardBtn').addEventListener('click', swipeRightSave);
         $('followPill').addEventListener('click', function () {
-          haptic();
-          userScrollPausedUntil = 0;
+          haptic(); userScrollPausedUntil = 0;
           if (lastActiveWordIdx >= 0) scrollWordIntoView(lastActiveWordIdx, true);
           hideFollowPill();
         });
 
-        var scroller = $('cardScroll');
-        var saveBadge = $('swipeBadgeSave');
-        var nextBadge = $('swipeBadgeNext');
-
+        var scroller = $('cardScroll'), saveBadge = $('swipeBadgeSave'), nextBadge = $('swipeBadgeNext');
         scroller.addEventListener('scroll', updateScrollFade, { passive: true });
         scroller.addEventListener('wheel', function () {
           if (ttsState === 'playing') { userScrollPausedUntil = Date.now() + 4000; showFollowPill(); }
         }, { passive: true });
         scroller.addEventListener('click', function (e) {
           if (Date.now() < suppressWordClickUntil) return;
-          var wEl = e.target.closest('.tts-word');
-          if (!wEl) return;
+          var wEl = e.target.closest('.tts-word'); if (!wEl) return;
           var wi = parseInt(wEl.getAttribute('data-widx'), 10);
           if (!isNaN(wi)) seekToWord(wi);
         });
 
         var sx = 0, sy = 0, cx = 0, axis = null, tracking = false;
         el.addEventListener('touchstart', function (e) {
-          if (e.target.closest('button')) return;
-          sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-          cx = 0; axis = null; tracking = true;
+          if (e.target.closest('button') || e.target.closest('a')) return;
+          sx = e.touches[0].clientX; sy = e.touches[0].clientY; cx = 0; axis = null; tracking = true;
           el.style.transition = 'none';
         }, { passive: true });
-
         el.addEventListener('touchmove', function (e) {
           if (!tracking) return;
-          var dx = e.touches[0].clientX - sx;
-          var dy = e.touches[0].clientY - sy;
+          var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
           if (!axis) {
             if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
             if (Math.abs(dy) >= Math.abs(dx) * 0.9) {
@@ -1954,26 +1919,20 @@
               if (ttsState === 'playing') { userScrollPausedUntil = Date.now() + 4000; showFollowPill(); }
               return;
             }
-            if (Math.abs(dx) > Math.abs(dy) * 1.25) {
-              axis = 'horizontal';
-              suppressWordClickUntil = Date.now() + 300;
-            } else { return; }
+            if (Math.abs(dx) > Math.abs(dy) * 1.25) { axis = 'horizontal'; suppressWordClickUntil = Date.now() + 300; }
+            else return;
           }
           if (axis === 'vertical') return;
-          e.preventDefault();
-          cx = dx;
+          e.preventDefault(); cx = dx;
           var pr = Math.min(1, Math.abs(dx) / 95);
           el.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx * 0.03) + 'deg)';
           if (dx > 28) { el.style.borderColor = '#34d399'; saveBadge.style.opacity = String(pr); nextBadge.style.opacity = '0'; }
           else if (dx < -28) { el.style.borderColor = 'rgba(255,255,255,0.45)'; nextBadge.style.opacity = String(pr); saveBadge.style.opacity = '0'; }
           else { el.style.borderColor = ''; saveBadge.style.opacity = '0'; nextBadge.style.opacity = '0'; }
         }, { passive: false });
-
         function finishGesture() {
-          if (!tracking) return;
-          tracking = false;
-          saveBadge.style.opacity = '0';
-          nextBadge.style.opacity = '0';
+          if (!tracking) return; tracking = false;
+          saveBadge.style.opacity = '0'; nextBadge.style.opacity = '0';
           el.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
           if (axis === 'horizontal') {
             if (cx > 85) { el.style.transform = 'translateX(120%) rotate(12deg)'; el.style.opacity = '0'; setTimeout(swipeRightSave, 170); }
@@ -1987,16 +1946,8 @@
         requestAnimationFrame(updateScrollFade);
       }
 
-      function nextCard() {
-        haptic(); stopAudio();
-        activeCardIndex = (activeCardIndex + 1) % currentCards.length;
-        renderActiveCard();
-      }
-      function prevCard() {
-        haptic(); stopAudio();
-        activeCardIndex = (activeCardIndex - 1 + currentCards.length) % currentCards.length;
-        renderActiveCard();
-      }
+      function nextCard() { haptic(); stopAudio(); activeCardIndex = (activeCardIndex + 1) % currentCards.length; renderActiveCard(); }
+      function prevCard() { haptic(); stopAudio(); activeCardIndex = (activeCardIndex - 1 + currentCards.length) % currentCards.length; renderActiveCard(); }
       function saveCardObject(bookTitle, tag, body, mood) {
         var p = getProfile();
         var dup = p.saved.some(function (s) {
@@ -2005,34 +1956,26 @@
         });
         if (dup) { showToast('Already saved in Profile'); return false; }
         p.saved.unshift({ book: bookTitle, tag: tag, body: body, mood: mood || currentMood, date: new Date().toLocaleDateString() });
-        saveProfile(p);
-        return true;
+        saveProfile(p); return true;
       }
       function swipeRightSave() {
-        haptic(); stopAudio();
-        var card = currentCards[activeCardIndex];
+        haptic(); stopAudio(); var card = currentCards[activeCardIndex];
         if (saveCardObject(currentBook.title, card.title, card.content, currentMood)) showToast('Right-Swiped & Saved to Profile');
-        activeCardIndex = (activeCardIndex + 1) % currentCards.length;
-        renderActiveCard();
+        activeCardIndex = (activeCardIndex + 1) % currentCards.length; renderActiveCard();
       }
 
       // --- Export 9:16 JPG & SUAESTHETIC PDF ---
       function downloadCardJPG(idx) {
-        haptic();
-        var card = currentCards[idx];
-        var canvas = document.createElement('canvas');
-        canvas.width = 1080; canvas.height = 1920;
-        var ctx = canvas.getContext('2d');
+        haptic(); var card = currentCards[idx], canvas = document.createElement('canvas');
+        canvas.width = 1080; canvas.height = 1920; var ctx = canvas.getContext('2d');
         ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, 1080, 1920);
         ctx.fillStyle = MOODS[currentMood].accent; ctx.fillRect(80, 120, 920, 8);
-        ctx.fillStyle = '#9ca3af'; ctx.font = '600 30px sans-serif';
-        ctx.fillText(currentBook.title.toUpperCase().slice(0, 44), 80, 190);
+        ctx.fillStyle = '#9ca3af'; ctx.font = '600 30px sans-serif'; ctx.fillText(currentBook.title.toUpperCase().slice(0, 44), 80, 190);
         ctx.fillStyle = MOODS[currentMood].accent; ctx.font = '700 42px sans-serif';
         var y = 265, tLine = '';
         (card.title || '').toUpperCase().split(/\s+/).forEach(function (w) {
           var test = tLine + w + ' ';
-          if (ctx.measureText(test).width > 920 && tLine) { ctx.fillText(tLine.trim(), 80, y); tLine = w + ' '; y += 54; }
-          else tLine = test;
+          if (ctx.measureText(test).width > 920 && tLine) { ctx.fillText(tLine.trim(), 80, y); tLine = w + ' '; y += 54; } else tLine = test;
         });
         if (tLine.trim()) { ctx.fillText(tLine.trim(), 80, y); y += 68; }
         ctx.fillStyle = '#f3f4f6'; ctx.font = '400 33px sans-serif';
@@ -2040,61 +1983,44 @@
           var line = '';
           para.split(/\s+/).forEach(function (w) {
             var test = line + w + ' ';
-            if (ctx.measureText(test).width > 920 && line) { if (y <= 1760) ctx.fillText(line.trim(), 80, y); line = w + ' '; y += 48; }
-            else line = test;
+            if (ctx.measureText(test).width > 920 && line) { if (y <= 1760) ctx.fillText(line.trim(), 80, y); line = w + ' '; y += 48; } else line = test;
           });
           if (y <= 1760 && line.trim()) { ctx.fillText(line.trim(), 80, y); y += 60; }
         });
-        ctx.fillStyle = '#6b7280'; ctx.font = '600 26px sans-serif';
-        ctx.fillText('SUAESTHETIC  •  MINDLIB INSIGHT CARD', 80, 1840);
+        ctx.fillStyle = '#6b7280'; ctx.font = '600 26px sans-serif'; ctx.fillText('SUAESTHETIC  •  MINDLIB INSIGHT CARD', 80, 1840);
         var link = document.createElement('a');
         link.download = currentBook.title.replace(/[^a-z0-9]/gi, '_').slice(0, 24) + '_card_' + (idx + 1) + '.jpg';
-        link.href = canvas.toDataURL('image/jpeg', 0.94);
-        link.click();
-        showToast('JPG Downloaded');
+        link.href = canvas.toDataURL('image/jpeg', 0.94); link.click(); showToast('JPG Downloaded');
       }
 
-      function hexToRgb(hex) {
-        var n = parseInt(String(hex || '#f59e0b').replace('#', ''), 16);
-        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-      }
-      function blendRgb(rgb, base, w) {
-        return [Math.round(base[0] * (1 - w) + rgb[0] * w), Math.round(base[1] * (1 - w) + rgb[1] * w), Math.round(base[2] * (1 - w) + rgb[2] * w)];
-      }
+      function hexToRgb(hex) { var n = parseInt(String(hex || '#f59e0b').replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+      function blendRgb(rgb, base, w) { return [Math.round(base[0] * (1 - w) + rgb[0] * w), Math.round(base[1] * (1 - w) + rgb[1] * w), Math.round(base[2] * (1 - w) + rgb[2] * w)]; }
       function pdfSafeText(str) {
         return String(str || '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[—–]/g, '-')
           .replace(/…/g, '...').replace(/[▪▸]/g, '\u2022').replace(/[*_#`]/g, '')
           .replace(/[^\x09\x0A\x0D\x20-\x7E\u00A0-\u00FF\u2022]/g, '');
       }
-
       function downloadAllPDF() {
         haptic();
         if (!window.jspdf || !currentCards.length) { showToast('PDF library still loading — try again in 2s'); return; }
         var doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
         var pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
         var margin = 48, maxW = pageW - margin * 2;
-        var accent = hexToRgb(MOODS[currentMood].accent);
-        var bg = blendRgb(accent, [248, 245, 239], 0.085);
-        var border = blendRgb(accent, [220, 215, 206], 0.35);
-
+        var accent = hexToRgb(MOODS[currentMood].accent), bg = blendRgb(accent, [248, 245, 239], 0.085), border = blendRgb(accent, [220, 215, 206], 0.35);
         doc.setFillColor(bg[0], bg[1], bg[2]); doc.rect(0, 0, pageW, pageH, 'F');
         doc.setFillColor(accent[0], accent[1], accent[2]); doc.rect(0, 0, pageW, 10, 'F');
         doc.setDrawColor(border[0], border[1], border[2]); doc.setLineWidth(1); doc.rect(22, 22, pageW - 44, pageH - 44, 'S');
-
         var wm = 'SUAESTHETIC', deg = 40, rad = deg * Math.PI / 180;
         try {
-          doc.saveGraphicsState();
-          doc.setGState(new doc.GState({ opacity: 0.085 }));
+          doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity: 0.085 }));
           doc.setFont('helvetica', 'bold'); doc.setFontSize(56); doc.setTextColor(accent[0], accent[1], accent[2]);
           var w = doc.getTextWidth(wm);
           doc.text(wm, pageW / 2 - (w / 2) * Math.cos(rad) + 18 * Math.sin(rad), pageH / 2 + (w / 2) * Math.sin(rad) + 18 * Math.cos(rad), { angle: deg });
           doc.restoreGraphicsState();
         } catch (e) {
-          var wmRgb = blendRgb(accent, bg, 0.14);
-          doc.setFont('helvetica', 'bold'); doc.setFontSize(56); doc.setTextColor(wmRgb[0], wmRgb[1], wmRgb[2]);
-          doc.text(wm, pageW / 2 - 120, pageH / 2 + 60, { angle: deg });
+          var wmRgb = blendRgb(accent, bg, 0.14); doc.setFont('helvetica', 'bold'); doc.setFontSize(56);
+          doc.setTextColor(wmRgb[0], wmRgb[1], wmRgb[2]); doc.text(wm, pageW / 2 - 120, pageH / 2 + 60, { angle: deg });
         }
-
         var y = 58;
         doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(accent[0], accent[1], accent[2]);
         doc.text('SUAESTHETIC   \u2022   MINDLIB EDITION', margin, y); y += 26;
@@ -2103,7 +2029,6 @@
         doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(92, 98, 110);
         doc.text(pdfSafeText('By ' + currentBook.author + '  \u2022  Wave ' + insightRound + '  \u2022  Mood: ' + currentMood + '  \u2022  ' + new Date().toLocaleDateString()), margin, y); y += 14;
         doc.setDrawColor(accent[0], accent[1], accent[2]); doc.setLineWidth(1.2); doc.line(margin, y, pageW - margin, y); y += 26;
-
         currentCards.forEach(function (c, i) {
           if (y > pageH - 110) { doc.addPage(); y = 56; }
           doc.setTextColor(20, 22, 28); doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5);
@@ -2117,7 +2042,6 @@
           });
           y += 16;
         });
-
         var totalPages = doc.internal.getNumberOfPages();
         for (var pg = 1; pg <= totalPages; pg++) {
           doc.setPage(pg); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(125, 130, 140);
@@ -2129,25 +2053,16 @@
       }
 
       // --- Modals ---
-      function openSettings() {
-        stopAudio();
-        $('apiKeyInput').value = safeGet('gemini_api_key') || '';
-        $('settingsModal').style.display = 'flex';
-      }
+      function openSettings() { stopAudio(); $('apiKeyInput').value = safeGet('gemini_api_key') || ''; $('settingsModal').style.display = 'flex'; }
       function openProfile() {
-        stopAudio();
-        var p = getProfile();
+        stopAudio(); var p = getProfile();
         $('profileNameInput').value = p.name || 'Reader';
         $('statSaved').textContent = String(p.saved.length);
         $('statViewed').textContent = String(p.viewed.length);
         $('statHistory').textContent = String(p.history.length);
-        renderProfileList();
-        $('profileModal').style.display = 'flex';
+        renderProfileList(); $('profileModal').style.display = 'flex';
       }
-      function closeModals() {
-        $('settingsModal').style.display = 'none';
-        $('profileModal').style.display = 'none';
-      }
+      function closeModals() { $('settingsModal').style.display = 'none'; $('profileModal').style.display = 'none'; }
       function renderProfileList() {
         var p = getProfile(), list = $('profileList');
         if (profileTab === 'saved') {
@@ -2175,6 +2090,8 @@
           var btns = waves.length ? waves.map(function (w, wi) {
             return '<button type="button" class="wave-chip accent" data-hidx="' + hi + '" data-wpos="' + wi + '">Open W' + w.wave + ' (' + ((w.cards && w.cards.length) || 0) + ')</button>';
           }).join('') : '<span style="font-size:0.72rem;color:var(--muted);">No cached cards</span>';
+          var sUrl = safeHttpUrl(h.sourceUrl);
+          if (sUrl) btns += '<a class="wave-chip" href="' + escapeAttr(sUrl) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>';
           return '<div class="book-item"><div class="book-meta"><span>' + escapeHtml(h.mood || '') + ' • ' + total + ' cards</span><span>' + escapeHtml(h.date || '') +
             '</span></div><div class="book-title">' + escapeHtml(h.title) + '</div><div class="book-author">' + escapeHtml(h.author || 'Unknown') +
             '</div><div class="profile-item-actions">' + btns + '</div></div>';
@@ -2184,90 +2101,55 @@
       // --- Wire All Event Listeners Cleanly ---
       $('profileBtn').addEventListener('click', openProfile);
       $('keyBtn').addEventListener('click', openSettings);
-      $('saveKeyBtn').addEventListener('click', function () {
-        safeSet('gemini_api_key', $('apiKeyInput').value.trim());
-        closeModals();
-        showToast('API Key Saved');
-      });
+      $('saveKeyBtn').addEventListener('click', function () { safeSet('gemini_api_key', $('apiKeyInput').value.trim()); closeModals(); showToast('API Key Saved'); });
       $('closeSettingsBtn').addEventListener('click', closeModals);
       $('closeProfileBtn').addEventListener('click', closeModals);
       $('saveProfileNameBtn').addEventListener('click', function () {
-        var p = getProfile();
-        p.name = $('profileNameInput').value.trim() || 'Reader';
-        saveProfile(p);
-        showToast('Profile Name Saved');
+        var p = getProfile(); p.name = $('profileNameInput').value.trim() || 'Reader'; saveProfile(p); showToast('Profile Name Saved');
       });
-
       $('moodGrid').addEventListener('click', function (e) {
-        var card = e.target.closest('.mood-card');
-        if (!card) return;
-        haptic();
-        applyMoodTheme(card.getAttribute('data-mood'));
+        var card = e.target.closest('.mood-card'); if (!card) return; haptic(); applyMoodTheme(card.getAttribute('data-mood'));
       });
-
       $('depthToggle').addEventListener('click', function (e) {
-        var btn = e.target.closest('.depth-btn');
-        if (btn) setDepth(btn.getAttribute('data-depth'));
+        var btn = e.target.closest('.depth-btn'); if (btn) setDepth(btn.getAttribute('data-depth'));
       });
-
       $('exploreBtn').addEventListener('click', searchAllLibraries);
-      $('topicInput').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); searchAllLibraries(); }
-      });
-
-      $('resumeBar').addEventListener('click', function () {
-        if (resumeTarget) openHistoryBook(resumeTarget.hIdx, resumeTarget.wPos);
-      });
-
+      $('topicInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); searchAllLibraries(); } });
+      $('resumeBar').addEventListener('click', function () { if (resumeTarget) openHistoryBook(resumeTarget.hIdx, resumeTarget.wPos); });
       $('bookList').addEventListener('click', function (e) {
-        var item = e.target.closest('.book-item');
-        if (!item) return;
+        if (e.target.closest('a')) return; // let Open ↗ open the library page without starting AI distillation
+        var item = e.target.closest('.book-item'); if (!item) return;
         var idx = parseInt(item.getAttribute('data-bidx'), 10);
         if (!isNaN(idx) && lastSearchResults[idx]) startBookInsights(lastSearchResults[idx]);
       });
-
       $('pdfBtn').addEventListener('click', downloadAllPDF);
       $('refreshWaveBtn').addEventListener('click', refreshInsights);
       $('deckWaveBar').addEventListener('click', function (e) {
-        var btn = e.target.closest('.deck-wave-pill');
-        if (!btn) return;
+        var btn = e.target.closest('.deck-wave-pill'); if (!btn) return;
         openHistoryBook(parseInt(btn.getAttribute('data-hidx'), 10), parseInt(btn.getAttribute('data-wpos'), 10));
       });
-
       $('genderMaleBtn').addEventListener('click', function () {
-        haptic(); stopAudio();
-        var pr = getVoicePrefs(); pr.gender = 'male'; saveVoicePrefs(pr); syncVoiceUI();
-        showToast('Voice: Male (' + getSelectedVoiceId() + ')');
+        haptic(); stopAudio(); var pr = getVoicePrefs(); pr.gender = 'male'; saveVoicePrefs(pr); syncVoiceUI(); showToast('Voice: Male (' + getSelectedVoiceId() + ')');
       });
       $('genderFemaleBtn').addEventListener('click', function () {
-        haptic(); stopAudio();
-        var pr = getVoicePrefs(); pr.gender = 'female'; saveVoicePrefs(pr); syncVoiceUI();
-        showToast('Voice: Female (' + getSelectedVoiceId() + ')');
+        haptic(); stopAudio(); var pr = getVoicePrefs(); pr.gender = 'female'; saveVoicePrefs(pr); syncVoiceUI(); showToast('Voice: Female (' + getSelectedVoiceId() + ')');
       });
       $('voiceSelect').addEventListener('change', function () {
-        haptic(); stopAudio();
-        var pr = getVoicePrefs();
-        if (pr.gender === 'female') pr.femaleVoice = $('voiceSelect').value;
-        else pr.maleVoice = $('voiceSelect').value;
-        saveVoicePrefs(pr);
-        showToast('Selected ' + $('voiceSelect').value);
+        haptic(); stopAudio(); var pr = getVoicePrefs();
+        if (pr.gender === 'female') pr.femaleVoice = $('voiceSelect').value; else pr.maleVoice = $('voiceSelect').value;
+        saveVoicePrefs(pr); showToast('Selected ' + $('voiceSelect').value);
       });
       $('animSwitch').addEventListener('click', function (e) {
-        var btn = e.target.closest('.anim-btn');
-        if (btn) setAnimStyle(btn.getAttribute('data-anim'));
+        var btn = e.target.closest('.anim-btn'); if (btn) setAnimStyle(btn.getAttribute('data-anim'));
       });
-
       $('profileTabRow').addEventListener('click', function (e) {
-        var btn = e.target.closest('.tab-btn');
-        if (!btn) return;
+        var btn = e.target.closest('.tab-btn'); if (!btn) return;
         profileTab = btn.getAttribute('data-tab');
-        document.querySelectorAll('#profileTabRow .tab-btn').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-tab') === profileTab);
-        });
+        document.querySelectorAll('#profileTabRow .tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === profileTab); });
         renderProfileList();
       });
-
       $('profileList').addEventListener('click', function (e) {
+        if (e.target.closest('a')) return;
         var hBtn = e.target.closest('[data-hidx]');
         if (hBtn) { openHistoryBook(parseInt(hBtn.getAttribute('data-hidx'), 10), parseInt(hBtn.getAttribute('data-wpos'), 10)); return; }
         var vSave = e.target.closest('[data-vsave]');
@@ -2278,8 +2160,7 @@
         }
         var vOpen = e.target.closest('[data-vopen]');
         if (vOpen) {
-          var vo = getProfile().viewed[parseInt(vOpen.getAttribute('data-vopen'), 10)];
-          if (!vo) return;
+          var vo = getProfile().viewed[parseInt(vOpen.getAttribute('data-vopen'), 10)]; if (!vo) return;
           var p = getProfile();
           var hi = p.history.findIndex(function (h) { return String(h.title || '').toLowerCase() === String(vo.book || '').toLowerCase(); });
           if (hi !== -1) {
@@ -2288,28 +2169,24 @@
             if (typeof vo.cardIdx === 'number' && vo.cardIdx < currentCards.length) { activeCardIndex = vo.cardIdx; renderActiveCard(); }
           } else {
             closeModals();
-            currentBook = { title: vo.book, author: vo.author || 'Unknown' };
+            currentBook = { title: vo.book, author: vo.author || 'Unknown', sourceUrl: safeHttpUrl(vo.sourceUrl) };
             currentCards = [{ title: vo.tag, content: vo.body, voice_style: vo.voice_style || '' }];
             insightRound = vo.wave || 1; activeCardIndex = 0;
             $('deckBookTitle').textContent = currentBook.title + ' • W' + insightRound;
+            updateDeckSourceLink(currentBook);
             $('deckSection').style.display = 'block';
             syncVoiceUI(); renderDeckWaveBar(); renderActiveCard();
           }
         }
       });
-
       $('exportJsonBtn').addEventListener('click', function () {
         var blob = new Blob([JSON.stringify(getProfile(), null, 2)], { type: 'application/json' });
-        var link = document.createElement('a');
-        link.download = 'mindlib_profile_backup.json';
-        link.href = URL.createObjectURL(blob);
-        link.click();
-        showToast('Profile Backup Downloaded');
+        var link = document.createElement('a'); link.download = 'mindlib_profile_backup.json';
+        link.href = URL.createObjectURL(blob); link.click(); showToast('Profile Backup Downloaded');
       });
       $('importJsonBtn').addEventListener('click', function () { $('importFile').click(); });
       $('importFile').addEventListener('change', function (e) {
-        var file = e.target.files[0];
-        if (!file) return;
+        var file = e.target.files[0]; if (!file) return;
         var reader = new FileReader();
         reader.onload = function (ev) {
           try {
@@ -2318,9 +2195,7 @@
               if (!Array.isArray(parsed.saved)) parsed.saved = [];
               if (!Array.isArray(parsed.viewed)) parsed.viewed = [];
               if (!Array.isArray(parsed.history)) parsed.history = [];
-              saveProfile(parsed);
-              openProfile();
-              showToast('Profile Restored');
+              saveProfile(parsed); openProfile(); showToast('Profile Restored');
             }
           } catch (err) { alert('Invalid backup file.'); }
         };
@@ -2328,10 +2203,7 @@
       });
 
       if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.getVoices();
-          window.speechSynthesis.onvoiceschanged = function () { window.speechSynthesis.getVoices(); };
-        } catch (e) {}
+        try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function () { window.speechSynthesis.getVoices(); }; } catch (e) {}
       }
 
       syncVoiceUI();
