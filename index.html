@@ -20,6 +20,8 @@
       --accent: #f59e0b;
       --accent-dark: #b45309;
       --glow: rgba(245, 158, 11, 0.18);
+      --tts-energy: 0;
+      --tts-progress: 0%;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -184,17 +186,23 @@
     .progress-track { width: 100%; height: 3px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
     .progress-fill { height: 100%; width: 12.5%; background: var(--accent); box-shadow: 0 0 10px var(--accent); transition: width 0.25s ease; }
 
-    /* Voice Control Strip */
+    /* Voice & Kinetic Animation Control Strip */
+    .voice-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #08090d;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 8px;
+      margin-bottom: 10px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.7);
+    }
+
     .voice-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #08090d;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 6px 8px;
-      margin-bottom: 10px;
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.7);
     }
 
     .gender-switch {
@@ -217,11 +225,7 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-
-    .gender-btn.active {
-      background: var(--accent);
-      color: #050507;
-    }
+    .gender-btn.active { background: var(--accent); color: #050507; }
 
     .voice-select {
       flex: 1;
@@ -237,63 +241,168 @@
     }
     .voice-select:focus { border-color: var(--accent); }
 
-    .swipe-hint {
-      text-align: center;
-      font-size: 0.7rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-      letter-spacing: 0.04em;
+    .anim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 2px;
     }
 
-    /* 3D Swipeable Card Stage */
+    .anim-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
+    }
+
+    .anim-switch {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .anim-btn {
+      flex: 1;
+      background: #0e1015;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 6px;
+      border-radius: 8px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .anim-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 10px var(--glow);
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    /* 3D Swipeable + Scrollable Card Stage */
     .card-stage {
       position: relative;
       width: 100%;
-      min-height: 410px;
       perspective: 1200px;
       touch-action: pan-y;
     }
 
     .insight-card {
+      position: relative;
       width: 100%;
-      max-height: 62vh;
-      background: linear-gradient(155deg, #171a24 0%, #0c0e14 100%);
+      height: clamp(390px, 61vh, 570px);
+      background: linear-gradient(155deg, #171a24 0%, #0b0d13 100%);
       border: 1px solid var(--border);
       border-top: 2px solid var(--accent);
       border-radius: 22px;
-      padding: 18px 18px 16px;
+      padding: 16px 16px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.75), 0 0 24px -8px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.2s;
-      user-select: none;
+      overflow: hidden;
+      box-shadow:
+        0 18px 36px rgba(0, 0, 0, 0.78),
+        0 0 24px -8px var(--glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, border-color 0.2s, box-shadow 0.2s;
+      touch-action: pan-y;
+    }
+
+    .insight-card.tts-running {
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.85),
+        0 0 calc(20px + (var(--tts-energy) * 28px)) -4px var(--glow),
+        0 0 calc(2px + (var(--tts-energy) * 14px)) -6px var(--accent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Live Shimmering Audio Progress Beam at Top Edge */
+    .tts-progress-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: var(--tts-progress);
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent), #ffffff, var(--accent));
+      background-size: 200% 100%;
+      box-shadow: 0 0 14px var(--accent);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .insight-card.tts-running .tts-progress-line {
+      opacity: 1;
+      animation: beamShimmer 1.8s linear infinite;
+    }
+    @keyframes beamShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Swipe Edge Stamps */
+    .swipe-badge {
+      position: absolute;
+      top: 18px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.12s ease;
+    }
+    .swipe-badge.save {
+      left: 16px;
+      color: #34d399;
+      border: 2px solid #34d399;
+      background: rgba(6, 78, 59, 0.78);
+      transform: rotate(-8deg);
+    }
+    .swipe-badge.next {
+      right: 16px;
+      color: #f3f4f6;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      background: rgba(17, 24, 39, 0.82);
+      transform: rotate(8deg);
     }
 
     .card-top-row {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 10px;
       margin-bottom: 10px;
       flex-shrink: 0;
     }
 
-    .card-tag-wrap { flex: 1; min-width: 0; }
-    .card-tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-weight: 700; }
     .tone-pill {
       display: inline-block;
-      margin-top: 4px;
       font-size: 0.65rem;
       color: var(--muted);
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
-      padding: 2px 7px;
+      padding: 4px 9px;
       border-radius: 999px;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      flex: 1;
+      min-width: 0;
     }
 
     .play-btn {
@@ -304,7 +413,7 @@
       background: linear-gradient(180deg, var(--surface-hi), var(--surface));
       border: 1px solid var(--accent);
       color: var(--accent);
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 700;
@@ -313,41 +422,211 @@
       transition: transform 0.12s ease, background 0.2s, color 0.2s;
     }
     .play-btn:active { transform: scale(0.95); }
-    .play-btn.playing {
-      background: var(--accent);
-      color: #050507;
-    }
+    .play-btn.playing { background: var(--accent); color: #050507; }
 
-    .wave-bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 11px;
-    }
-    .wave-bars span {
-      display: block;
-      width: 2.5px;
-      background: currentColor;
-      border-radius: 2px;
-      animation: wavePulse 0.9s infinite ease-in-out;
-    }
+    .wave-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .wave-bars span { display: block; width: 2.5px; background: currentColor; border-radius: 2px; animation: wavePulse 0.9s infinite ease-in-out; }
     .wave-bars span:nth-child(1) { height: 5px; animation-delay: 0s; }
     .wave-bars span:nth-child(2) { height: 11px; animation-delay: 0.2s; }
     .wave-bars span:nth-child(3) { height: 7px; animation-delay: 0.4s; }
-    @keyframes wavePulse {
-      0%, 100% { transform: scaleY(0.45); }
-      50% { transform: scaleY(1); }
+    @keyframes wavePulse { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+
+    /* Scrollable Reading Viewport inside Flex Card */
+    .card-scroll-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    .card-scroll { overflow-y: auto; padding-right: 4px; max-height: 41vh; }
-    .card-body { font-size: 0.96rem; line-height: 1.65; color: #e5e7eb; white-space: pre-line; }
+    .card-scroll-wrap::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      background: linear-gradient(to bottom, rgba(11, 13, 19, 0), rgba(11, 13, 19, 0.95));
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .card-scroll-wrap.has-more::after { opacity: 1; }
+
+    .card-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
+      padding: 4px 6px 28px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+    .card-scroll::-webkit-scrollbar { width: 4px; }
+    .card-scroll::-webkit-scrollbar-track { background: transparent; }
+    .card-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 99px; }
+
+    .follow-pill {
+      position: absolute;
+      right: 8px;
+      bottom: 10px;
+      z-index: 6;
+      background: var(--surface-hi);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: all 0.2s ease;
+    }
+    .follow-pill.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+    .card-tag {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .card-body {
+      font-size: 0.98rem;
+      line-height: 1.72;
+      color: #e5e7eb;
+    }
+
+    .tts-para { margin-bottom: 11px; }
+    .tts-para.is-bullet { padding-left: 14px; text-indent: -12px; }
+    .tts-bullet { color: var(--accent); font-weight: 700; user-select: none; }
+
+    /* ============================================================
+       Kinetic TTS Word Animations (Zero Layout Shift)
+       ============================================================ */
+    .tts-word {
+      display: inline-block;
+      padding: 0 2px;
+      margin: 0 -2px;
+      border-radius: 6px;
+      cursor: pointer;
+      position: relative;
+      transition:
+        color 0.14s ease,
+        opacity 0.16s ease,
+        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.14s ease,
+        box-shadow 0.14s ease,
+        text-shadow 0.14s ease;
+    }
+
+    /* STYLE 1: GLOW (Luminous Kinetic Aura) */
+    .tts-running[data-anim="glow"] .tts-word.upcoming {
+      opacity: 0.42;
+      color: #d1d5db;
+    }
+    .tts-running[data-anim="glow"] .tts-word.spoken {
+      opacity: 0.95;
+      color: #f9fafb;
+    }
+    .tts-running[data-anim="glow"] .tts-word.near {
+      opacity: 0.8;
+      color: #f3f4f6;
+      text-shadow: 0 0 8px var(--glow);
+    }
+    .tts-running[data-anim="glow"] .tts-word.active {
+      opacity: 1;
+      color: #ffffff;
+      background: linear-gradient(120deg, var(--glow), rgba(255, 255, 255, 0.14), var(--glow));
+      box-shadow:
+        0 0 0 1px var(--accent),
+        0 0 calc(10px + (var(--tts-energy) * 14px)) var(--glow),
+        0 4px 12px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 0 12px var(--accent), 0 1px 2px rgba(0, 0, 0, 0.9);
+      transform: scale(1.07) translateY(-1px);
+      z-index: 2;
+      animation: wordAuraPop 0.95s ease-in-out infinite alternate;
+    }
+    @keyframes wordAuraPop {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.22); }
+    }
+
+    /* STYLE 2: BEAM (Karaoke Sweep Underline + Wave Lift) */
+    .tts-running[data-anim="beam"] .tts-word.upcoming {
+      opacity: 0.52;
+    }
+    .tts-running[data-anim="beam"] .tts-word.spoken {
+      opacity: 0.96;
+      color: #f9fafb;
+    }
+    .tts-running[data-anim="beam"] .tts-word.near {
+      opacity: 0.88;
+      transform: translateY(-0.5px);
+      color: #ffffff;
+    }
+    .tts-running[data-anim="beam"] .tts-word.active {
+      opacity: 1;
+      color: var(--accent);
+      transform: scale(1.06) translateY(-2px);
+      text-shadow: 0 0 14px var(--glow);
+      background-image: linear-gradient(90deg, transparent, var(--accent), #ffffff, var(--accent), transparent);
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      background-size: 100% 2.5px;
+      animation: beamTextSweep 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 2;
+    }
+    @keyframes beamTextSweep {
+      0% { background-size: 10% 2.5px; }
+      100% { background-size: 100% 2.5px; }
+    }
+
+    /* STYLE 3: FOCUS (Teleprompter Spotlight Reveal) */
+    .tts-running[data-anim="focus"] .tts-word.upcoming {
+      opacity: 0.22;
+      filter: blur(0.4px);
+    }
+    .tts-running[data-anim="focus"] .tts-word.spoken {
+      opacity: 0.9;
+      color: #f3f4f6;
+      filter: blur(0);
+    }
+    .tts-running[data-anim="focus"] .tts-word.near {
+      opacity: 0.62;
+      filter: blur(0);
+    }
+    .tts-running[data-anim="focus"] .tts-word.active {
+      opacity: 1;
+      color: #ffffff;
+      filter: blur(0);
+      transform: scale(1.08) translateY(-1px);
+      text-shadow: 0 0 14px var(--accent), 0 0 24px var(--glow);
+      border-bottom: 2px solid var(--accent);
+      z-index: 2;
+    }
+
+    /* Keep heading words crisp white/accent while active */
+    .tts-running .card-tag .tts-word.upcoming { color: var(--accent); opacity: 0.45; }
+    .tts-running .card-tag .tts-word.spoken { color: var(--accent); opacity: 1; }
+    .tts-running .card-tag .tts-word.active { color: #ffffff; }
 
     .card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 14px;
-      padding-top: 12px;
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
       gap: 6px;
       flex-shrink: 0;
@@ -482,16 +761,26 @@
     </div>
     <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
 
-    <!-- Male / Female Expressive Voice Controls -->
-    <div class="voice-bar">
-      <div class="gender-switch">
-        <button id="genderMaleBtn" class="gender-btn active" onclick="setVoiceGender('male')">Male</button>
-        <button id="genderFemaleBtn" class="gender-btn" onclick="setVoiceGender('female')">Female</button>
+    <!-- Male / Female Voice + Kinetic Text Animation Controls -->
+    <div class="voice-panel">
+      <div class="voice-bar">
+        <div class="gender-switch">
+          <button id="genderMaleBtn" class="gender-btn active" onclick="setVoiceGender('male')">Male</button>
+          <button id="genderFemaleBtn" class="gender-btn" onclick="setVoiceGender('female')">Female</button>
+        </div>
+        <select id="voiceSelect" class="voice-select" onchange="onVoiceChange()"></select>
       </div>
-      <select id="voiceSelect" class="voice-select" onchange="onVoiceChange()"></select>
+      <div class="anim-row">
+        <span class="anim-label">Sync Style</span>
+        <div class="anim-switch">
+          <button id="animGlowBtn" class="anim-btn active" onclick="setAnimStyle('glow')">Glow</button>
+          <button id="animBeamBtn" class="anim-btn" onclick="setAnimStyle('beam')">Beam</button>
+          <button id="animFocusBtn" class="anim-btn" onclick="setAnimStyle('focus')">Focus</button>
+        </div>
+      </div>
     </div>
 
-    <div class="swipe-hint">← Swipe Left: Next &nbsp;•&nbsp; Swipe Right: Save to Profile →</div>
+    <div class="swipe-hint">↕ Scroll to Read &nbsp;•&nbsp; ← Next Card &nbsp;•&nbsp; Save → &nbsp;•&nbsp; Tap word to seek</div>
     <div id="cardStage" class="card-stage"></div>
   </div>
 
@@ -573,11 +862,40 @@
     let seenTitles = [];
     let profileTab = 'saved';
 
-    // --- TTS State ---
+    // --- TTS & Word Sync State ---
     const ttsAudio = new Audio();
-    const audioCache = new Map(); // cacheKey -> objectURL
+    const audioCache = new Map(); // cacheKey -> { url, wavBlob, timeline, energyBins, duration }
+    let audioDecodeCtx = null;
     let ttsState = 'idle'; // 'idle' | 'loading' | 'playing'
+    let ttsEngine = 'none'; // 'gemini' | 'browser' | 'none'
     let activeSpeechId = 0;
+    let syncRafId = null;
+    let activeTokens = [];
+    let activeVerbatim = '';
+    let activeCacheKey = '';
+    let lastActiveWordIdx = -1;
+    let userScrollPausedUntil = 0;
+    let suppressWordClickUntil = 0;
+
+    function getAnimStyle() {
+      return localStorage.getItem('mindlib_anim_style') || 'glow';
+    }
+
+    function setAnimStyle(style) {
+      haptic();
+      localStorage.setItem('mindlib_anim_style', style);
+      syncAnimUI();
+      const cardEl = document.querySelector('#cardStage .insight-card');
+      if (cardEl) cardEl.dataset.anim = style;
+      showToast(`Text Animation: ${style.charAt(0).toUpperCase() + style.slice(1)}`);
+    }
+
+    function syncAnimUI() {
+      const s = getAnimStyle();
+      document.getElementById('animGlowBtn').classList.toggle('active', s === 'glow');
+      document.getElementById('animBeamBtn').classList.toggle('active', s === 'beam');
+      document.getElementById('animFocusBtn').classList.toggle('active', s === 'focus');
+    }
 
     function getVoicePrefs() {
       const saved = JSON.parse(localStorage.getItem('mindlib_voice_prefs') || 'null');
@@ -597,11 +915,11 @@
       const prefs = getVoicePrefs();
       document.getElementById('genderMaleBtn').classList.toggle('active', prefs.gender === 'male');
       document.getElementById('genderFemaleBtn').classList.toggle('active', prefs.gender === 'female');
-
       const sel = document.getElementById('voiceSelect');
       const list = VOICE_OPTIONS[prefs.gender] || VOICE_OPTIONS.male;
       sel.innerHTML = list.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
       sel.value = prefs.gender === 'female' ? prefs.femaleVoice : prefs.maleVoice;
+      syncAnimUI();
     }
 
     function setVoiceGender(gender) {
@@ -641,8 +959,7 @@
     }
 
     function updateCounts() {
-      const p = getProfile();
-      document.getElementById('vaultCount').innerText = p.saved.length;
+      document.getElementById('vaultCount').innerText = getProfile().saved.length;
     }
 
     function haptic() { if (navigator.vibrate) navigator.vibrate(15); }
@@ -683,7 +1000,13 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    // --- Tone & Verbatim Text Prep for Gemini 3.8 TTS ---
+    function cleanDisplayText(str) {
+      return String(str || '')
+        .replace(/[*_#`]+/g, '')
+        .replace(/[ \t]+/g, ' ')
+        .trim();
+    }
+
     function getCardToneStyle(card) {
       if (card && card.voice_style && String(card.voice_style).trim()) {
         return String(card.voice_style).trim();
@@ -706,20 +1029,85 @@
       return moodFallback[currentMood] || 'warm, clear, engaging audiobook narration';
     }
 
-    function cleanTextForSpeech(card) {
-      const cleanTitle = String(card.title || '').replace(/[*_#`]/g, '').trim();
-      let cleanBody = String(card.content || '')
-        .replace(/[*_#`]+/g, '')
-        .replace(/^\s*[•\-–—]\s+/gm, '')
-        .replace(/\n{2,}/g, '.\n')
-        .replace(/\.{2,}/g, '...')
-        .replace(/[ \t]+/g, ' ')
-        .trim();
-      // Keep clean punctuation so pauses happen naturally without angle-bracket glitches
-      cleanBody = cleanBody.replace(/\. \./g, '.');
-      return cleanTitle ? `${cleanTitle}.\n\n${cleanBody}` : cleanBody;
+    // ============================================================
+    // Tokenization: Exact 1-to-1 Match Between DOM Spans & Speech Text
+    // ============================================================
+    function estimateWordWeight(word) {
+      const bare = word.replace(/[^A-Za-z0-9\u00C0-\u024F\u0900-\u097F]/g, '');
+      if (!bare) return 0.5;
+      if (/^\d+$/.test(bare)) return Math.max(1.4, bare.length * 0.65);
+      if (/^[A-Z]{2,5}$/.test(bare)) return bare.length * 0.72;
+      const syllables = (bare.match(/[aeiouyAEIOUY]+/g) || []).length || Math.ceil(bare.length / 3);
+      return Math.max(0.75, syllables * 0.68 + bare.length * 0.08);
     }
 
+    function getPauseAfter(word, isLastInPara, isTitleEnd) {
+      if (isTitleEnd) return { pause: 2.3, isSentEnd: true };
+      const endsStrong = /[.!?]+["'”’)\]]*$/.test(word);
+      const endsEllipsis = /(\.{3}|…|[—–])["'”’)\]]*$/.test(word);
+      const endsComma = /[,;:]["'”’)\]]*$/.test(word);
+      if (isLastInPara) return { pause: endsStrong ? 2.1 : 1.5, isSentEnd: true };
+      if (endsStrong) return { pause: 1.65, isSentEnd: true };
+      if (endsEllipsis) return { pause: 1.1, isSentEnd: false };
+      if (endsComma) return { pause: 0.7, isSentEnd: false };
+      return { pause: 0, isSentEnd: false };
+    }
+
+    function buildTokenizedCard(card) {
+      const tokens = [];
+      let verbatim = '';
+      let titleHtml = '';
+      let bodyHtml = '';
+
+      const titleText = cleanDisplayText(card.title || `INSIGHT ${activeCardIndex + 1}`);
+      const titleWords = titleText.split(/\s+/).filter(Boolean);
+      titleWords.forEach((w, i) => {
+        const isLast = i === titleWords.length - 1;
+        const { pause, isSentEnd } = getPauseAfter(w, false, isLast);
+        const charStart = verbatim.length;
+        verbatim += w;
+        const charEnd = verbatim.length;
+        if (i < titleWords.length - 1) verbatim += ' ';
+        const idx = tokens.length;
+        tokens.push({ idx, word: w, weight: estimateWordWeight(w), pauseAfter: pause, isSentEnd, charStart, charEnd, startSec: 0, endSec: 0, el: null });
+        titleHtml += `<span class="tts-word" data-widx="${idx}">${escapeHtml(w)}</span>${isLast ? '' : ' '}`;
+      });
+      if (titleText && !/[.!?]$/.test(titleText)) verbatim += '.';
+      verbatim += '\n\n';
+
+      const rawLines = String(card.content || '').split(/\n+/);
+      rawLines.forEach((rawLine, lineIdx) => {
+        const trimmed = rawLine.trim();
+        if (!trimmed) return;
+        const isBullet = /^(?:[•▪▸]|[-–—])\s+/.test(trimmed);
+        const stripped = cleanDisplayText(trimmed.replace(/^(?:[•▪▸]|[-–—])\s+/, ''));
+        if (!stripped) return;
+
+        const words = stripped.split(/\s+/).filter(Boolean);
+        let pHtml = isBullet ? '<span class="tts-bullet">• </span>' : '';
+
+        words.forEach((w, wi) => {
+          const isLastInPara = wi === words.length - 1;
+          const { pause, isSentEnd } = getPauseAfter(w, isLastInPara, false);
+          const charStart = verbatim.length;
+          verbatim += w;
+          const charEnd = verbatim.length;
+          if (!isLastInPara) verbatim += ' ';
+          const idx = tokens.length;
+          tokens.push({ idx, word: w, weight: estimateWordWeight(w), pauseAfter: pause, isSentEnd, charStart, charEnd, startSec: 0, endSec: 0, el: null });
+          pHtml += `<span class="tts-word" data-widx="${idx}">${escapeHtml(w)}</span>${isLastInPara ? '' : ' '}`;
+        });
+
+        if (lineIdx < rawLines.length - 1) verbatim += '.\n';
+        bodyHtml += `<p class="tts-para${isBullet ? ' is-bullet' : ''}">${pHtml}</p>`;
+      });
+
+      return { tokens, verbatim: verbatim.replace(/\.{2,}\n/g, '.\n').trim(), titleHtml, bodyHtml };
+    }
+
+    // ============================================================
+    // Waveform Silence Alignment for Gemini 3.8 WAV Audio
+    // ============================================================
     function base64ToBytes(b64) {
       const binary = atob(b64);
       const bytes = new Uint8Array(binary.length);
@@ -733,13 +1121,12 @@
       const writeStr = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
       const byteRate = sampleRate * channels * (bitsPerSample / 8);
       const blockAlign = channels * (bitsPerSample / 8);
-
       writeStr(0, 'RIFF');
       view.setUint32(4, 36 + pcmBytes.length, true);
       writeStr(8, 'WAVE');
       writeStr(12, 'fmt ');
       view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); // PCM
+      view.setUint16(20, 1, true);
       view.setUint16(22, channels, true);
       view.setUint32(24, sampleRate, true);
       view.setUint32(28, byteRate, true);
@@ -747,22 +1134,345 @@
       view.setUint16(34, bitsPerSample, true);
       writeStr(36, 'data');
       view.setUint32(40, pcmBytes.length, true);
-
       return new Blob([header, pcmBytes], { type: 'audio/wav' });
     }
 
-    function bytesToPlayableWavUrl(bytes, mimeType = '') {
+    function bytesToWavBlob(bytes, mimeType = '') {
       const isRiff = bytes.length >= 4 &&
         bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
-      if (isRiff) {
-        return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
-      }
+      if (isRiff) return new Blob([bytes], { type: 'audio/wav' });
       const rateMatch = /rate=(\d+)/i.exec(mimeType);
       const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-      return URL.createObjectURL(wrapPcmAsWav(bytes, sampleRate, 1, 16));
+      return wrapPcmAsWav(bytes, sampleRate, 1, 16);
     }
 
-    async function fetchGeminiTtsUrl(key, verbatimText, voiceName, toneStyle) {
+    function buildWeightedFallbackTimeline(tokens, startT, endT) {
+      const span = Math.max(0.2, endT - startT);
+      let totalW = 0;
+      for (const tok of tokens) totalW += tok.weight + tok.pauseAfter;
+      totalW = Math.max(0.01, totalW);
+      let cur = startT;
+      return tokens.map(tok => {
+        const startSec = cur;
+        const wordDur = span * (tok.weight / totalW);
+        const stepDur = span * ((tok.weight + tok.pauseAfter) / totalW);
+        cur += stepDur;
+        return { startSec, endSec: startSec + wordDur };
+      });
+    }
+
+    async function analyzeWavAndAlign(wavBlob, tokens) {
+      try {
+        if (!audioDecodeCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) throw new Error('No AudioContext');
+          audioDecodeCtx = new AC();
+        }
+        const arrBuf = await wavBlob.arrayBuffer();
+        const audioBuf = await audioDecodeCtx.decodeAudioData(arrBuf.slice(0));
+        const chan = audioBuf.getChannelData(0);
+        const sr = audioBuf.sampleRate;
+        const dur = audioBuf.duration;
+
+        // 20ms RMS envelope for pause/speech detection
+        const hop = Math.max(1, Math.floor(sr * 0.02));
+        const frameCount = Math.floor(chan.length / hop);
+        const rmsArr = new Float32Array(frameCount);
+        let peakRms = 0;
+
+        for (let f = 0; f < frameCount; f++) {
+          let sumSq = 0;
+          const off = f * hop;
+          for (let j = 0; j < hop; j++) {
+            const s = chan[off + j];
+            sumSq += s * s;
+          }
+          const rms = Math.sqrt(sumSq / hop);
+          rmsArr[f] = rms;
+          if (rms > peakRms) peakRms = rms;
+        }
+
+        // 20 Hz normalized energy array (for reactive glow)
+        const binSize = Math.max(1, Math.floor(sr * 0.05));
+        const binCount = Math.ceil(chan.length / binSize);
+        const energyBins = new Float32Array(binCount);
+        const normDiv = Math.max(0.02, peakRms * 0.72);
+        for (let b = 0; b < binCount; b++) {
+          let sumSq = 0, n = 0;
+          const start = b * binSize;
+          const end = Math.min(chan.length, start + binSize);
+          for (let j = start; j < end; j += 4) { sumSq += chan[j] * chan[j]; n++; }
+          energyBins[b] = Math.min(1, Math.sqrt(sumSq / Math.max(1, n)) / normDiv);
+        }
+
+        const thr = Math.max(0.008, peakRms * 0.055);
+        let firstVoice = 0;
+        while (firstVoice < frameCount && rmsArr[firstVoice] < thr) firstVoice++;
+        let lastVoice = frameCount - 1;
+        while (lastVoice > firstVoice && rmsArr[lastVoice] < thr) lastVoice--;
+
+        const speechStart = Math.max(0, firstVoice * 0.02 - 0.03);
+        const speechEnd = Math.min(dur, Math.max(speechStart + 0.3, (lastVoice + 1) * 0.02 + 0.05));
+
+        // Collect internal silence gaps >= 0.16s (8 frames)
+        const gaps = [];
+        let runStart = -1;
+        for (let f = firstVoice; f <= lastVoice; f++) {
+          if (rmsArr[f] < thr) {
+            if (runStart === -1) runStart = f;
+          } else if (runStart !== -1) {
+            const len = f - runStart;
+            if (len >= 8) {
+              const gStart = runStart * 0.02;
+              const gEnd = f * 0.02;
+              gaps.push({ start: gStart, end: gEnd, mid: (gStart + gEnd) / 2, dur: gEnd - gStart });
+            }
+            runStart = -1;
+          }
+        }
+
+        // Cumulative text weight & sentence boundaries
+        const cumAfter = [];
+        let totalW = 0;
+        const sentEnds = [];
+        tokens.forEach((tok, idx) => {
+          totalW += tok.weight + tok.pauseAfter;
+          cumAfter.push(totalW);
+          if (tok.isSentEnd && idx < tokens.length - 1) sentEnds.push(idx);
+        });
+        totalW = Math.max(0.01, totalW);
+
+        // Monotonic snapping of sentence boundaries to detected silence gaps
+        const anchors = [{ tokenIdx: -1, time: speechStart }];
+        let lastGapIdx = -1;
+        const speechSpan = speechEnd - speechStart;
+
+        sentEnds.forEach((tokIdx, sPos) => {
+          const remainingSents = sentEnds.length - sPos;
+          const expT = speechStart + (cumAfter[tokIdx] / totalW) * speechSpan;
+          const maxShift = Math.max(1.2, speechSpan * 0.16);
+          const prevAnchorT = anchors[anchors.length - 1].time;
+
+          let bestScore = Infinity;
+          let bestIdx = -1;
+          for (let g = lastGapIdx + 1; g < gaps.length; g++) {
+            const gap = gaps[g];
+            if (gap.mid <= prevAnchorT + 0.2) continue;
+            if (gap.mid >= speechEnd - remainingSents * 0.22) break;
+            const dist = Math.abs(gap.mid - expT);
+            if (dist > maxShift) continue;
+            const score = dist - Math.min(gap.dur, 0.7) * 1.1;
+            if (score < bestScore) { bestScore = score; bestIdx = g; }
+          }
+          if (bestIdx !== -1) {
+            anchors.push({ tokenIdx: tokIdx, time: gaps[bestIdx].mid });
+            lastGapIdx = bestIdx;
+          }
+        });
+        anchors.push({ tokenIdx: tokens.length - 1, time: speechEnd });
+
+        // Map words proportionally inside each locked sentence segment
+        const timeline = new Array(tokens.length);
+        for (let a = 0; a < anchors.length - 1; a++) {
+          const fromIdx = anchors[a].tokenIdx + 1;
+          const toIdx = anchors[a + 1].tokenIdx;
+          const tStart = anchors[a].time;
+          const tEnd = anchors[a + 1].time;
+          if (toIdx < fromIdx) continue;
+          const segSpan = Math.max(0.05, tEnd - tStart);
+          let segW = 0;
+          for (let i = fromIdx; i <= toIdx; i++) {
+            segW += tokens[i].weight + (i < toIdx ? tokens[i].pauseAfter : 0);
+          }
+          segW = Math.max(0.01, segW);
+          let cur = tStart;
+          for (let i = fromIdx; i <= toIdx; i++) {
+            const wDur = segSpan * (tokens[i].weight / segW);
+            const pDur = i < toIdx ? segSpan * (tokens[i].pauseAfter / segW) : 0;
+            timeline[i] = { startSec: cur, endSec: cur + wDur };
+            cur += wDur + pDur;
+          }
+        }
+        return { timeline, energyBins, duration: dur };
+      } catch {
+        return null;
+      }
+    }
+
+    function findTokenIdxAtTime(timeline, t) {
+      let lo = 0, hi = timeline.length - 1, ans = 0;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (timeline[mid].startSec <= t) { ans = mid; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      return ans;
+    }
+
+    function findTokenIdxAtChar(tokens, charIdx) {
+      let lo = 0, hi = tokens.length - 1, ans = 0;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (tokens[mid].charStart <= charIdx) { ans = mid; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      return ans;
+    }
+
+    // ============================================================
+    // Kinetic Word Class Sync & Smooth Auto-Scroll
+    // ============================================================
+    function setCardRunningVisual(running) {
+      const cardEl = document.querySelector('#cardStage .insight-card');
+      if (!cardEl) return;
+      cardEl.classList.toggle('tts-running', running);
+      if (!running) {
+        cardEl.style.setProperty('--tts-energy', '0');
+        cardEl.style.setProperty('--tts-progress', '0%');
+        activeTokens.forEach(tok => {
+          if (tok.el) tok.el.classList.remove('active', 'spoken', 'upcoming', 'near');
+        });
+        lastActiveWordIdx = -1;
+        hideFollowPill();
+      }
+    }
+
+    function applyWordHighlightFull(idx) {
+      for (let i = 0; i < activeTokens.length; i++) {
+        const el = activeTokens[i].el;
+        if (!el) continue;
+        el.classList.remove('active', 'spoken', 'upcoming', 'near');
+        if (i < idx) el.classList.add('spoken');
+        else if (i === idx) el.classList.add('active');
+        else el.classList.add('upcoming');
+        if (Math.abs(i - idx) === 1) el.classList.add('near');
+      }
+      lastActiveWordIdx = idx;
+      scrollWordIntoView(idx, false);
+    }
+
+    function updateWordHighlightFast(idx) {
+      if (idx === lastActiveWordIdx || idx < 0 || idx >= activeTokens.length) return;
+      if (lastActiveWordIdx === -1 || Math.abs(idx - lastActiveWordIdx) > 3) {
+        applyWordHighlightFull(idx);
+        return;
+      }
+      // O(1) incremental class swap for 120Hz fluidity
+      const prev = lastActiveWordIdx;
+      const oldRangeStart = Math.max(0, Math.min(prev, idx) - 2);
+      const oldRangeEnd = Math.min(activeTokens.length - 1, Math.max(prev, idx) + 2);
+      for (let i = oldRangeStart; i <= oldRangeEnd; i++) {
+        const el = activeTokens[i].el;
+        if (!el) continue;
+        el.classList.remove('active', 'spoken', 'upcoming', 'near');
+        if (i < idx) el.classList.add('spoken');
+        else if (i === idx) el.classList.add('active');
+        else el.classList.add('upcoming');
+        if (Math.abs(i - idx) === 1) el.classList.add('near');
+      }
+      lastActiveWordIdx = idx;
+      scrollWordIntoView(idx, false);
+    }
+
+    function showFollowPill() {
+      const pill = document.getElementById('followPill');
+      if (pill && ttsState === 'playing') pill.classList.add('show');
+    }
+    function hideFollowPill() {
+      const pill = document.getElementById('followPill');
+      if (pill) pill.classList.remove('show');
+    }
+
+    function scrollWordIntoView(idx, force) {
+      if (!force && Date.now() < userScrollPausedUntil) {
+        showFollowPill();
+        return;
+      }
+      const scroller = document.getElementById('cardScroll');
+      const tok = activeTokens[idx];
+      if (!scroller || !tok || !tok.el) return;
+
+      const sRect = scroller.getBoundingClientRect();
+      const wRect = tok.el.getBoundingClientRect();
+      const relTop = wRect.top - sRect.top + scroller.scrollTop;
+      const targetTop = Math.max(0, relTop - sRect.height * 0.36);
+
+      if (force || Math.abs(targetTop - scroller.scrollTop) > 26) {
+        scroller.scrollTo({ top: targetTop, behavior: 'smooth' });
+      }
+      hideFollowPill();
+    }
+
+    function resumeFollow() {
+      haptic();
+      userScrollPausedUntil = 0;
+      if (lastActiveWordIdx >= 0) scrollWordIntoView(lastActiveWordIdx, true);
+      hideFollowPill();
+    }
+
+    function updateScrollFade() {
+      const wrap = document.getElementById('cardScrollWrap');
+      const scroller = document.getElementById('cardScroll');
+      if (!wrap || !scroller) return;
+      const hasMore = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 12;
+      wrap.classList.toggle('has-more', hasMore);
+    }
+
+    function startGeminiSyncLoop(speechId, cacheEntry) {
+      if (syncRafId) cancelAnimationFrame(syncRafId);
+      const cardEl = document.querySelector('#cardStage .insight-card');
+      const bins = cacheEntry.energyBins;
+
+      const tick = () => {
+        if (speechId !== activeSpeechId || ttsState !== 'playing') return;
+        const dur = ttsAudio.duration || cacheEntry.duration || 1;
+        const t = ttsAudio.currentTime || 0;
+
+        if (!cacheEntry.timeline) {
+          cacheEntry.timeline = buildWeightedFallbackTimeline(activeTokens, 0.06, Math.max(0.3, dur - 0.1));
+        }
+
+        const idx = findTokenIdxAtTime(cacheEntry.timeline, t);
+        updateWordHighlightFast(idx);
+
+        if (cardEl) {
+          const pct = Math.max(0, Math.min(100, (t / dur) * 100));
+          cardEl.style.setProperty('--tts-progress', `${pct.toFixed(1)}%`);
+          if (bins && bins.length) {
+            const bIdx = Math.min(bins.length - 1, Math.max(0, Math.floor(t * 20)));
+            cardEl.style.setProperty('--tts-energy', bins[bIdx].toFixed(2));
+          } else {
+            const pulse = 0.4 + 0.35 * Math.sin(t * 8);
+            cardEl.style.setProperty('--tts-energy', pulse.toFixed(2));
+          }
+        }
+        syncRafId = requestAnimationFrame(tick);
+      };
+      syncRafId = requestAnimationFrame(tick);
+    }
+
+    function seekToWord(idx) {
+      if (idx < 0 || idx >= activeTokens.length) return;
+      if (ttsEngine !== 'gemini' && audioCache.has(activeCacheKey) && ttsState === 'idle') {
+        playCachedEntry(activeCacheKey, activeTokens[idx].startSec || null, idx);
+        return;
+      }
+      const entry = audioCache.get(activeCacheKey);
+      if (ttsEngine === 'gemini' && entry && entry.timeline && entry.timeline[idx]) {
+        haptic();
+        ttsAudio.currentTime = entry.timeline[idx].startSec;
+        userScrollPausedUntil = 0;
+        applyWordHighlightFull(idx);
+        if (ttsAudio.paused) ttsAudio.play().catch(() => {});
+        return;
+      }
+      if (ttsState === 'idle') showToast('Tap ▶ Listen first to sync & seek');
+    }
+
+    // ============================================================
+    // Gemini 3.8 TTS Fetch + Browser Fallback
+    // ============================================================
+    async function fetchGeminiTtsAudio(key, verbatimText, voiceName, toneStyle) {
       let lastErr = 'TTS request failed';
       for (const model of TTS_MODELS) {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
@@ -791,7 +1501,9 @@
         if (audioPart) {
           const inline = audioPart.inlineData || audioPart.inline_data;
           const bytes = base64ToBytes(inline.data);
-          return { url: bytesToPlayableWavUrl(bytes, inline.mimeType || inline.mime_type || ''), model };
+          const wavBlob = bytesToWavBlob(bytes, inline.mimeType || inline.mime_type || '');
+          const url = URL.createObjectURL(wavBlob);
+          return { url, wavBlob, model };
         }
         lastErr = data.error?.message || `HTTP ${res.status}`;
       }
@@ -803,7 +1515,6 @@
       if (!voices.length) return null;
       const enVoices = voices.filter(v => /^en/i.test(v.lang));
       const pool = enVoices.length ? enVoices : voices;
-
       const wantFemale = gender === 'female';
       const femaleRe = /\bfemale\b|woman|samantha|aria|libby|sonia|veena|karen|moira|tessa|zira|ava|allison|google us english/i;
       const maleRe = /\bmale\b|man|daniel|david|rishi|george|ryan|arthur|oliver|guy|fred|thomas|gordon|mark/i;
@@ -834,11 +1545,11 @@
         return;
       }
       window.speechSynthesis.cancel();
+      ttsEngine = 'browser';
       const utter = new SpeechSynthesisUtterance(text);
       const voice = pickBrowserVoice(gender);
       if (voice) utter.voice = voice;
 
-      // Adapt pace & pitch subtly to intended tone
       const s = toneStyle.toLowerCase();
       let rate = 1.0;
       let pitch = gender === 'female' ? 1.06 : 0.9;
@@ -848,13 +1559,57 @@
 
       utter.rate = rate;
       utter.pitch = Math.max(0.7, Math.min(1.25, pitch));
-      utter.onstart = () => { if (speechId === activeSpeechId) updatePlayButton('playing'); };
-      utter.onend = () => { if (speechId === activeSpeechId) updatePlayButton('idle'); };
-      utter.onerror = () => { if (speechId === activeSpeechId) updatePlayButton('idle'); };
+
+      const estDur = Math.max(2, (activeTokens.length / (2.55 * rate)) * 1.08);
+      const fallbackTimeline = buildWeightedFallbackTimeline(activeTokens, 0.05, estDur);
+      const cardEl = document.querySelector('#cardStage .insight-card');
+      let gotBoundary = false;
+      let startTs = 0;
+
+      const tickBrowserFallback = (ts) => {
+        if (speechId !== activeSpeechId || ttsState !== 'playing') return;
+        const elapsed = (ts - startTs) / 1000;
+        if (!gotBoundary) {
+          const idx = findTokenIdxAtTime(fallbackTimeline, elapsed);
+          updateWordHighlightFast(idx);
+        }
+        if (cardEl) {
+          const pct = Math.min(99, (lastActiveWordIdx / Math.max(1, activeTokens.length - 1)) * 100);
+          cardEl.style.setProperty('--tts-progress', `${pct.toFixed(1)}%`);
+          cardEl.style.setProperty('--tts-energy', (0.45 + 0.3 * Math.sin(elapsed * 7)).toFixed(2));
+        }
+        syncRafId = requestAnimationFrame(tickBrowserFallback);
+      };
+
+      utter.onstart = () => {
+        if (speechId !== activeSpeechId) return;
+        startTs = performance.now();
+        updatePlayButton('playing');
+        setCardRunningVisual(true);
+        applyWordHighlightFull(0);
+        if (syncRafId) cancelAnimationFrame(syncRafId);
+        syncRafId = requestAnimationFrame(tickBrowserFallback);
+      };
+      utter.onboundary = (e) => {
+        if (speechId !== activeSpeechId) return;
+        if (typeof e.charIndex === 'number') {
+          gotBoundary = true;
+          const idx = findTokenIdxAtChar(activeTokens, e.charIndex);
+          updateWordHighlightFast(idx);
+        }
+      };
+      utter.onend = () => {
+        if (speechId !== activeSpeechId) return;
+        stopAudio();
+      };
+      utter.onerror = () => {
+        if (speechId !== activeSpeechId) return;
+        stopAudio();
+      };
 
       ttsState = 'playing';
       updatePlayButton('playing');
-      showToast(`Using phone ${gender} voice (Gemini TTS busy/limited)`);
+      showToast(`Phone ${gender} voice (Gemini TTS busy/limited)`);
       window.speechSynthesis.speak(utter);
     }
 
@@ -874,6 +1629,8 @@
 
     function stopAudio() {
       activeSpeechId++;
+      if (syncRafId) { cancelAnimationFrame(syncRafId); syncRafId = null; }
+      ttsEngine = 'none';
       try {
         ttsAudio.pause();
         ttsAudio.currentTime = 0;
@@ -882,6 +1639,36 @@
         try { window.speechSynthesis.cancel(); } catch {}
       }
       updatePlayButton('idle');
+      setCardRunningVisual(false);
+    }
+
+    async function playCachedEntry(cacheKey, seekSec = null, seekWordIdx = 0) {
+      const entry = audioCache.get(cacheKey);
+      if (!entry) return;
+      const speechId = ++activeSpeechId;
+      ttsEngine = 'gemini';
+      userScrollPausedUntil = 0;
+
+      ttsAudio.src = entry.url;
+      ttsAudio.onended = () => { if (speechId === activeSpeechId) stopAudio(); };
+      ttsAudio.onerror = () => { if (speechId === activeSpeechId) { stopAudio(); showToast('Playback error'); } };
+
+      if (seekSec !== null) {
+        try { ttsAudio.currentTime = seekSec; } catch {}
+      }
+      updatePlayButton('playing');
+      setCardRunningVisual(true);
+      applyWordHighlightFull(seekWordIdx);
+      startGeminiSyncLoop(speechId, entry);
+
+      try {
+        await ttsAudio.play();
+      } catch {
+        if (speechId === activeSpeechId) {
+          stopAudio();
+          showToast('Tap Listen again to play');
+        }
+      }
     }
 
     async function toggleCardAudio() {
@@ -890,52 +1677,46 @@
         stopAudio();
         return;
       }
-      if (!currentCards.length) return;
+      if (!currentCards.length || !activeTokens.length) return;
 
       const card = currentCards[activeCardIndex];
       const prefs = getVoicePrefs();
       const voiceName = getSelectedVoiceId();
       const toneStyle = getCardToneStyle(card);
-      const verbatimText = cleanTextForSpeech(card);
       const cacheKey = `${currentBook?.title || ''}_W${insightRound}_C${activeCardIndex}_${voiceName}_${toneStyle}`;
-      const speechId = ++activeSpeechId;
+      activeCacheKey = cacheKey;
 
-      // Play immediately from cache if already generated
       if (audioCache.has(cacheKey)) {
-        ttsAudio.src = audioCache.get(cacheKey);
-        ttsAudio.onended = () => { if (speechId === activeSpeechId) updatePlayButton('idle'); };
-        ttsAudio.onerror = () => { if (speechId === activeSpeechId) updatePlayButton('idle'); };
-        updatePlayButton('playing');
-        ttsAudio.play().catch(() => {
-          updatePlayButton('idle');
-          showToast('Tap Listen again to play');
-        });
+        await playCachedEntry(cacheKey, null, 0);
         return;
       }
 
+      const speechId = ++activeSpeechId;
       const key = localStorage.getItem('gemini_api_key');
       if (!key) {
-        playBrowserFallbackTTS(verbatimText, toneStyle, prefs.gender, speechId);
+        playBrowserFallbackTTS(activeVerbatim, toneStyle, prefs.gender, speechId);
         return;
       }
 
       updatePlayButton('loading');
       try {
-        const { url, model } = await fetchGeminiTtsUrl(key, verbatimText, voiceName, toneStyle);
-        if (speechId !== activeSpeechId) {
-          audioCache.set(cacheKey, url);
-          return;
-        }
-        audioCache.set(cacheKey, url);
-        ttsAudio.src = url;
-        ttsAudio.onended = () => { if (speechId === activeSpeechId) updatePlayButton('idle'); };
-        ttsAudio.onerror = () => { if (speechId === activeSpeechId) updatePlayButton('idle'); };
-        updatePlayButton('playing');
-        showToast(`${voiceName} • ${model.replace('gemini-', '')}`);
-        await ttsAudio.play();
-      } catch (err) {
+        const { url, wavBlob, model } = await fetchGeminiTtsAudio(key, activeVerbatim, voiceName, toneStyle);
+        const analysis = await analyzeWavAndAlign(wavBlob, activeTokens);
+        const entry = {
+          url,
+          wavBlob,
+          timeline: analysis ? analysis.timeline : null,
+          energyBins: analysis ? analysis.energyBins : null,
+          duration: analysis ? analysis.duration : 0
+        };
+        audioCache.set(cacheKey, entry);
+
         if (speechId !== activeSpeechId) return;
-        playBrowserFallbackTTS(verbatimText, toneStyle, prefs.gender, speechId);
+        showToast(`${voiceName} • ${model.replace('gemini-', '')}`);
+        await playCachedEntry(cacheKey, null, 0);
+      } catch {
+        if (speechId !== activeSpeechId) return;
+        playBrowserFallbackTTS(activeVerbatim, toneStyle, prefs.gender, speechId);
       }
     }
 
@@ -1128,7 +1909,7 @@ Cards:
       }
     }
 
-    // --- 3D Swipeable Card Stack ---
+    // --- 3D Scrollable + Axis-Locked Swipable Card Stack ---
     function renderActiveCard() {
       stopAudio();
       const stage = document.getElementById('cardStage');
@@ -1136,27 +1917,39 @@ Cards:
       if (!currentCards.length) return;
 
       const card = currentCards[activeCardIndex];
-      const tag = card.title || `INSIGHT ${activeCardIndex + 1}`;
-      const body = card.content || '';
       const toneStyle = getCardToneStyle(card);
+      const tokenized = buildTokenizedCard(card);
+      activeTokens = tokenized.tokens;
+      activeVerbatim = tokenized.verbatim;
+      activeCacheKey = `${currentBook?.title || ''}_W${insightRound}_C${activeCardIndex}_${getSelectedVoiceId()}_${toneStyle}`;
+      lastActiveWordIdx = -1;
+      userScrollPausedUntil = 0;
 
       document.getElementById('progressFill').style.width = `${((activeCardIndex + 1) / currentCards.length) * 100}%`;
 
       const el = document.createElement('div');
       el.className = 'insight-card';
+      el.dataset.anim = getAnimStyle();
       el.innerHTML = `
+        <div id="ttsProgressLine" class="tts-progress-line"></div>
+        <div id="swipeBadgeSave" class="swipe-badge save">SAVE TO PROFILE</div>
+        <div id="swipeBadgeNext" class="swipe-badge next">NEXT →</div>
+
         <div class="card-top-row">
-          <div class="card-tag-wrap">
-            <div class="card-tag">${escapeHtml(tag)}</div>
-            <div class="tone-pill" title="${escapeHtml(toneStyle)}">Tone: ${escapeHtml(toneStyle)}</div>
-          </div>
+          <div class="tone-pill" title="${escapeHtml(toneStyle)}">Tone: ${escapeHtml(toneStyle)}</div>
           <button id="cardPlayBtn" class="play-btn" onclick="toggleCardAudio()">
             <span>▶ Listen</span>
           </button>
         </div>
-        <div class="card-scroll">
-          <div class="card-body">${escapeHtml(body)}</div>
+
+        <div id="cardScrollWrap" class="card-scroll-wrap">
+          <div id="cardScroll" class="card-scroll">
+            <div class="card-tag">${tokenized.titleHtml}</div>
+            <div class="card-body">${tokenized.bodyHtml}</div>
+          </div>
+          <button id="followPill" class="follow-pill" onclick="resumeFollow()">↓ Follow Audio</button>
         </div>
+
         <div class="card-footer">
           <button class="nav-btn" onclick="prevCard()">← Prev</button>
           <span style="font-size:0.74rem; color:var(--muted);">${activeCardIndex + 1} / ${currentCards.length}</span>
@@ -1167,43 +1960,125 @@ Cards:
         </div>
       `;
 
-      let startX = 0, currentX = 0, dragging = false;
+      stage.appendChild(el);
+
+      // Bind live DOM span refs to activeTokens
+      el.querySelectorAll('.tts-word').forEach(span => {
+        const idx = parseInt(span.dataset.widx, 10);
+        if (activeTokens[idx]) activeTokens[idx].el = span;
+      });
+
+      const scroller = el.querySelector('#cardScroll');
+      const saveBadge = el.querySelector('#swipeBadgeSave');
+      const nextBadge = el.querySelector('#swipeBadgeNext');
+
+      // Pause auto-scroll cleanly when user manually scrolls
+      scroller.addEventListener('scroll', () => {
+        updateScrollFade();
+      }, { passive: true });
+      scroller.addEventListener('wheel', () => {
+        if (ttsState === 'playing') {
+          userScrollPausedUntil = Date.now() + 4000;
+          showFollowPill();
+        }
+      }, { passive: true });
+
+      // Tap any word to seek playback
+      scroller.addEventListener('click', e => {
+        if (Date.now() < suppressWordClickUntil) return;
+        const wordEl = e.target.closest('.tts-word');
+        if (!wordEl) return;
+        const idx = parseInt(wordEl.dataset.widx, 10);
+        if (!Number.isNaN(idx)) seekToWord(idx);
+      });
+
+      // Axis-locked gesture handling: vertical scrolls smoothly, horizontal swipes cleanly
+      let startX = 0, startY = 0, currentX = 0, gestureAxis = null, tracking = false;
+
       el.addEventListener('touchstart', e => {
         if (e.target.closest('button')) return;
         startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
         currentX = 0;
-        dragging = true;
+        gestureAxis = null;
+        tracking = true;
         el.style.transition = 'none';
       }, { passive: true });
 
       el.addEventListener('touchmove', e => {
-        if (!dragging) return;
-        currentX = e.touches[0].clientX - startX;
-        if (Math.abs(currentX) > 12) {
-          el.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.03}deg)`;
-          el.style.borderColor = currentX > 40 ? '#34d399' : (currentX < -40 ? '#8b92a2' : '');
-        }
-      }, { passive: true });
+        if (!tracking) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
 
-      el.addEventListener('touchend', () => {
-        if (!dragging) return;
-        dragging = false;
-        el.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
-        if (currentX > 85) {
-          el.style.transform = 'translateX(120%) rotate(12deg)';
-          el.style.opacity = '0';
-          setTimeout(() => swipeRightSave(), 180);
-        } else if (currentX < -85) {
-          el.style.transform = 'translateX(-120%) rotate(-12deg)';
-          el.style.opacity = '0';
-          setTimeout(() => nextCard(), 180);
+        if (!gestureAxis) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          if (Math.abs(dy) >= Math.abs(dx) * 0.9) {
+            gestureAxis = 'vertical';
+            if (ttsState === 'playing') {
+              userScrollPausedUntil = Date.now() + 4000;
+              showFollowPill();
+            }
+            return;
+          }
+          if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+            gestureAxis = 'horizontal';
+            suppressWordClickUntil = Date.now() + 300;
+          } else {
+            return;
+          }
+        }
+
+        if (gestureAxis === 'vertical') return;
+
+        // Horizontal swipe locked
+        e.preventDefault();
+        currentX = dx;
+        const progress = Math.min(1, Math.abs(dx) / 95);
+        el.style.transform = `translateX(${dx}px) rotate(${dx * 0.03}deg)`;
+
+        if (dx > 28) {
+          el.style.borderColor = '#34d399';
+          saveBadge.style.opacity = String(progress);
+          nextBadge.style.opacity = '0';
+        } else if (dx < -28) {
+          el.style.borderColor = 'rgba(255,255,255,0.45)';
+          nextBadge.style.opacity = String(progress);
+          saveBadge.style.opacity = '0';
         } else {
-          el.style.transform = 'translateX(0) rotate(0)';
           el.style.borderColor = '';
+          saveBadge.style.opacity = '0';
+          nextBadge.style.opacity = '0';
         }
-      });
+      }, { passive: false });
 
-      stage.appendChild(el);
+      const finishGesture = () => {
+        if (!tracking) return;
+        tracking = false;
+        saveBadge.style.opacity = '0';
+        nextBadge.style.opacity = '0';
+        el.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
+
+        if (gestureAxis === 'horizontal') {
+          if (currentX > 85) {
+            el.style.transform = 'translateX(120%) rotate(12deg)';
+            el.style.opacity = '0';
+            setTimeout(() => swipeRightSave(), 170);
+          } else if (currentX < -85) {
+            el.style.transform = 'translateX(-120%) rotate(-12deg)';
+            el.style.opacity = '0';
+            setTimeout(() => nextCard(), 170);
+          } else {
+            el.style.transform = 'translateX(0) rotate(0)';
+            el.style.borderColor = '';
+          }
+        }
+        gestureAxis = null;
+      };
+
+      el.addEventListener('touchend', finishGesture, { passive: true });
+      el.addEventListener('touchcancel', finishGesture, { passive: true });
+
+      requestAnimationFrame(updateScrollFade);
     }
 
     function nextCard() {
@@ -1249,7 +2124,6 @@ Cards:
 
       ctx.fillStyle = '#050507';
       ctx.fillRect(0, 0, 1080, 1920);
-
       ctx.fillStyle = MOODS[currentMood].accent;
       ctx.fillRect(80, 120, 920, 8);
 
@@ -1265,7 +2139,7 @@ Cards:
       ctx.font = '400 34px sans-serif';
       const maxWidth = 920;
       let y = 365;
-      const paragraphs = (card.content || '').split('\n');
+      const paragraphs = cleanDisplayText(card.content || '').split(/\n+/);
 
       for (const para of paragraphs) {
         const words = para.split(' ');
@@ -1323,7 +2197,7 @@ Cards:
         doc.setTextColor(20);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(13);
-        doc.text(`${i + 1}. ${c.title}`, margin, y);
+        doc.text(`${i + 1}. ${cleanDisplayText(c.title)}`, margin, y);
         y += 18;
 
         doc.setFont('helvetica', 'normal');
@@ -1435,7 +2309,6 @@ Cards:
       document.getElementById('profileModal').style.display = 'none';
     }
 
-    // Preload Android browser voices for fallback readiness
     if ('speechSynthesis' in window) {
       window.speechSynthesis.getVoices();
       window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
