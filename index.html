@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MindLib — 40M+ Book Insight Agent</title>
+  <link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" href="icon.png" />
+<meta name="theme-color" content="#050507" />
+
+  <style>
+    :root {
+      --bg: #050507;
+      --card: #111216;
+      --border: #22242c;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --glow: rgba(245, 158, 11, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--glow), var(--bg) 55%);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 80px;
+      transition: background 0.4s ease;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      color: var(--accent);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 18px 0 10px;
+    }
+
+    /* Mood Grid */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mood-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .mood-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px var(--glow);
+      transform: translateY(-2px);
+    }
+
+    .mood-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+    .mood-sub { font-size: 0.75rem; color: var(--muted); }
+
+    /* Controls */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    .depth-toggle {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-top: 12px;
+    }
+
+    .depth-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .depth-btn.active {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* Book List */
+    .book-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .book-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .book-item:active { border-color: var(--accent); }
+    .book-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .book-title { font-weight: 600; font-size: 0.95rem; }
+    .book-author { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* Swipeable Insight Deck */
+    .deck-container {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 12px;
+      padding: 10px 0 18px;
+      scrollbar-width: none;
+    }
+    .deck-container::-webkit-scrollbar { display: none; }
+
+    .insight-card {
+      min-width: 88vw;
+      scroll-snap-align: center;
+      background: linear-gradient(160deg, #16181f, #0d0e12);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 20px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+    }
+
+    .card-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card-body {
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: #e5e7eb;
+      white-space: pre-line;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .save-btn {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* Breathing Loader */
+    .loader {
+      text-align: center;
+      padding: 36px 16px;
+      display: none;
+    }
+    .pulse-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--glow);
+      border: 2px solid var(--accent);
+      margin: 0 auto 14px;
+      animation: breathe 2.2s infinite ease-in-out;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.85); opacity: 0.6; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 99;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal-box h3 { margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>MindLib Agent</h1>
+      <span class="badge">40M+ Books • 4 Free Libraries</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" onclick="openVault()">Vault (<span id="vaultCount">0</span>)</button>
+      <button class="icon-btn" onclick="openSettings()">API Key</button>
+    </div>
+  </header>
+
+  <div class="section-label">1. What does your mind need right now?</div>
+  <div class="mood-grid">
+    <div class="mood-card active" onclick="setMood('locked', this)">
+      <div class="mood-title">Locked In</div>
+      <div class="mood-sub">Strategy, Power, Economics</div>
+    </div>
+    <div class="mood-card" onclick="setMood('calm', this)">
+      <div class="mood-title">Seeking Calm</div>
+      <div class="mood-sub">Stoicism, Philosophy, Peace</div>
+    </div>
+    <div class="mood-card" onclick="setMood('curious', this)">
+      <div class="mood-title">Rabbit Hole</div>
+      <div class="mood-sub">History, Science, Brain</div>
+    </div>
+    <div class="mood-card" onclick="setMood('shift', this)">
+      <div class="mood-title">Need a Shift</div>
+      <div class="mood-sub">Psychology, Habits, Mindset</div>
+    </div>
+  </div>
+
+  <div class="search-row">
+    <input type="text" id="topicInput" placeholder="Optional: specific book or topic..." />
+  </div>
+
+  <div class="depth-toggle">
+    <button class="depth-btn active" onclick="setDepth('Spark (1 min)', this)">Spark (1m)</button>
+    <button class="depth-btn" onclick="setDepth('Blueprint (5 min)', this)">Blueprint (5m)</button>
+    <button class="depth-btn" onclick="setDepth('Deep Dive (10 min)', this)">Deep Dive</button>
+  </div>
+
+  <button class="primary-btn" onclick="searchAllLibraries()">Find Most Popular Books</button>
+
+  <div id="loader" class="loader">
+    <div class="pulse-ring"></div>
+    <div id="loaderText" style="font-size:0.9rem; color:var(--muted);">Scanning 40M+ records...</div>
+  </div>
+
+  <div id="resultsSection" style="display:none;">
+    <div class="section-label">2. Top Popular Matches (Tap to Extract)</div>
+    <div id="bookList" class="book-list"></div>
+  </div>
+
+  <div id="deckSection" style="display:none;">
+    <div class="section-label">3. Swipeable Insights (Catchy Hook First)</div>
+    <div id="deck" class="deck-container"></div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-box">
+      <h3>Free Gemini API Key</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
+        Get yours free at aistudio.google.com. Stored locally on your phone only.
+      </p>
+      <input type="password" id="apiKeyInput" placeholder="Paste AIza... key here" />
+      <button class="primary-btn" onclick="saveApiKey()">Save Key</button>
+      <button class="icon-btn" style="width:100%; margin-top:8px;" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- Mind Vault Modal -->
+  <div id="vaultModal" class="modal">
+    <div class="modal-box">
+      <h3>Your Mind Vault</h3>
+      <div id="vaultList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
+      <button class="icon-btn" style="width:100%;" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const MOODS = {
+      locked:  { accent: '#f59e0b', glow: 'rgba(245, 158, 11, 0.16)', query: 'strategy power economics' },
+      calm:    { accent: '#34d399', glow: 'rgba(52, 211, 153, 0.14)', query: 'stoicism philosophy meditation' },
+      curious: { accent: '#38bdf8', glow: 'rgba(56, 189, 248, 0.15)', query: 'neuroscience history science' },
+      shift:   { accent: '#fb7185', glow: 'rgba(251, 113, 133, 0.15)', query: 'behavioral psychology habits' }
+    };
+
+    let currentMood = 'locked';
+    let currentDepth = 'Spark (1 min)';
+
+    function haptic() { if (navigator.vibrate) navigator.vibrate(15); }
+
+    function setMood(mood, el) {
+      haptic();
+      currentMood = mood;
+      document.querySelectorAll('.mood-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      document.documentElement.style.setProperty('--accent', MOODS[mood].accent);
+      document.documentElement.style.setProperty('--glow', MOODS[mood].glow);
+    }
+
+    function setDepth(depth, el) {
+      haptic();
+      currentDepth = depth;
+      document.querySelectorAll('.depth-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function showLoader(msg) {
+      document.getElementById('loaderText').innerText = msg;
+      document.getElementById('loader').style.display = 'block';
+    }
+    function hideLoader() { document.getElementById('loader').style.display = 'none'; }
+
+    // --- Parallel Multi-Library Search (Popularity Ranked) ---
+    async function searchAllLibraries() {
+      haptic();
+      const q = document.getElementById('topicInput').value.trim() || MOODS[currentMood].query;
+      showLoader(`Scanning Gutenberg, Open Library, Internet Archive & DOAB for "${q}"...`);
+      document.getElementById('resultsSection').style.display = 'none';
+      document.getElementById('deckSection').style.display = 'none';
+
+      const fetchers = [
+        // 1. Open Library (sorted by most editions)
+        fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&sort=editions&limit=4`)
+          .then(r => r.json())
+          .then(d => (d.docs || []).map(b => ({
+            source: 'Open Library',
+            title: b.title,
+            author: (b.author_name && b.author_name[0]) || 'Unknown',
+            pop: (b.edition_count || 1) * 100,
+            badge: `${b.edition_count || 1} editions`
+          }))).catch(() => []),
+
+        // 2. Project Gutenberg via Gutendex (sorted by most downloaded)
+        fetch(`https://gutendex.com/books?search=${encodeURIComponent(q)}&sort=popular`)
+          .then(r => r.json())
+          .then(d => (d.results || []).slice(0, 3).map(b => ({
+            source: 'Project Gutenberg',
+            title: b.title,
+            author: (b.authors && b.authors[0] && b.authors[0].name) || 'Unknown',
+            pop: b.download_count || 50,
+            badge: `${(b.download_count || 0).toLocaleString()} downloads`
+          }))).catch(() => []),
+
+        // 3. Internet Archive (sorted by most downloaded)
+        fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(`(${q}) AND mediatype:texts`)}&fl[]=title&fl[]=creator&fl[]=downloads&sort[]=downloads+desc&rows=3&output=json`)
+          .then(r => r.json())
+          .then(d => (d.response?.docs || []).map(b => ({
+            source: 'Internet Archive',
+            title: b.title || 'Untitled',
+            author: Array.isArray(b.creator) ? b.creator[0] : (b.creator || 'Unknown'),
+            pop: b.downloads || 10,
+            badge: `${(b.downloads || 0).toLocaleString()} downloads`
+          }))).catch(() => []),
+
+        // 4. DOAB (Open Access Academic)
+        fetch(`https://directory.doabooks.org/rest/search?query=${encodeURIComponent(q)}&limit=2`)
+          .then(r => r.json())
+          .then(d => (Array.isArray(d) ? d : []).map(item => {
+            const meta = item.metadata || [];
+            const title = meta.find(m => m.key === 'dc.title')?.value || 'Untitled';
+            const author = meta.find(m => m.key === 'dc.contributor.author')?.value || 'Unknown';
+            return { source: 'DOAB', title, author, pop: 500, badge: 'Open Access' };
+          })).catch(() => [])
+      ];
+
+      const nested = await Promise.all(fetchers);
+      const books = nested.flat().sort((a, b) => b.pop - a.pop);
+
+      hideLoader();
+      const list = document.getElementById('bookList');
+      list.innerHTML = '';
+
+      if (!books.length) {
+        list.innerHTML = '<div style="color:var(--muted); font-size:0.9rem;">No matches found. Try a broader word.</div>';
+      } else {
+        books.slice(0, 8).forEach(b => {
+          const div = document.createElement('div');
+          div.className = 'book-item';
+          div.innerHTML = `
+            <div class="book-meta"><span>${b.source}</span><span>${b.badge}</span></div>
+            <div class="book-title">${b.title}</div>
+            <div class="book-author">${b.author}</div>
+          `;
+          div.onclick = () => generateInsights(b);
+          list.appendChild(div);
+        });
+      }
+      document.getElementById('resultsSection').style.display = 'block';
+    }
+
+    // --- Gemini Zero-Download Synthesis (Catchy Hook First) ---
+    async function generateInsights(book) {
+      haptic();
+      const key = localStorage.getItem('gemini_api_key');
+      if (!key) { openSettings(); return; }
+
+      showLoader(`Distilling "${book.title}" for your ${currentMood} mood...`);
+      document.getElementById('deckSection').style.display = 'none';
+
+      const prompt = `
+You are an elite non-fiction synthesizer. Analyze "${book.title}" by ${book.author}.
+User Mood: ${currentMood}. Reading Depth: ${currentDepth}.
+
+Return EXACTLY 5 cards separated by "===CARD===".
+Format each card with a short uppercase TITLE on line 1, followed by punchy, high-signal content:
+Card 1: THE HOOK (Start with the single most catchy, contrarian, or mind-blowing insight from this book in 2-3 punchy sentences.)
+Card 2: CORE THESIS (The central argument in plain English.)
+Card 3: KEY MENTAL MODEL (One actionable framework or psychological mechanism from the book.)
+Card 4: REAL-WORLD PROOF (A memorable case study, experiment, or historical example from the book.)
+Card 5: MIC-DROP QUOTE (One standout quote or takeaway to remember today.)
+      `;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }]
+          })
+        });
+
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || '';
+        if (!rawText) throw new Error(data.error?.message || 'Empty response from Gemini.');
+
+        const cards = rawText.split('===CARD===').map(c => c.trim()).filter(Boolean);
+        renderDeck(book, cards);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function renderDeck(book, cards) {
+      const deck = document.getElementById('deck');
+      deck.innerHTML = '';
+
+      cards.forEach((cardText, i) => {
+        const lines = cardText.split('\n').filter(l => l.trim());
+        const tag = lines[0].replace(/[*#]/g, '').trim();
+        const body = lines.slice(1).join('\n').trim();
+
+        const el = document.createElement('div');
+        el.className = 'insight-card';
+        el.innerHTML = `
+          <div>
+            <div class="card-tag">${tag}</div>
+            <div class="card-body">${body}</div>
+          </div>
+          <div class="card-footer">
+            <span>${i + 1} / ${cards.length} • Swipe →</span>
+            <button class="save-btn" onclick="saveToVault('${book.title.replace(/'/g, "\\'")}', '${tag.replace(/'/g, "\\'")}', \`${body.replace(/`/g, '')}\`)">Save</button>
+          </div>
+        `;
+        deck.appendChild(el);
+      });
+
+      document.getElementById('deckSection').style.display = 'block';
+      document.getElementById('deckSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // --- Mind Vault & Settings ---
+    function saveToVault(book, tag, body) {
+      haptic();
+      const vault = JSON.parse(localStorage.getItem('mind_vault') || '[]');
+      vault.unshift({ book, tag, body, mood: currentMood });
+      localStorage.setItem('mind_vault', JSON.stringify(vault));
+      updateVaultCount();
+      alert('Saved to Mind Vault');
+    }
+
+    function updateVaultCount() {
+      const vault = JSON.parse(localStorage.getItem('mind_vault') || '[]');
+      document.getElementById('vaultCount').innerText = vault.length;
+    }
+
+    function openVault() {
+      const vault = JSON.parse(localStorage.getItem('mind_vault') || '[]');
+      const list = document.getElementById('vaultList');
+      list.innerHTML = vault.length
+        ? vault.map(v => `<div class="book-item"><div class="book-meta"><span>${v.book}</span><span>${v.mood}</span></div><div class="book-title">${v.tag}</div><div class="book-author" style="color:#d1d5db; margin-top:6px;">${v.body}</div></div>`).join('')
+        : '<div style="color:var(--muted); font-size:0.85rem;">No saved insights yet.</div>';
+      document.getElementById('vaultModal').style.display = 'flex';
+    }
+
+    function openSettings() {
+      document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_api_key') || '';
+      document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function saveApiKey() {
+      localStorage.setItem('gemini_api_key', document.getElementById('apiKeyInput').value.trim());
+      closeModals();
+    }
+
+    function closeModals() {
+      document.getElementById('settingsModal').style.display = 'none';
+      document.getElementById('vaultModal').style.display = 'none';
+    }
+
+    updateVaultCount();
+  </script>
+</body>
+</html>
