@@ -143,7 +143,7 @@
     .spark-dot { position:absolute; width:8px; height:8px; border-radius:2px; animation:sparkFly 0.9s ease-out forwards; }
     @keyframes sparkFly { 0%{opacity:1; transform:translate(0,0) scale(1) rotate(0);} 100%{opacity:0; transform:translate(var(--dx),var(--dy)) scale(0.35) rotate(240deg);} }
 
-    /* Daily Ritual & FIXED Full-Text Today Feed */
+    /* Daily Ritual & Full-Text Today Feed */
     .ritual-shell { background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-md); padding:12px 14px; margin-bottom:12px; }
     .ritual-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:9px; font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.09em; color:var(--muted); flex-wrap:wrap; }
     .ritual-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
@@ -154,18 +154,13 @@
     .ritual-step.done .ritual-step-top { color:var(--success); }
     .ritual-step-sub { font-size:0.62rem; color:var(--muted); margin-top:2px; }
 
-    /* FIX: Full Complete Text in Resurfaced Gems & Continue Reading (NO line-clamp / NO ellipsis) */
     .today-feed-grid { display:grid; grid-template-columns:1fr; gap:11px; margin-bottom:12px; }
     @media (min-width:760px) { .today-feed-grid { grid-template-columns:1.25fr 1fr; } }
     .feed-card { background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-md); padding:14px 15px; display:flex; flex-direction:column; gap:9px; min-width:0; }
     .feed-kicker { font-size:0.63rem; font-weight:800; letter-spacing:0.09em; text-transform:uppercase; color:var(--accent); display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; }
     .feed-kicker-book { color:var(--muted); text-transform:none; letter-spacing:0; font-size:0.7rem; font-weight:700; overflow-wrap:break-word; word-break:break-word; }
     .feed-quote-title { font-family:var(--display-font); font-size:0.98rem; font-weight:800; color:var(--text); line-height:1.36; overflow-wrap:break-word; word-break:break-word; }
-    .feed-quote-body {
-      font-size:0.84rem; color:var(--text-body); line-height:1.68;
-      white-space:pre-line; overflow-wrap:break-word; word-break:break-word;
-      max-height:none; overflow:visible; display:block;
-    }
+    .feed-quote-body { font-size:0.84rem; color:var(--text-body); line-height:1.68; white-space:pre-line; overflow-wrap:break-word; word-break:break-word; max-height:none; overflow:visible; display:block; }
     .feed-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; padding-top:4px; }
 
     .cont-row { display:flex; align-items:flex-start; gap:10px; padding:9px 10px; border-radius:12px; background:var(--surface-inset); border:1px solid var(--border); cursor:pointer; width:100%; text-align:left; transition:border-color 0.15s ease, background 0.15s ease; }
@@ -292,13 +287,18 @@
     .auto-toggle-btn { flex-shrink:0; background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:4px 9px; border-radius:8px; font-size:0.65rem; font-weight:800; }
     .auto-toggle-btn.active { border-color:var(--success); color:var(--success); background:rgba(34,197,94,0.12); }
 
-    /* Deck Header, Quick-Jump Pills, Book Scratchpad */
-    .deck-header { display:flex; justify-content:space-between; align-items:center; margin:20px 0 8px; gap:10px; flex-wrap:wrap; }
-    .deck-title-wrap { min-width:0; flex:1; }
-    .deck-book-name { font-family:var(--display-font); font-size:1.05rem; font-weight:800; overflow-wrap:break-word; }
-    .deck-sub-badge { font-size:0.65rem; color:var(--accent); margin-top:2px; font-weight:700; text-transform:uppercase; }
-    .deck-actions { display:flex; gap:5px; flex-shrink:0; align-items:center; flex-wrap:wrap; }
-    .mini-action { background:var(--surface); border:1px solid var(--accent); color:var(--accent); padding:6px 9px; border-radius:10px; font-size:0.69rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
+    /* Deck Header (Stacked on Mobile so Titles Never Squeeze), Quick-Jump Pills, Book Scratchpad */
+    .deck-header { display:flex; flex-direction:column; align-items:stretch; margin:18px 0 10px; gap:10px; }
+    .deck-title-wrap { width:100%; min-width:0; }
+    .deck-book-name { font-family:var(--display-font); font-size:1.18rem; font-weight:800; line-height:1.3; word-break:normal; overflow-wrap:break-word; }
+    .deck-sub-badge { font-size:0.67rem; color:var(--accent); margin-top:3px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; }
+    .deck-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:100%; }
+    @media (min-width:760px) {
+      .deck-header { flex-direction:row; justify-content:space-between; align-items:center; }
+      .deck-title-wrap { width:auto; min-width:220px; flex:1; }
+      .deck-actions { width:auto; justify-content:flex-end; flex-shrink:0; }
+    }
+    .mini-action { background:var(--surface); border:1px solid var(--accent); color:var(--accent); padding:6px 10px; border-radius:10px; font-size:0.7rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
     .mini-action:hover { background:var(--surface-hi); }
     .mini-action.solid { background:var(--accent); color:var(--on-accent); font-weight:800; }
 
@@ -329,10 +329,10 @@
 
     .progress-track { width:100%; height:6px; background:var(--surface-inset); border-radius:99px; overflow:hidden; margin-bottom:8px; }
     .progress-fill { height:100%; width:12.5%; background:linear-gradient(90deg,var(--accent-dark),var(--accent)); border-radius:99px; transition:width 0.25s ease; }
-    .swipe-hint { text-align:center; font-size:0.66rem; color:var(--muted); margin-bottom:10px; }
+    .swipe-hint { text-align:center; font-size:0.66rem; color:var(--muted); margin-top:2px; margin-bottom:4px; }
 
     /* 3D Stacked Ghost Card Stage */
-    .card-stage { position:relative; width:100%; max-width:740px; margin:0 auto; padding-bottom:24px; }
+    .card-stage { position:relative; width:100%; max-width:740px; margin:0 auto; padding-bottom:28px; }
     .ghost-card { position:absolute; top:0; left:0; right:0; height:clamp(430px,62vh,590px); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); pointer-events:none; transition:transform 0.28s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease; }
     .ghost-card.ghost-1 { z-index:1; transform:translateY(11px) scale(0.965); opacity:0.6; }
     .ghost-card.ghost-2 { z-index:0; transform:translateY(21px) scale(0.93); opacity:0.32; }
@@ -450,7 +450,7 @@
     .chapter-body { font-size:0.95rem; line-height:1.86; color:var(--text-body); }
     .chapter-footer { display:flex; justify-content:space-between; align-items:center; gap:7px; margin-top:11px; padding-top:9px; border-top:1px solid var(--border); flex-wrap:wrap; }
 
-    /* ==================== LAB TAB + BIGGER LEGIBLE CONSTELLATIONS ==================== */
+    /* Lab Tab & Constellations */
     .lab-subtabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; margin-bottom:10px; scrollbar-width:none; }
     .lab-pill { flex-shrink:0; background:var(--surface); border:1px solid var(--border-strong); color:var(--muted); padding:8px 12px; border-radius:999px; font-size:0.75rem; font-weight:700; }
     .lab-pill.active { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
@@ -467,11 +467,9 @@
     .debate-head { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.69rem; font-weight:800; text-transform:uppercase; color:var(--accent); margin-bottom:5px; flex-wrap:wrap; }
     .debate-round.speaker-b .debate-head { color:#fb7185; }
     .debate-text { font-size:0.9rem; line-height:1.72; color:var(--text-body); }
-
     .verdict-box { display:none; margin-top:12px; padding:13px; border-radius:14px; background:var(--surface-inset); border:1px solid var(--border-strong); }
     .verdict-box.show { display:block; }
 
-    /* BIGGER LEGIBLE CONSTELLATIONS */
     .constellation-toolbar { display:flex; gap:7px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:9px; }
     .constellation-box { background:var(--surface-inset); border:1px solid var(--border-strong); border-radius:16px; overflow:auto; position:relative; -webkit-overflow-scrolling:touch; max-height:70vh; }
     .constellation-canvas-wrap { transform-origin:0 0; transition:width 0.2s ease, height 0.2s ease; }
@@ -537,7 +535,7 @@
     .tab-btn { flex:1; padding:8px 5px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface-inset); color:var(--muted); font-size:0.74rem; font-weight:700; }
     .tab-btn.active { border-color:var(--accent); color:var(--accent); background:var(--surface-hi); }
 
-    /* Bottom Nav, Mini Player w/ Progress Scrubber, Toast, Loader, Modals */
+    /* Bottom Nav, Mini Player, Toast, Loader, Modals */
     .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex; align-items:stretch; justify-content:space-around; background:var(--nav-bg); backdrop-filter:blur(12px); border-top:1px solid var(--border-strong); padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px)); }
     .bnav-btn { flex:1; background:transparent; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 2px; border-radius:11px; font-size:0.61rem; font-weight:700; }
     .bnav-btn.active { color:var(--accent); background:var(--glow); }
@@ -780,24 +778,12 @@
           </div>
           <div id="discoverDepthHint" class="depth-hint-line">Tap a mode to load • Tap active mode or ↻ New for fresh cards</div>
 
-          <div class="voice-panel" id="discoverVoicePanel">
-            <div class="voice-bar">
-              <div class="gender-switch"><button type="button" class="gender-btn js-gender-male active">Male</button><button type="button" class="gender-btn js-gender-female">Female</button></div>
-              <select class="voice-select js-voice-select"></select>
-            </div>
-            <div class="anim-row">
-              <span class="anim-label">Sync</span>
-              <div class="anim-switch"><button type="button" class="anim-btn js-anim-btn active" data-anim="glow">Glow</button><button type="button" class="anim-btn js-anim-btn" data-anim="beam">Beam</button><button type="button" class="anim-btn js-anim-btn" data-anim="focus">Focus</button></div>
-              <button type="button" class="auto-toggle-btn js-autoplay-btn active">Auto: ON</button>
-            </div>
-          </div>
-
           <div id="discoverDeckWrap">
             <div id="deckWaveBar" class="deck-wave-bar"></div>
             <div id="deckJumpStrip" class="jump-strip"></div>
             <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
-            <div class="swipe-hint">3D Stack • Drag or ← → Flip • Space Audio • Lens &amp; Practice inside</div>
             <div id="cardStage" class="card-stage"></div>
+            <div class="swipe-hint">3D Stack • Drag or ← → Flip • Space Audio • Lens &amp; Practice inside</div>
           </div>
 
           <div id="discoverExhaustiveWrap" style="display:none;">
@@ -809,6 +795,18 @@
             <div id="discSumTocStrip" class="toc-strip"></div>
             <div id="discSumChaptersList" class="chapters-container"></div>
             <button type="button" id="discLoadMoreChaptersBtn" class="secondary-btn" style="width:100%;margin-top:12px;display:none;">Generate Remaining Chapters</button>
+          </div>
+
+          <div class="voice-panel" id="discoverVoicePanel" style="margin-top:10px;">
+            <div class="voice-bar">
+              <div class="gender-switch"><button type="button" class="gender-btn js-gender-male active">Male</button><button type="button" class="gender-btn js-gender-female">Female</button></div>
+              <select class="voice-select js-voice-select"></select>
+            </div>
+            <div class="anim-row">
+              <span class="anim-label">Sync</span>
+              <div class="anim-switch"><button type="button" class="anim-btn js-anim-btn active" data-anim="glow">Glow</button><button type="button" class="anim-btn js-anim-btn" data-anim="beam">Beam</button><button type="button" class="anim-btn js-anim-btn" data-anim="focus">Focus</button></div>
+              <button type="button" class="auto-toggle-btn js-autoplay-btn active">Auto: ON</button>
+            </div>
           </div>
         </div>
       </section>
@@ -904,7 +902,6 @@
           <button type="button" class="lab-pill" data-lab="actions">Action Lab</button>
         </div>
 
-        <!-- Lab 1: Memory Checks -->
         <div id="lab_reviews" class="lab-panel active">
           <div class="lab-card">
             <h3>Spaced-Repetition Memory Checks</h3>
@@ -913,7 +910,6 @@
           </div>
         </div>
 
-        <!-- Lab 2: Upgraded Book vs. Book Debate -->
         <div id="lab_debate" class="lab-panel">
           <div class="lab-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
@@ -924,7 +920,6 @@
               </div>
             </div>
             <div class="lab-card-sub">Pick from dropdowns (your History + curated classics) or type any books freely. Alternating dual-voice Gemini TTS + audience verdict &amp; hybrid synthesis.</div>
-
             <div style="margin-bottom:9px;">
               <label class="field-lbl">Filter Book Dropdowns by Genre</label>
               <select id="debateGenreFilter" class="clean-select"></select>
@@ -950,7 +945,6 @@
               <div><label class="field-lbl">Topic Preset Dropdown</label><select id="debateTopicSelect" class="clean-select"></select></div>
               <div><label class="field-lbl">Custom Debate Question</label><input type="text" id="debateTopic" placeholder="Optional custom question..." /></div>
             </div>
-
             <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;">
               <button type="button" id="startDebateBtn" class="primary-btn" style="flex:1;">Generate Debate</button>
               <button type="button" id="playDebateBtn" class="secondary-btn" style="display:none;">▶ Play Debate</button>
@@ -966,7 +960,6 @@
           </div>
         </div>
 
-        <!-- Lab 3: Upgraded 3-Author Council -->
         <div id="lab_council" class="lab-panel">
           <div class="lab-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
@@ -974,7 +967,6 @@
               <button type="button" class="wave-chip accent" id="councilRandomBtn">🎲 Wildcard Trio</button>
             </div>
             <div class="lab-card-sub">Select a preset council, pick each of the 3 seats from dropdowns, or type any thinker/book directly. Listen to all 3 perspectives in distinct voices.</div>
-
             <div class="form-grid-2">
               <div><label class="field-lbl">Council Preset</label><select id="councilPresetSelect" class="clean-select"></select></div>
               <div><label class="field-lbl">Advice Tone</label><select id="councilToneSelect" class="clean-select"></select></div>
@@ -1001,12 +993,10 @@
           </div>
         </div>
 
-        <!-- Lab 4: Upgraded Bigger Idea Constellations (Genres + Combos + Custom Nodes) -->
         <div id="lab_graph" class="lab-panel">
           <div class="lab-card">
             <h3>Idea Constellations</h3>
             <div class="lab-card-sub">Explore mental models from <strong>your Vault</strong>, any of <strong>30 genres</strong>, or <strong>12 cross-genre combinations</strong>. Tap any thick glowing line (or its <strong>⚡</strong> badge), or choose two nodes below to fuse both ideas into one custom synthesis card.</div>
-
             <div class="constellation-toolbar">
               <select id="constellationSourceSelect" class="clean-select" style="flex:1;min-width:210px;"></select>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1015,7 +1005,6 @@
                 <button type="button" class="wave-chip" id="constellationExportBtn">▣ Save PNG</button>
               </div>
             </div>
-
             <div class="slot-box" style="margin-bottom:9px;">
               <label class="field-lbl">Add Your Own Concept / Book to This Constellation</label>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1026,7 +1015,6 @@
               </div>
               <div id="conCustomChips" class="con-custom-chips"></div>
             </div>
-
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.7rem;color:var(--muted);">
               <span>Zoom &amp; pan for crisp reading</span>
               <div style="display:flex;gap:5px;align-items:center;">
@@ -1036,26 +1024,22 @@
                 <button type="button" class="wave-chip" id="conZoomResetBtn">Reset</button>
               </div>
             </div>
-
             <div class="constellation-box" id="constellationScrollBox">
               <div class="constellation-canvas-wrap" id="constellationZoomWrap">
                 <svg id="constellationSvg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet"></svg>
               </div>
             </div>
-
             <div class="con-fuse-bar">
               <select id="conFuseSelA" class="clean-select"></select>
               <span style="text-align:center;font-weight:800;color:var(--accent);">×</span>
               <select id="conFuseSelB" class="clean-select"></select>
               <button type="button" id="conFuseBtn" class="primary-btn" style="padding:9px 14px;">⚡ Fuse Pair</button>
             </div>
-
             <div id="constellationHint" class="summary-gen-status" style="margin-top:9px;">Tap any glowing line or choose two nodes above to fuse ideas.</div>
             <div id="constellationFusionArea"></div>
           </div>
         </div>
 
-        <!-- Lab 5: Action Lab -->
         <div id="lab_actions" class="lab-panel">
           <div class="lab-card">
             <h3>Blueprint Action Lab</h3>
@@ -1331,7 +1315,6 @@
     {id:'workplace',label:'Workplace'},{id:'story',label:'Story Form'},{id:'hinglish',label:'Hindi / Hinglish'}
   ];
 
-  // Curated Non-Fiction Book Catalog (Powers Debate, Council & Constellation Dropdowns)
   var CLASSIC_BOOKS = [
     {title:'Atomic Habits',author:'James Clear',genre:'productivity'},
     {title:'Deep Work',author:'Cal Newport',genre:'productivity'},
@@ -1423,7 +1406,6 @@
     'How do I say no to extra obligations without guilt or friction?'
   ];
 
-  // Cross-Genre Constellation Combinations
   var GENRE_COMBOS = [
     {id:'combo_stoic_strat',label:'Stoicism × Strategy & Power',genres:['philosophy','leadership'],icon:'⚔️'},
     {id:'combo_psych_fin',label:'Psychology × Personal Finance',genres:['psychology','finance'],icon:'💎'},
@@ -1439,7 +1421,6 @@
     {id:'combo_vault_mix',label:'My Vault × Random Genre Collision',genres:['__vault__'],icon:'✨'}
   ];
 
-  // Core Concept Bank per Genre for Instant Rich Constellations
   var GENRE_CONCEPTS = {
     'self-help':['Identity Shift','Compound Gains','Internal Locus','Radical Ownership','Emotional Agility'],
     'productivity':['Deep Work','Time Blocking','Essentialism','Two-Minute Rule','Batching Tasks'],
@@ -1796,7 +1777,6 @@
     var g = '';
 
     if (variant === 0) {
-      // Minimalist sunrise horizon & layered arches
       g = '<circle cx="50" cy="86" r="46" fill="' + soft1 + '"/>' +
           '<circle cx="50" cy="86" r="30" fill="' + mid1 + '"/>' +
           '<circle cx="50" cy="42" r="11" fill="' + mid2 + '"/>' +
@@ -1804,26 +1784,22 @@
           '<line x1="16" y1="108" x2="84" y2="108" stroke="' + baseHex + '" stroke-width="2.5" stroke-linecap="round"/>' +
           '<line x1="28" y1="120" x2="72" y2="120" stroke="' + secHex + '" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>';
     } else if (variant === 1) {
-      // Diagonal Bauhaus split + luminous moon
       g = '<polygon points="0,0 100,0 0,140" fill="' + soft1 + '"/>' +
           '<polygon points="100,32 100,140 16,140" fill="' + mid1 + '"/>' +
           '<circle cx="68" cy="40" r="19" fill="' + secHex + '" opacity="0.88"/>' +
           '<circle cx="28" cy="108" r="10" fill="#f8fafc" opacity="0.82"/>' +
           '<rect x="14" y="14" width="32" height="5" rx="2.5" fill="' + baseHex + '"/>';
     } else if (variant === 2) {
-      // Modernist portal arch & inner pillar
       g = '<rect x="16" y="16" width="68" height="108" rx="34" fill="' + soft2 + '" stroke="' + baseHex + '" stroke-opacity="0.45" stroke-width="2"/>' +
           '<rect x="30" y="42" width="40" height="82" rx="20" fill="' + mid1 + '"/>' +
           '<circle cx="50" cy="70" r="12" fill="#f8fafc" opacity="0.85"/>' +
           '<rect x="14" y="124" width="72" height="4" rx="2" fill="' + secHex + '"/>';
     } else if (variant === 3) {
-      // Interlocking Venn geometry & orbit line
       g = '<circle cx="38" cy="58" r="28" fill="' + mid1 + '"/>' +
           '<circle cx="64" cy="82" r="28" fill="' + mid2 + '"/>' +
           '<ellipse cx="50" cy="70" rx="44" ry="18" fill="none" stroke="#f8fafc" stroke-opacity="0.4" stroke-width="1.5" transform="rotate(-28 50 70)"/>' +
           '<circle cx="51" cy="70" r="7" fill="#f8fafc" opacity="0.9"/>';
     } else if (variant === 4) {
-      // Layered abstract waves & constellation dots
       g = '<circle cx="22" cy="24" r="2.6" fill="#f8fafc" opacity="0.8"/>' +
           '<circle cx="72" cy="18" r="3.4" fill="' + secHex + '"/>' +
           '<circle cx="54" cy="34" r="2" fill="#f8fafc" opacity="0.6"/>' +
@@ -1833,14 +1809,12 @@
           '<path d="M0 92 Q36 70 68 96 T100 84 L100 140 L0 140 Z" fill="' + mid1 + '"/>' +
           '<path d="M0 116 Q42 98 100 118 L100 140 L0 140 Z" fill="' + mid2 + '"/>';
     } else if (variant === 5) {
-      // Stepped architectural bars + quarter disc
       g = '<path d="M100,0 L100,56 A56,56 0 0,1 44,0 Z" fill="' + mid2 + '"/>' +
           '<rect x="14" y="42" width="16" height="82" rx="8" fill="' + soft1 + '"/>' +
           '<rect x="38" y="64" width="16" height="60" rx="8" fill="' + mid1 + '"/>' +
           '<rect x="62" y="34" width="16" height="90" rx="8" fill="' + baseHex + '"/>' +
           '<circle cx="22" cy="28" r="7" fill="#f8fafc" opacity="0.78"/>';
     } else if (variant === 6) {
-      // 2x3 Bauhaus modular poster grid
       g = '<rect x="12" y="14" width="35" height="35" rx="6" fill="' + mid1 + '"/>' +
           '<circle cx="70.5" cy="31.5" r="17.5" fill="' + mid2 + '"/>' +
           '<path d="M12,56 L47,56 L47,91 Z" fill="' + secHex + '" opacity="0.78"/>' +
@@ -1848,7 +1822,6 @@
           '<circle cx="29.5" cy="113.5" r="14" fill="none" stroke="' + baseHex + '" stroke-width="4"/>' +
           '<rect x="53" y="98" width="35" height="28" rx="6" fill="' + baseHex + '" opacity="0.88"/>';
     } else {
-      // Vertical eclipse stripes & central prism
       g = '<rect x="18" y="0" width="10" height="140" fill="' + soft1 + '"/>' +
           '<rect x="45" y="0" width="10" height="140" fill="' + soft2 + '"/>' +
           '<rect x="72" y="0" width="10" height="140" fill="' + soft1 + '"/>' +
@@ -3037,7 +3010,7 @@
     return out;
   }
 
-  // --- Dynamic Today Feed (FULL Unclipped Text on Resurfaced Gems & Continue Reading) ---
+  // --- Dynamic Today Feed (Full Unclipped Text on Resurfaced Gems & Continue Reading) ---
   function getGemPool() {
     var p = getProfile();
     if (p.saved.length) {
@@ -3057,7 +3030,6 @@
     var g = gems[currentGemIdx];
     if ($('gemBookLabel')) $('gemBookLabel').textContent = g.book || 'Vault';
     if ($('gemTitle')) $('gemTitle').textContent = g.title || 'Insight';
-    // Show complete unclipped body text (zero .slice truncation)
     if ($('gemBody')) {
       var fullGemText = String(g.body || '').replace(/[*_#`]+/g, '').replace(/([^\n])\s*([•▪▸])\s+/g, '$1\n$2 ').trim();
       $('gemBody').textContent = fullGemText;
@@ -3680,7 +3652,7 @@
     openSummaryForScope('genre', { key: book.key || '', title: book.title, author: book.author || 'Unknown', sourceUrl: safeHttpUrl(book.sourceUrl), genreId: genre.id }, forceRegen);
   }
 
-  // --- PDF & WAV Launchers (Including Personal Book Notes!) ---
+  // --- PDF & WAV Launchers ---
   function downloadDiscoverPDF() {
     if (activeDiscoverDepth === 'exhaustive') { downloadSummaryPDF('discover'); return; }
     haptic(); if (!window.jspdf || !currentCards.length) { showToast('PDF library still loading'); return; }
@@ -3795,10 +3767,9 @@
   }
 
   // ============================================================
-  // TAB 3: LAB (SRS, UPGRADED DEBATE, COUNCIL, CONSTELLATIONS)
+  // TAB 3: LAB (SRS, DEBATE, COUNCIL, CONSTELLATIONS, ACTIONS)
   // ============================================================
   function populateLabDropdowns() {
-    // Debate genre filter
     if ($('debateGenreFilter')) {
       $('debateGenreFilter').innerHTML = '<option value="all">All Genres (My History + 46 Classics)</option>' +
         GENRES.map(function (g) { return '<option value="' + g.id + '">' + escapeHtml(g.icon + ' ' + g.name) + '</option>'; }).join('');
@@ -3808,14 +3779,12 @@
     if ($('debateVoicePairSelect')) $('debateVoicePairSelect').innerHTML = VOICE_PAIRS.map(function (v) { return '<option value="' + v.id + '">' + escapeHtml(v.label) + '</option>'; }).join('');
     if ($('debateTopicSelect')) $('debateTopicSelect').innerHTML = DEBATE_TOPICS.map(function (t, i) { return '<option value="' + escapeAttr(t) + '">' + escapeHtml(i === 0 ? 'Select a debate topic preset...' : t) + '</option>'; }).join('');
 
-    // Council dropdowns
     if ($('councilPresetSelect')) $('councilPresetSelect').innerHTML = COUNCIL_PRESETS.map(function (c) { return '<option value="' + c.id + '">' + escapeHtml(c.label) + '</option>'; }).join('');
     if ($('councilToneSelect')) $('councilToneSelect').innerHTML = COUNCIL_TONES.map(function (c) { return '<option value="' + c.id + '">' + escapeHtml(c.label) + '</option>'; }).join('');
     if ($('councilDilemmaPreset')) $('councilDilemmaPreset').innerHTML = COUNCIL_DILEMMAS.map(function (d, i) { return '<option value="' + escapeAttr(d) + '">' + escapeHtml(i === 0 ? 'Choose a dilemma template...' : d) + '</option>'; }).join('');
     populateCouncilSeatDropdowns();
     applyCouncilPreset($('councilPresetSelect') ? $('councilPresetSelect').value : 'classic');
 
-    // Constellation source dropdown (Vault + 12 Cross-Genre Combos + All 30 Genres)
     if ($('constellationSourceSelect')) {
       var prev = $('constellationSourceSelect').value || 'combo_stoic_strat';
       var html = '<optgroup label="Personal Library"><option value="vault">✨ My Saved Vault &amp; History</option></optgroup>' +
@@ -3887,7 +3856,7 @@
     $('srsGotItBtn').addEventListener('click', function () { reviewSrsCard(target.id, true); renderSrsLab(); });
   }
 
-  // Lab 2: Upgraded Debate (Dropdowns + Style + Length + Voice Pair + Verdict + Hybrid Playbook)
+  // Lab 2: Book vs. Book Debate
   function renderDebateRounds() {
     var list = $('debateRoundsList'), vBox = $('debateVerdictCard');
     if (!list || !currentDebate) { if (list) list.innerHTML = ''; if (vBox) vBox.classList.remove('show'); return; }
@@ -3967,7 +3936,7 @@
     }).join('');
   }
 
-  // Lab 3: Upgraded 3-Author Council (Seats + Tones + Consensus + Multi-Voice Playback)
+  // Lab 3: 3-Author Council
   function startCouncilAudio(idx) {
     if (!currentCouncil || !currentCouncil.seats || !currentCouncil.seats[idx]) return;
     stopAudio(true); var s = currentCouncil.seats[idx], voice = COUNCIL_VOICES[idx % COUNCIL_VOICES.length];
@@ -4004,7 +3973,7 @@
     finally { councilRunning = false; $('askCouncilBtn').disabled = false; }
   }
 
-  // Lab 4: UPGRADED BIGGER LEGIBLE CONSTELLATIONS (800x560 + Genre Combos + Custom Nodes + Zoom + PNG Export)
+  // Lab 4: Idea Constellations
   function renderCustomConChips() {
     var box = $('conCustomChips'); if (!box) return;
     var list = getCustomConstellationNodes();
@@ -4084,14 +4053,12 @@
       nd.x = Math.round(cx + rx * Math.cos(ang)); nd.y = Math.round(cy + ry * Math.sin(ang));
     });
 
-    // Build rich cross-genre + ring connections
     var edges = [], edgeKeys = new Set();
     function addEdge(a, b) {
       if (a === b) return; var lo = Math.min(a, b), hi = Math.max(a, b), key = lo + '_' + hi;
       if (!edgeKeys.has(key)) { edgeKeys.add(key); edges.push({ a: lo, b: hi }); }
     }
     for (var i = 0; i < n; i++) addEdge(i, (i + 1) % n);
-    // Add cross-genre diagonal links so users see rich collisions
     for (var i2 = 0; i2 < n; i2++) {
       for (var j2 = i2 + 2; j2 < n; j2++) {
         if (graphNodes[i2].genre !== graphNodes[j2].genre && edges.length < n + 4) { addEdge(i2, j2); break; }
@@ -4125,7 +4092,6 @@
     }).join('');
 
     svg.innerHTML = defsHtml + edgeHtml + nodeHtml;
-    // Populate Node A × Node B Fusion dropdowns
     var fOpts = graphNodes.map(function (nd, i) { return '<option value="' + i + '">' + escapeHtml((nd.icon || '') + ' ' + nd.label + ' (' + nd.book + ')') + '</option>'; }).join('');
     if ($('conFuseSelA')) { $('conFuseSelA').innerHTML = fOpts; $('conFuseSelA').value = '0'; }
     if ($('conFuseSelB')) { $('conFuseSelB').innerHTML = fOpts; $('conFuseSelB').value = String(Math.min(1, Math.max(0, graphNodes.length - 1))); }
@@ -4327,13 +4293,11 @@
   $('continueReadingList').addEventListener('click', function (e) { var r = e.target.closest('[data-cont-idx]'); if (r) openHistoryBook(parseInt(r.getAttribute('data-cont-idx'), 10), r.getAttribute('data-cont-depth')); });
   $('activeExpList').addEventListener('click', function (e) { var t = e.target.closest('[data-exptoggle]'); if (t) { toggleExperimentDone(t.getAttribute('data-exptoggle')); renderLabExperiments(); } });
 
-  // Per-Book Notes Drawer Wiring
   $('discNotesToggleBtn').addEventListener('click', function () { $('discNotesDrawer').classList.toggle('open'); syncNotesDrawerUI('discover', currentBook); });
   $('discSaveNoteBtn').addEventListener('click', function () { saveBookNote(currentBook, $('discBookNoteInput').value); });
   $('summaryNotesToggleBtn').addEventListener('click', function () { $('summaryNotesDrawer').classList.toggle('open'); syncNotesDrawerUI('genre', sumStates.genre.book); });
   $('summarySaveNoteBtn').addEventListener('click', function () { saveBookNote(sumStates.genre.book, $('summaryBookNoteInput').value); });
 
-  // Quick-Jump Strip Wiring
   $('deckJumpStrip').addEventListener('click', function (e) {
     var b = e.target.closest('[data-jidx]'); if (!b) return;
     haptic(); stopAudio(false); activeLens = 'original'; activeCardIndex = parseInt(b.getAttribute('data-jidx'), 10); renderActiveCard(false);
@@ -4348,7 +4312,6 @@
   });
   $('practiceCloseBtn').addEventListener('click', function () { $('practiceModal').style.display = 'none'; });
 
-  // Carousel Studio Wiring
   $('carouselTplRow').addEventListener('click', function (e) { var b = e.target.closest('.tpl-btn'); if (!b) return; carouselCtx.template = b.getAttribute('data-tpl'); document.querySelectorAll('#carouselTplRow .tpl-btn').forEach(function (x) { x.classList.toggle('active', x === b); }); renderCarouselPreview(); });
   $('carouselCountSelect').addEventListener('change', renderCarouselPreview);
   $('carPrevSlideBtn').addEventListener('click', function () { carouselCtx.index = (carouselCtx.index - 1 + carouselCtx.slides.length) % carouselCtx.slides.length; renderCarouselPreview(); });
@@ -4356,7 +4319,6 @@
   $('carDownloadPackBtn').addEventListener('click', downloadCarouselPack);
   $('carCloseBtn').addEventListener('click', function () { $('carouselModal').style.display = 'none'; });
 
-  // Audio Export Wiring
   $('exportAudioBtn').addEventListener('click', launchDiscoverAudioExport);
   $('summaryExportAudioBtn').addEventListener('click', function () { launchSummaryAudioExport('genre'); });
   $('exportFullAudioBtn').addEventListener('click', function () { $('audioExpCancelBtn').textContent = 'Cancel'; runAudioExport(true); });
@@ -4365,7 +4327,6 @@
   $('audioExpSavePartialBtn').addEventListener('click', savePartialExportWav);
   $('audioExpCloseBtn').addEventListener('click', closeAudioExportModal);
 
-  // Lab: Debate, Council, Constellations & Actions Wiring
   $('labSubtabs').addEventListener('click', function (e) { var b = e.target.closest('.lab-pill'); if (b) switchLabTab(b.getAttribute('data-lab')); });
   $('debateGenreFilter').addEventListener('change', populateDebateBookDropdowns);
   $('debateSelectA').addEventListener('change', function () { if ($('debateSelectA').value) $('debateBookA').value = $('debateSelectA').value; });
@@ -4391,7 +4352,6 @@
     if (rec) { currentDebate = rec; $('debateBookA').value = rec.bookA; $('debateBookB').value = rec.bookB; $('debateTopic').value = rec.topic || ''; renderDebateRounds(); $('debateStatus').textContent = 'Loaded offline debate.'; }
   });
 
-  // Council Wiring
   $('councilPresetSelect').addEventListener('change', function () { applyCouncilPreset($('councilPresetSelect').value); });
   ['1', '2', '3'].forEach(function (n) {
     $('councilSeatSel' + n).addEventListener('change', function () { if ($('councilSeatSel' + n).value) { $('councilSeatIn' + n).value = $('councilSeatSel' + n).value; $('councilPresetSelect').value = 'custom'; } });
@@ -4410,7 +4370,6 @@
   });
   $('councilResultsList').addEventListener('click', function (e) { var b = e.target.closest('.js-coun-play'); if (b) startCouncilAudio(parseInt(b.getAttribute('data-cidx'), 10)); });
 
-  // Constellation Wiring
   $('constellationSourceSelect').addEventListener('change', function () { renderConstellations(false); });
   $('constellationRebuildBtn').addEventListener('click', function () { haptic(); renderConstellations(false); });
   $('constellationShuffleBtn').addEventListener('click', function () { haptic(); renderConstellations(true); });
@@ -4440,7 +4399,6 @@
     if (nd) { var obj = graphNodes[parseInt(nd.getAttribute('data-nidx'), 10)]; if (obj) $('constellationHint').textContent = (obj.icon || '') + ' ' + obj.full + ' — ' + obj.book + ' (tap any connected ⚡ badge or use the Fuse dropdowns below)'; }
   });
 
-  // Action Lab Wiring
   $('addCustomExpBtn').addEventListener('click', function () { var t = $('customExpInput').value.trim(); if (!t) return; addExperiment(t, 'Personal', $('customExpWindow').value); $('customExpInput').value = ''; renderLabExperiments(); });
   $('labExpList').addEventListener('click', function (e) {
     var tg = e.target.closest('[data-exptoggle]'); if (tg) { toggleExperimentDone(tg.getAttribute('data-exptoggle')); renderLabExperiments(); return; }
@@ -4448,7 +4406,6 @@
     var sv = e.target.closest('[data-expnote-save]'); if (sv) { var id = sv.getAttribute('data-expnote-save'), inp = document.querySelector('[data-expnote-in="' + id + '"]'); if (inp) setExperimentNote(id, inp.value); }
   });
 
-  // Profile, Voice, Quiz, Discover, Genres Wiring
   $('themePickerGrid').addEventListener('click', function (e) { var b = e.target.closest('.theme-swatch-card'); if (b) { haptic(); applyTheme(b.getAttribute('data-theme-id'), false); } });
   $('pdfBorderSelect').addEventListener('change', function () { setPdfBorderStyle($('pdfBorderSelect').value); });
   $('saveProfileNameBtn').addEventListener('click', function () { var p = getProfile(); p.name = $('profileNameInput').value.trim() || 'Reader'; saveProfile(p); showToast('Profile saved'); });
@@ -4514,7 +4471,6 @@
   $('summaryStopGenBtn').addEventListener('click', function () { var st = sumStates.genre; st.generating = false; st.runId++; $('summaryStopGenBtn').style.display = 'none'; renderSummaryView('genre'); });
   $('loadMoreChaptersBtn').addEventListener('click', function () { var st = sumStates.genre; if (st.book && st.data && !st.generating) { st.runId++; runSummaryGeneration('genre', st.book, st.data, st.runId); } });
 
-  // Mini Player + Scrubber Wiring
   $('mpScrubBar').addEventListener('input', function () { isScrubbingAudio = true; if (ttsEngine === 'gemini' && ttsAudio.duration) $('mpCurTime').textContent = formatTimeSec((Number($('mpScrubBar').value) / 100) * ttsAudio.duration); });
   $('mpScrubBar').addEventListener('change', function () {
     if (ttsEngine === 'gemini' && ttsAudio.duration) { ttsAudio.currentTime = (Number($('mpScrubBar').value) / 100) * ttsAudio.duration; }
@@ -4536,7 +4492,6 @@
     else if (ttsMode === 'council' && currentCouncil && ttsCouncilIdx < currentCouncil.seats.length - 1) startCouncilAudio(ttsCouncilIdx + 1);
   });
 
-  // Profile Tabs & Full Backup/Restore (Includes Notes + Custom Constellation Nodes!)
   $('profileTabRow').addEventListener('click', function (e) { var b = e.target.closest('.tab-btn'); if (!b) return; profileTab = b.getAttribute('data-tab'); document.querySelectorAll('#profileTabRow .tab-btn').forEach(function (t) { t.classList.toggle('active', t === b); }); renderProfileList(); });
   $('profileList').addEventListener('click', function (e) {
     if (e.target.closest('a')) return;
