@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mindlib-shell-v1';
+const CACHE_NAME = 'mindlib-shell-v7';
 const APP_ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 const BYPASS_HOSTS = [
   'mindlib-proxy.sabbystar007.workers.dev',
@@ -29,7 +29,6 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (BYPASS_HOSTS.some(h => url.hostname.includes(h))) return;
 
-  // Network-first for HTML so new commits show up immediately when online
   if (req.mode === 'navigate' || url.pathname.endsWith('index.html')) {
     event.respondWith(
       fetch(req).then(res => {
@@ -43,7 +42,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-first for local shell assets
   if (url.origin === location.origin) {
     event.respondWith(
       caches.match(req).then(hit => hit || fetch(req).then(res => {
