@@ -41,6 +41,7 @@
       --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14); --hover-wash:rgba(255,255,255,0.045);
       --text:#f8fafc; --text-body:#dce4f0; --muted:#8b9bb4; --on-accent:#071019;
       --accent:#38bdf8; --accent-dark:#0284c7; --glow:rgba(56,189,248,0.18);
+      --book-bleed:rgba(56,189,248,0.14);
       --nav-bg:rgba(15,22,36,0.96); --card-fade:rgba(20,28,44,0.98); --today-grad-end:#101726;
       --active-word-text:#ffffff; --pill-bg:#0d1526; --hl-bg:rgba(250,204,21,0.24); --hl-border:#facc15;
       --hook-bg:rgba(245,158,11,0.09); --hook-border:rgba(245,158,11,0.42);
@@ -50,7 +51,8 @@
       --display-font:"Outfit","Plus Jakarta Sans",sans-serif; --active-font:var(--ui-font);
       --serif-font:"Lora","Libre Baskerville",Georgia,serif;
       --read-font:var(--ui-font); --read-size:0.97rem; --read-lh:1.86;
-      --radius-lg:22px; --radius-md:16px; --rail-w:248px; --tts-energy:0; --tts-progress:0%;
+      --radius-lg:22px; --radius-md:16px; --rail-w:248px;
+      --tts-energy:0; --tts-progress:0%; --read-pct:0; --sheen-x:50%; --sheen-y:50%;
       --spring:cubic-bezier(0.34,1.56,0.64,1);
     }
     html[data-theme="obsidian"] { --bg:#040406; --bg-elevated:#0a0b0e; --surface:#111318; --surface-hi:#191c24; --surface-inset:#08090c; --accent:#f59e0b; --accent-dark:#b45309; --glow:rgba(245,158,11,0.2); --on-accent:#060608; --nav-bg:rgba(10,11,14,0.96); --card-fade:rgba(17,19,24,0.98); --today-grad-end:#0c0d11; --pill-bg:#090a0f; }
@@ -98,15 +100,31 @@
     .stagger-item { animation:staggerIn 0.32s cubic-bezier(0.22,1,0.36,1) backwards; }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
-    /* Sticky 2px Reading Progress Thread */
+    /* Sticky 2.5px Reading Progress Thread */
     .read-progress-thread { position:fixed; top:0; left:0; height:2.5px; width:0%; background:linear-gradient(90deg,var(--accent-dark),var(--accent)); z-index:120; pointer-events:none; transition:width 0.1s linear; box-shadow:0 0 8px var(--glow); }
 
-    /* Animated Book Cover Keyframes (Lightweight GPU-friendly transforms) */
+    /* Return-to-Spot Floating Pill */
+    .return-spot-pill { display:none; position:fixed; left:50%; bottom:calc(74px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:95; background:var(--surface-hi); border:1px solid var(--accent); color:var(--accent); padding:7px 14px; border-radius:999px; font-size:0.74rem; font-weight:800; box-shadow:0 12px 28px rgba(0,0,0,0.45); animation:fadeInUp 0.2s ease; }
+    .return-spot-pill.show { display:inline-flex; align-items:center; gap:5px; }
+    body.has-mini-player .return-spot-pill { bottom:calc(168px + env(safe-area-inset-bottom,0px)); }
+    @media (min-width:960px) { .return-spot-pill { left:calc(50% + var(--rail-w)/2); bottom:24px; } body.has-mini-player .return-spot-pill { bottom:126px; } }
+
+    /* Ambient Color Bleed Behind Opened Book */
+    .book-bleed-wrap { position:relative; }
+    .book-bleed-wrap::before {
+      content:""; position:absolute; top:-24px; left:-18px; right:-18px; height:210px;
+      background:radial-gradient(ellipse 75% 90% at 22% 15%, var(--book-bleed), transparent 72%);
+      pointer-events:none; z-index:0; transition:background 0.55s ease, opacity 0.4s ease;
+    }
+    .book-bleed-wrap > * { position:relative; z-index:1; }
+
+    /* Animated Book Cover Keyframes (Scroll & Audio Reactive) */
     @keyframes coverOrbit { 0%{transform:rotate(-24deg) scale(1);} 50%{transform:rotate(12deg) scale(1.04);} 100%{transform:rotate(-24deg) scale(1);} }
     @keyframes coverRipple { 0%,100%{transform:scale(0.94); opacity:0.45;} 50%{transform:scale(1.08); opacity:0.95;} }
     @keyframes coverBar { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
     @keyframes coverArchGlow { 0%,100%{opacity:0.65; transform:scale(0.96);} 50%{opacity:1; transform:scale(1.06);} }
     @keyframes coverGridDrift { 0%,100%{transform:translate(0,0);} 50%{transform:translate(2px,-2px);} }
+    @keyframes sweepGlint { 0%{transform:translateX(-120%) skewX(-18deg);} 100%{transform:translateX(220%) skewX(-18deg);} }
     .anim-orbit { transform-origin:50px 70px; animation:coverOrbit 9s ease-in-out infinite; }
     .anim-ripple-1 { transform-origin:50px 70px; animation:coverRipple 4.4s ease-in-out infinite; }
     .anim-ripple-2 { transform-origin:50px 70px; animation:coverRipple 4.4s ease-in-out 0.9s infinite; }
@@ -117,6 +135,47 @@
     .anim-grid { animation:coverGridDrift 5s ease-in-out infinite; }
     .proc-cover:hover .anim-orbit, .proc-cover.hero-cover .anim-orbit { animation-duration:5.5s; }
     .proc-cover:hover svg { transform:scale(1.035); transition:transform 0.35s var(--spring); }
+
+    /* Depth-Mode Cover Personality Shifts */
+    .pinned-cover-card[data-depth="spark"] .anim-orbit, .pinned-cover-card[data-depth="spark"] .anim-bar-1 { animation-duration:4s; }
+    .pinned-cover-card[data-depth="blueprint"] .pin-front::after { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.06) 1px,transparent 1px); background-size:12px 12px; pointer-events:none; }
+    .pinned-cover-card[data-depth="exhaustive"] .anim-arch, .pinned-cover-card[data-depth="exhaustive"] .anim-ripple-1 { animation-duration:7.5s; }
+    .pinned-cover-card[data-depth="cases"] .pin-sheen { animation:sweepGlint 4.8s ease-in-out infinite; }
+
+    /* PINNED ANIMATED BOOK COVER (Tap-to-Flip 3D Card + Progress Ring + Audio Pulse) */
+    .pinned-cover-card { perspective:900px; flex-shrink:0; cursor:pointer; user-select:none; background:transparent; border:none; padding:0; text-align:left; }
+    .pinned-cover-card.hero-pin { width:72px; height:100px; }
+    .pin-flip-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform 0.52s var(--spring); }
+    .pinned-cover-card.flipped .pin-flip-inner { transform:rotateY(180deg); }
+    .pin-face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,0.2); box-shadow:0 10px 26px -6px rgba(0,0,0,0.55), 0 0 calc(8px + (var(--tts-energy) * 20px)) -2px var(--book-bleed); }
+    .pin-front svg { display:block; width:100%; height:100%; transform:scale(calc(1 + (var(--tts-energy) * 0.045))); transition:transform 0.12s linear; }
+    .pin-sheen { position:absolute; inset:0; background:radial-gradient(circle at var(--sheen-x) var(--sheen-y), rgba(255,255,255,0.28), transparent 60%); pointer-events:none; opacity:0.65; }
+    .pin-back { transform:rotateY(180deg); background:var(--surface-hi); border-color:var(--accent); padding:7px 6px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; text-align:center; color:var(--text); }
+    .pin-back-pct { font-family:var(--display-font); font-size:0.92rem; font-weight:800; color:var(--accent); line-height:1; }
+    .pin-back-sub { font-size:0.52rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+    .pin-back-rate { font-size:0.62rem; color:#fbbf24; font-weight:800; }
+    .pin-back-hint { font-size:0.48rem; color:var(--muted); }
+    .pin-ring-svg { position:absolute; inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px); pointer-events:none; z-index:4; }
+    .pin-ring-fg { fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; transition:stroke-dashoffset 0.18s linear; }
+
+    /* Docked Mini Cover inside Sticky Chapter Bar */
+    .scb-cover-dock { position:relative; width:30px; height:42px; flex-shrink:0; border-radius:6px; overflow:hidden; border:1px solid var(--accent); box-shadow:0 0 calc(6px + (var(--tts-energy) * 14px)) -2px var(--book-bleed); cursor:pointer; background:var(--surface); padding:0; }
+    .scb-cover-dock svg { display:block; width:100%; height:100%; }
+
+    /* Chapter-Title Crossfade inside Sticky Bar */
+    @keyframes chapFadeIn { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+    .scb-sub.swap { animation:chapFadeIn 0.28s ease; }
+
+    /* Desktop Pinned Folio Dock (quiet side card on wide screens when reading a book) */
+    .pc-folio-dock { display:none; position:fixed; right:20px; bottom:116px; z-index:68; width:148px; background:var(--nav-bg); backdrop-filter:blur(12px); border:1px solid var(--border-strong); border-radius:18px; padding:11px; flex-direction:column; align-items:center; gap:7px; box-shadow:0 16px 34px rgba(0,0,0,0.45); opacity:0; transform:translateY(12px) scale(0.95); pointer-events:none; transition:opacity 0.25s ease, transform 0.28s var(--spring); }
+    .pc-folio-dock.show { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+    .pc-folio-dock .pinned-cover-card { width:92px; height:128px; }
+    .pc-folio-title { font-family:var(--display-font); font-size:0.74rem; font-weight:800; text-align:center; line-height:1.25; color:var(--text); max-width:100%; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+    .pc-folio-meta { font-size:0.6rem; color:var(--accent); font-weight:800; }
+    .pc-folio-actions { display:flex; gap:4px; width:100%; justify-content:center; }
+    .pc-folio-btn { flex:1; background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--text); border-radius:8px; padding:4px 2px; font-size:0.6rem; font-weight:700; text-align:center; }
+    .pc-folio-btn:hover { border-color:var(--accent); color:var(--accent); }
+    @media (min-width:1280px) { .pc-folio-dock { display:flex; } }
 
     /* Auto-Hiding Mobile Chrome */
     .bottom-nav, .sticky-chap-bar { transition:transform 0.26s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease; }
@@ -176,9 +235,9 @@
     html[data-theme="daylight"] .origin-alert, html[data-theme="parchment"] .origin-alert, html[data-theme="matcha"] .origin-alert, html[data-theme="eink"] .origin-alert { color:#78350f; background:rgba(245,158,11,0.16); }
     .origin-alert button { margin-left:auto; flex-shrink:0; background:#f59e0b; color:#0b101a; border:none; border-radius:8px; padding:5px 9px; font-size:0.68rem; font-weight:800; }
 
-    .sticky-chap-bar { position:fixed; top:2.5px; left:0; right:0; z-index:75; display:none; align-items:center; justify-content:space-between; gap:8px; background:var(--nav-bg); backdrop-filter:blur(12px); border-bottom:1px solid var(--border-strong); padding:8px 14px; box-shadow:0 8px 20px rgba(0,0,0,0.32); }
+    .sticky-chap-bar { position:fixed; top:2.5px; left:0; right:0; z-index:75; display:none; align-items:center; justify-content:space-between; gap:10px; background:var(--nav-bg); backdrop-filter:blur(14px); border-bottom:1px solid var(--border-strong); padding:7px 13px; box-shadow:0 8px 22px rgba(0,0,0,0.34); }
     .sticky-chap-bar.show { display:flex; }
-    @media (min-width:960px) { .sticky-chap-bar { left:var(--rail-w); padding:9px 28px; } }
+    @media (min-width:960px) { .sticky-chap-bar { left:var(--rail-w); padding:8px 28px; } }
     body.zen-mode .sticky-chap-bar { left:0 !important; }
     .scb-meta { min-width:0; flex:1; }
     .scb-title { font-family:var(--display-font); font-size:0.84rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text); }
@@ -399,13 +458,14 @@
     .auto-toggle-btn { flex-shrink:0; background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:4px 9px; border-radius:8px; font-size:0.65rem; font-weight:800; }
     .auto-toggle-btn.active { border-color:var(--success); color:var(--success); background:rgba(34,197,94,0.12); }
 
-    /* Deck Header */
-    .deck-header { display:flex; flex-direction:column; align-items:stretch; margin:16px 0 9px; gap:9px; }
-    .deck-title-wrap { width:100%; min-width:0; }
-    .deck-book-name { font-family:var(--display-font); font-size:1.18rem; font-weight:800; line-height:1.3; overflow-wrap:break-word; }
+    /* Unified Book Deck Header w/ Pinned Animated Cover */
+    .deck-header { display:flex; flex-direction:column; align-items:stretch; margin:16px 0 9px; gap:10px; }
+    .deck-hero-row { display:flex; align-items:flex-start; gap:13px; width:100%; }
+    .deck-title-wrap { width:100%; min-width:0; flex:1; }
+    .deck-book-name { font-family:var(--display-font); font-size:1.18rem; font-weight:800; line-height:1.28; overflow-wrap:break-word; }
     .deck-sub-badge { font-size:0.66rem; color:var(--accent); margin-top:2px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; }
     .deck-actions { display:flex; gap:5px; align-items:center; flex-wrap:wrap; width:100%; }
-    @media (min-width:760px) { .deck-header { flex-direction:row; justify-content:space-between; align-items:center; } .deck-title-wrap { width:auto; min-width:220px; flex:1; } .deck-actions { width:auto; justify-content:flex-end; flex-shrink:0; } }
+    @media (min-width:760px) { .deck-header { flex-direction:row; justify-content:space-between; align-items:center; } .deck-hero-row { width:auto; flex:1; } .deck-actions { width:auto; justify-content:flex-end; flex-shrink:0; } }
     .mini-action { background:var(--surface); border:1px solid var(--border-strong); color:var(--accent); padding:6px 9px; border-radius:10px; font-size:0.68rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
     .mini-action:hover { background:var(--surface-hi); border-color:var(--accent); }
     .mini-action.solid { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:800; }
@@ -430,7 +490,7 @@
     .depth-action-btn.has-cache .depth-cached-dot { display:inline-block; }
     .depth-hint-line { font-size:0.64rem; color:var(--muted); text-align:center; margin-bottom:7px; }
 
-    /* CASES & STORIES TAB (Smooth Accordion Spoiler Reveal!) */
+    /* CASES & STORIES TAB */
     .case-toolbar { display:flex; flex-direction:column; gap:7px; margin-bottom:11px; background:var(--surface); border:1px solid var(--border-strong); border-radius:14px; padding:10px 12px; }
     .case-filter-row { display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; align-items:center; }
     .case-filter-row::-webkit-scrollbar { display:none; }
@@ -470,7 +530,7 @@
     .diagram-box svg { max-width:100%; height:auto; display:block; margin:0 auto; }
     .diag-draw { stroke-dasharray:420; stroke-dashoffset:420; animation:drawLine 0.85s ease forwards; }
 
-    /* FIXED DENSITY BAR (Skim | Standard | Spotlight w/ Tap-to-Spotlight!) */
+    /* Density Bar (Skim | Standard | Spotlight w/ Tap-to-Spotlight) */
     .density-bar { display:inline-flex; gap:3px; background:var(--surface-inset); border:1px solid var(--border-strong); padding:2px; border-radius:9px; }
     .density-btn { background:transparent; border:none; color:var(--muted); padding:4px 9px; border-radius:7px; font-size:0.65rem; font-weight:800; }
     .density-btn.active { background:var(--accent); color:var(--on-accent); }
@@ -565,7 +625,6 @@
     .try-today-btn { background:rgba(34,197,94,0.16); border:1px solid rgba(34,197,94,0.5); color:var(--success); border-radius:8px; padding:2px 8px; font-size:0.62rem; font-weight:800; margin-left:6px; white-space:nowrap; }
     .try-today-btn:hover { background:var(--success); color:#052e16; }
 
-    /* Balanced 68ch Reading Measure Inside Exhaustive Chapters */
     .chapter-body { font-family:var(--read-font); font-size:var(--read-size); line-height:var(--read-lh); color:var(--text-body); max-width:68ch; }
     .chapter-body > p.tts-para:first-child::first-letter { font-family:var(--active-font); font-size:2.55rem; font-weight:800; float:left; line-height:0.86; padding-right:8px; padding-top:4px; color:var(--accent); }
 
@@ -638,7 +697,7 @@
     .summary-view { display:none; }
     .summary-back-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:11px; flex-wrap:wrap; }
     .summary-hero { background:var(--surface); border:1px solid var(--border-strong); border-top:2px solid var(--accent); border-radius:var(--radius-lg); padding:16px; margin-bottom:11px; display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; box-shadow:inset 0 1px 0 rgba(255,255,255,0.04); }
-    .summary-hero-cover { width:68px; height:94px; }
+    .summary-hero-cover { width:72px; height:100px; }
     .summary-hero-meta { flex:1; min-width:200px; }
     .summary-kicker { font-size:0.63rem; text-transform:uppercase; letter-spacing:0.11em; color:var(--accent); font-weight:800; margin-bottom:4px; }
     .summary-book-title { font-family:var(--active-font); font-size:1.28rem; font-weight:800; line-height:1.24; }
@@ -865,10 +924,12 @@
   <!-- ===== END OF PART 1 OF 5 (Reply "Part 2" to continue) ===== -->
 <div id="readProgressThread" class="read-progress-thread" aria-hidden="true"></div>
 <button type="button" id="zenExitFab" class="zen-exit-fab">✕ Exit Zen</button>
+<button type="button" id="returnSpotPill" class="return-spot-pill">↩ Back to spot</button>
 <div id="sparkLayer" class="spark-layer"></div>
 
-<!-- Sticky Mini-Header for Long Exhaustive Reads -->
+<!-- Sticky Mini-Header with Docked Animated Cover -->
 <div id="stickyChapBar" class="sticky-chap-bar">
+  <button type="button" id="scbCoverDock" class="scb-cover-dock" title="Tap to jump to top / flip cover" aria-label="Pinned book cover"></button>
   <div class="scb-meta">
     <div id="scbTitle" class="scb-title">Book Title</div>
     <div id="scbSub" class="scb-sub">Ch 1 / 10</div>
@@ -879,6 +940,32 @@
     <button type="button" id="scbTopBtn" class="mp-btn">↑ Top</button>
   </div>
 </div>
+
+<!-- Desktop Pinned Folio Dock (Wide Screens) -->
+<aside id="pcFolioDock" class="pc-folio-dock" aria-label="Pinned book folio">
+  <button type="button" id="folioPinCover" class="pinned-cover-card" data-depth="spark" title="Tap to flip cover">
+    <svg class="pin-ring-svg" viewBox="0 0 100 136" preserveAspectRatio="none">
+      <rect class="pin-ring-fg" id="folioRingRect" x="2" y="2" width="96" height="132" rx="11" stroke-dasharray="456" stroke-dashoffset="456"/>
+    </svg>
+    <div class="pin-flip-inner">
+      <div class="pin-face pin-front"><div id="folioCoverSvg" style="width:100%;height:100%;"></div><div class="pin-sheen"></div></div>
+      <div class="pin-face pin-back">
+        <div class="pin-back-sub">Progress</div>
+        <div class="pin-back-pct" id="folioBackPct">0%</div>
+        <div class="pin-back-rate" id="folioBackRate">Unrated</div>
+        <div class="pin-back-sub" id="folioBackShelf">No Shelf</div>
+        <div class="pin-back-hint">Tap to flip</div>
+      </div>
+    </div>
+  </button>
+  <div id="folioBookTitle" class="pc-folio-title">Book Title</div>
+  <div id="folioMeta" class="pc-folio-meta">Spark • 0%</div>
+  <div class="pc-folio-actions">
+    <button type="button" class="pc-folio-btn" id="folioAskBtn">Ask</button>
+    <button type="button" class="pc-folio-btn" id="folioExpBtn">Export</button>
+    <button type="button" class="pc-folio-btn" id="folioNoteBtn">Notes</button>
+  </div>
+</aside>
 
 <div class="app-shell">
   <!-- PC Desktop Left Rail -->
@@ -972,7 +1059,7 @@
             </div>
           </div>
 
-          <!-- Collapsible Resurfaced Gem Drawer (Smooth Height Accordion) -->
+          <!-- Collapsible Resurfaced Gem Drawer -->
           <div id="dash_gem" class="dash-panel">
             <div class="gem-collapse-box" id="gemCollapseBox">
               <button type="button" class="gem-toggle-header" id="gemToggleBtn" aria-expanded="false">
@@ -1080,25 +1167,42 @@
           <button type="button" id="moreResultsBtn" class="secondary-btn" style="width:100%;margin-top:11px;display:none;">More Results (+10)</button>
         </div>
 
-        <!-- Book Deck / Exhaustive / Cheat Sheet / Cases & Stories -->
-        <div id="deckSection" style="display:none;">
+        <!-- Book Deck w/ Ambient Color Bleed & Pinned 3D Flip Cover -->
+        <div id="deckSection" class="book-bleed-wrap" style="display:none;">
           <div class="deck-header">
-            <div class="deck-title-wrap">
-              <div id="deckBookTitle" class="deck-book-name">Insights</div>
-              <div id="deckDepthBadge" class="deck-sub-badge">Spark · 8 Cards</div>
-              <div class="shelf-row">
-                <select id="deckShelfStatusSel" class="clean-select" style="width:auto;padding:4px 8px;font-size:0.68rem;">
-                  <option value="">Shelf: None</option>
-                  <option value="want">Want to Read</option>
-                  <option value="reading">Reading</option>
-                  <option value="finished">Finished</option>
-                  <option value="lifechanger">Life-Changer ★</option>
-                </select>
-                <select id="deckCustomShelfSel" class="clean-select" style="width:auto;padding:4px 8px;font-size:0.68rem;">
-                  <option value="">+ Collection</option>
-                </select>
-                <div class="star-row" id="deckRatingStars">
-                  <button type="button" class="star-btn" data-star="1">★</button><button type="button" class="star-btn" data-star="2">★</button><button type="button" class="star-btn" data-star="3">★</button><button type="button" class="star-btn" data-star="4">★</button><button type="button" class="star-btn" data-star="5">★</button>
+            <div class="deck-hero-row">
+              <button type="button" id="discPinCover" class="pinned-cover-card hero-pin" data-depth="spark" title="Tap to flip cover for stats">
+                <svg class="pin-ring-svg" viewBox="0 0 100 136" preserveAspectRatio="none">
+                  <rect class="pin-ring-fg" id="discPinRing" x="2" y="2" width="96" height="132" rx="11" stroke-dasharray="456" stroke-dashoffset="456"/>
+                </svg>
+                <div class="pin-flip-inner">
+                  <div class="pin-face pin-front"><div id="discPinCoverSvg" style="width:100%;height:100%;"></div><div class="pin-sheen"></div></div>
+                  <div class="pin-face pin-back">
+                    <div class="pin-back-sub">Progress</div>
+                    <div class="pin-back-pct" id="discPinBackPct">0%</div>
+                    <div class="pin-back-rate" id="discPinBackRate">Unrated</div>
+                    <div class="pin-back-sub" id="discPinBackShelf">No Shelf</div>
+                    <div class="pin-back-hint">Tap to flip</div>
+                  </div>
+                </div>
+              </button>
+              <div class="deck-title-wrap">
+                <div id="deckBookTitle" class="deck-book-name">Insights</div>
+                <div id="deckDepthBadge" class="deck-sub-badge">Spark · 8 Cards</div>
+                <div class="shelf-row">
+                  <select id="deckShelfStatusSel" class="clean-select" style="width:auto;padding:4px 8px;font-size:0.68rem;">
+                    <option value="">Shelf: None</option>
+                    <option value="want">Want to Read</option>
+                    <option value="reading">Reading</option>
+                    <option value="finished">Finished</option>
+                    <option value="lifechanger">Life-Changer ★</option>
+                  </select>
+                  <select id="deckCustomShelfSel" class="clean-select" style="width:auto;padding:4px 8px;font-size:0.68rem;">
+                    <option value="">+ Collection</option>
+                  </select>
+                  <div class="star-row" id="deckRatingStars">
+                    <button type="button" class="star-btn" data-star="1">★</button><button type="button" class="star-btn" data-star="2">★</button><button type="button" class="star-btn" data-star="3">★</button><button type="button" class="star-btn" data-star="4">★</button><button type="button" class="star-btn" data-star="5">★</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1128,7 +1232,7 @@
             <div id="discLineageGrid" class="lineage-grid"></div>
           </div>
 
-          <!-- 5-Depth Bar: Spark | Blueprint | Exhaustive | Cheat Sheet | Cases & Stories -->
+          <!-- 5-Depth Bar -->
           <div class="depth-regen-bar" id="discoverDepthBar">
             <button type="button" class="depth-action-btn active" data-depth="spark"><div class="depth-action-top"><span class="depth-cached-dot"></span><span>Spark</span></div><div class="depth-action-sub">8 catchy cards</div></button>
             <button type="button" class="depth-action-btn" data-depth="blueprint"><div class="depth-action-top"><span class="depth-cached-dot"></span><span>Blueprint</span></div><div class="depth-action-sub">10 action cards</div></button>
@@ -1136,7 +1240,7 @@
             <button type="button" class="depth-action-btn" data-depth="cheatsheet"><div class="depth-action-top"><span class="depth-cached-dot"></span><span>Cheat Sheet</span></div><div class="depth-action-sub">1-page summary</div></button>
             <button type="button" class="depth-action-btn" data-depth="cases"><div class="depth-action-top"><span class="depth-cached-dot"></span><span>Cases</span></div><div class="depth-action-sub">Stories &amp; studies</div></button>
           </div>
-          <div id="discoverDepthHint" class="depth-hint-line">4-Beat Mirror First • Tap active mode or ↻ New for a fresh set</div>
+          <div id="discoverDepthHint" class="depth-hint-line">4-Beat Mirror First • Tap cover to flip • Tap active mode or ↻ New for fresh</div>
 
           <div id="discoverDeckWrap">
             <div id="deckWaveBar" class="deck-wave-bar"></div>
@@ -1164,7 +1268,7 @@
 
           <div id="discoverCheatWrap" style="display:none;"><div id="discCheatContent"></div></div>
 
-          <!-- Dedicated Cases & Stories (Example-Only Exhaustive Summary) -->
+          <!-- Dedicated Cases & Stories -->
           <div id="discoverCasesWrap" style="display:none;">
             <div class="case-toolbar">
               <div class="case-filter-row" id="caseFilterRow">
@@ -1232,7 +1336,7 @@
           <button type="button" id="loadMore20Btn" class="secondary-btn" style="width:100%;margin-top:12px;display:none;">Load Next 20 Books</button>
         </div>
 
-        <div id="summaryView" class="summary-view">
+        <div id="summaryView" class="summary-view book-bleed-wrap">
           <div class="summary-back-row">
             <button type="button" id="backToGenreListBtn" class="pill-btn">← Back to 200 Books</button>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
@@ -1259,7 +1363,21 @@
             <div id="summaryLineageGrid" class="lineage-grid"></div>
           </div>
           <div class="summary-hero">
-            <div class="proc-cover hero-cover summary-hero-cover" id="summaryHeroCover"></div>
+            <button type="button" id="sumPinCover" class="pinned-cover-card hero-pin" data-depth="exhaustive" title="Tap to flip cover for stats">
+              <svg class="pin-ring-svg" viewBox="0 0 100 136" preserveAspectRatio="none">
+                <rect class="pin-ring-fg" id="sumPinRing" x="2" y="2" width="96" height="132" rx="11" stroke-dasharray="456" stroke-dashoffset="456"/>
+              </svg>
+              <div class="pin-flip-inner">
+                <div class="pin-face pin-front"><div id="summaryHeroCover" style="width:100%;height:100%;"></div><div class="pin-sheen"></div></div>
+                <div class="pin-face pin-back">
+                  <div class="pin-back-sub">Progress</div>
+                  <div class="pin-back-pct" id="sumPinBackPct">0%</div>
+                  <div class="pin-back-rate" id="sumPinBackRate">Unrated</div>
+                  <div class="pin-back-sub" id="sumPinBackShelf">Genre</div>
+                  <div class="pin-back-hint">Tap to flip</div>
+                </div>
+              </div>
+            </button>
             <div class="summary-hero-meta">
               <div class="summary-kicker" id="summaryGenreKicker">Chapter-Wise Exhaustive Summary</div>
               <div class="summary-book-title" id="summaryBookTitle">Book Title</div>
@@ -1340,7 +1458,6 @@
           </div>
         </div>
 
-        <!-- 200 Guided Non-Repeating Tracks -->
         <div id="lab_tracks" class="lab-panel">
           <div class="lab-card">
             <h3>200 Guided Multi-Book Tracks</h3>
@@ -1359,30 +1476,17 @@
               </div>
               <div class="tracks-filter-drawer" id="trackFilterDrawer">
                 <div class="form-grid-3" style="margin-bottom:0;">
-                  <div>
-                    <label class="field-lbl">Domain</label>
-                    <select id="trackDomainFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;"></select>
-                  </div>
+                  <div><label class="field-lbl">Domain</label><select id="trackDomainFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;"></select></div>
                   <div>
                     <label class="field-lbl">Mastery Level</label>
                     <select id="trackMasteryFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;">
-                      <option value="all">All Levels</option>
-                      <option value="Beginner">Beginner</option>
-                      <option value="Intermediate">Intermediate</option>
-                      <option value="Advanced">Advanced</option>
-                      <option value="Mastery">Mastery</option>
+                      <option value="all">All Levels</option><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option><option value="Mastery">Mastery</option>
                     </select>
                   </div>
                   <div>
                     <label class="field-lbl">Time Period</label>
                     <select id="trackDurationFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;">
-                      <option value="all">All Durations</option>
-                      <option value="3">3-Day Sprint</option>
-                      <option value="5">5-Day Reset</option>
-                      <option value="7">7-Day Deep Dive</option>
-                      <option value="14">14-Day Intensive</option>
-                      <option value="21">21-Day Habit Arc</option>
-                      <option value="30">30-Day Mastery</option>
+                      <option value="all">All Durations</option><option value="3">3-Day Sprint</option><option value="5">5-Day Reset</option><option value="7">7-Day Deep Dive</option><option value="14">14-Day Intensive</option><option value="21">21-Day Habit Arc</option><option value="30">30-Day Mastery</option>
                     </select>
                   </div>
                 </div>
@@ -1563,11 +1667,7 @@
             <div class="sprint-clock" id="sprintClock">05:00</div>
             <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:10px 0;">
               <select id="sprintAmbientSel" class="clean-select" style="width:auto;padding:8px 10px;">
-                <option value="off">Ambient: Off</option>
-                <option value="rain">Soft Rain</option>
-                <option value="brown">Brown Noise</option>
-                <option value="library">Library Hum</option>
-                <option value="drone">Ambient Drone</option>
+                <option value="off">Ambient: Off</option><option value="rain">Soft Rain</option><option value="brown">Brown Noise</option><option value="library">Library Hum</option><option value="drone">Ambient Drone</option>
               </select>
               <button type="button" id="sprintStartBtn" class="primary-btn">Start Sprint</button>
               <button type="button" id="sprintResetBtn" class="secondary-btn">Reset</button>
@@ -1692,20 +1792,13 @@
             <div>
               <label class="field-lbl">PDF Layout Style</label>
               <select id="profilePdfStyleSelect" class="clean-select">
-                <option value="classic">Classic Editorial</option>
-                <option value="magazine">Two-Tone Magazine Cover</option>
-                <option value="swiss">Swiss Editorial Grid</option>
-                <option value="executive">Executive Brief (TL;DR)</option>
-                <option value="cornell">Cornell Study Sheet</option>
-                <option value="print">Kindle / Print-Safe (White)</option>
+                <option value="classic">Classic Editorial</option><option value="magazine">Two-Tone Magazine Cover</option><option value="swiss">Swiss Editorial Grid</option><option value="executive">Executive Brief (TL;DR)</option><option value="cornell">Cornell Study Sheet</option><option value="print">Kindle / Print-Safe (White)</option>
               </select>
             </div>
             <div>
               <label class="field-lbl">PDF Cover Border</label>
               <select id="pdfBorderSelect" class="clean-select">
-                <option value="classic">Classic Line (Unlocked)</option>
-                <option value="double">Double Frame (100 XP)</option>
-                <option value="corners">Editorial Corners (250 XP)</option>
+                <option value="classic">Classic Line (Unlocked)</option><option value="double">Double Frame (100 XP)</option><option value="corners">Editorial Corners (250 XP)</option>
               </select>
             </div>
           </div>
@@ -1792,11 +1885,7 @@
   </div>
   <div class="mp-ambient-row" id="mpAmbientRow">
     <select id="mpAmbientSelect" class="clean-select" style="width:auto;padding:3px 7px;font-size:0.65rem;">
-      <option value="off">Off</option>
-      <option value="rain">Soft Rain</option>
-      <option value="brown">Brown Noise</option>
-      <option value="library">Library Hum</option>
-      <option value="drone">Ambient Drone</option>
+      <option value="off">Off</option><option value="rain">Soft Rain</option><option value="brown">Brown Noise</option><option value="library">Library Hum</option><option value="drone">Ambient Drone</option>
     </select>
     <input type="range" id="mpAmbientVol" min="0" max="1" step="0.05" value="0.25" style="flex:1;accent-color:var(--accent);height:4px;padding:0;border:none;background:transparent;" aria-label="Ambient volume" />
   </div>
@@ -1813,12 +1902,7 @@
       <div>
         <label class="field-lbl">PDF Layout Style</label>
         <select id="hubPdfStyleSelect" class="clean-select">
-          <option value="classic">Classic Editorial</option>
-          <option value="magazine">Two-Tone Magazine Cover</option>
-          <option value="swiss">Swiss Editorial Grid</option>
-          <option value="executive">Executive Brief (TL;DR)</option>
-          <option value="cornell">Cornell Study Sheet</option>
-          <option value="print">Kindle / Print-Safe (White)</option>
+          <option value="classic">Classic Editorial</option><option value="magazine">Two-Tone Magazine Cover</option><option value="swiss">Swiss Editorial Grid</option><option value="executive">Executive Brief (TL;DR)</option><option value="cornell">Cornell Study Sheet</option><option value="print">Kindle / Print-Safe (White)</option>
         </select>
       </div>
       <div style="display:flex;align-items:flex-end;padding-bottom:8px;">
@@ -1912,7 +1996,7 @@
 <div id="manualModal" class="modal">
   <div class="modal-box">
     <h3>MindLib User Manual</h3>
-    <input type="text" id="manualSearchInput" placeholder="Search guide (e.g. cases, epub, tracks, density, dark pdf)..." style="margin-bottom:10px;" />
+    <input type="text" id="manualSearchInput" placeholder="Search guide (e.g. cases, pinned cover, epub, tracks, density)..." style="margin-bottom:10px;" />
     <div id="manualContentList" style="max-height:58vh;overflow-y:auto;"></div>
     <button type="button" id="manualCloseBtn" class="pill-btn" style="width:100%;margin-top:10px;justify-content:center;">Close</button>
   </div>
@@ -2070,6 +2154,7 @@
   var MAX_SUMMARY_CACHES = 30;
   var MAX_GENRE_CACHES = 18;
   var RING_CIRC = 188.5;
+  var PIN_RING_PERIM = 456;
   var EXPORT_SAMPLE_RATE = 24000;
   var SPEED_STEPS = [0.85, 1, 1.25, 1.5];
   var SLEEP_MODES = ['off', '10', '20', 'end'];
@@ -2274,7 +2359,6 @@
   var TRACK_DURATIONS = [3, 5, 7, 14, 21, 30];
   var TRACK_ANGLES = ['Foundations', 'Field Drills', 'Contrarian Lens', 'Decision Rules', 'Case Studies', 'Systems Reset', 'Pressure Tests', 'Synthesis Arc', 'Habit Locks', 'Mastery Loop'];
 
-  // Guarantees ZERO repeated books inside ANY single track (even 30-day tracks!)
   function build200GuidedTracks() {
     var tracks = [], idx = 0;
     for (var d = 0; d < TRACK_DOMAINS.length && tracks.length < 200; d++) {
@@ -2319,18 +2403,17 @@
 
   var TOUR_SLIDES = [
     { emoji:'🧭', title:'1. Pick a Mood, Pack, or Genre', body:'Choose a Focus Area for 10 popular books, browse 30 themed Genres (Top 200 each), or launch a 5-minute Situation Sprint.' },
-    { emoji:'📖', title:'2. Exhaustive + Cases & Stories', body:'Read chapters with Backbone, Logic Bridges, self-drawing SVG Diagrams & Skim/Spotlight density — or open Cases for story-only summaries with spoiler reveals.' },
+    { emoji:'📖', title:'2. Pinned Live Cover & 5 Depths', body:'Every opened book pins an animated, tap-to-flip 3D cover with a progress ring that pulses with audio narration. Read Spark, Blueprint, Exhaustive, Cheat Sheet, or Cases & Stories.' },
     { emoji:'📘', title:'3. 200 Unique Tracks & True Dark Exports', body:'Work through 200 non-repeating Guided Tracks and export true dark or light PDFs, EPUB ebooks, 9:16 Carousels, and seamless Audio .wav files.' }
   ];
 
   var MANUAL_SECTIONS = [
-    { title:'Quick Start (First 2 Minutes)', body:'Pick a Mood card for 10 popular books, take the 5-question Book Match Quiz, or open Today → Sprints for a 5-card cross-book problem playbook.' },
+    { title:'Pinned Animated Book Cover (Hero, Sticky & PC Folio)', body:'When a book opens, its animated cover sits in the hero with a 2px progress ring and ambient color bleed. Tap it to flip in 3D for completion %, rating, and shelf status. On scroll, it docks inside the top sticky bar on mobile and inside the floating side Folio on wide PC screens.' },
     { title:'5 Summary Depths (Including Cases & Stories)', body:'• Spark: 8 crisp 4-beat catchy cards.\n• Blueprint: 10 deeper action cards.\n• Exhaustive: Chapter-by-chapter monograph with Core Argument Backbone, Logic Bridges, Common Misapplications, self-drawing Diagrams, Steelman Counter-Argument & 3-Question Audit.\n• Cheat Sheet: 1-page Thesis, Formula, Golden Rules & Myths Broken.\n• Cases: Example-only exhaustive summary with vertical timeline spine, category filters, evidence tags & Predict-the-Outcome spoiler toggle.' },
     { title:'Density Bar (Skim | Standard | Spotlight)', body:'Inside Exhaustive chapters, Skim collapses filler lines so only Golden Lines, Moves, and bullet takeaways stand out. Spotlight softens all paragraphs until hovered or tapped on mobile/tablet.' },
     { title:'True Dark & Light Export Palettes (PDF, EPUB, JPG)', body:'In ⤓ Export or Profile, pick any of 8 palettes marked DARK or LIGHT. Dark palettes paint real dark PDF pages, matching EPUB styles, and 9:16 Carousels. Print-Safe forces pure white ink-friendly pages.' },
     { title:'200 Non-Repeating Guided Tracks', body:'Open Lab → Tracks (200) to search, filter by Domain, Mastery (Beginner → Mastery), Duration (3d–30d), or Started status, and sort by Recommended, Shortest, Longest, Progress, or A–Z. Every single track has ZERO internal book repeats.' },
-    { title:'Animated Covers & PC Performance', body:'Book covers feature subtle domain-mapped live animations (orbits, ripples, bars, arches, grid drift). Toggle Reduced Effects inside Profile → Reading Comfort if you prefer zero motion on older PCs.' },
-    { title:'Keyboard Shortcuts (PC)', body:'Ctrl+K (Quick Jump) · ← / → (Flip cards) · Space (Play/Pause TTS) · S (Save) · Z (Zen Mode) · ? (User Manual) · Esc (Close).' }
+    { title:'PC Performance & Shortcuts', body:'Toggle Reduced Effects inside Profile → Reading Comfort if you prefer zero motion on older PCs. Shortcuts: Ctrl+K (Quick Jump) · ← / → (Flip cards) · Space (Play/Pause TTS) · S (Save) · Z (Zen Mode) · ? (User Manual) · Esc (Close).' }
   ];
 
   var MOODS = {
@@ -2393,16 +2476,9 @@
     items:{
       type:'OBJECT',
       properties:{
-        title:{type:'STRING'},
-        category:{type:'STRING'},
-        chapter_ref:{type:'STRING'},
-        evidence_tag:{type:'STRING'},
-        surprise_score:{type:'INTEGER'},
-        setup:{type:'STRING'},
-        turning_point:{type:'STRING'},
-        outcome:{type:'STRING'},
-        moral:{type:'STRING'},
-        mirror_case:{type:'STRING'}
+        title:{type:'STRING'}, category:{type:'STRING'}, chapter_ref:{type:'STRING'}, evidence_tag:{type:'STRING'},
+        surprise_score:{type:'INTEGER'}, setup:{type:'STRING'}, turning_point:{type:'STRING'}, outcome:{type:'STRING'},
+        moral:{type:'STRING'}, mirror_case:{type:'STRING'}
       },
       required:['title','category','setup','turning_point','outcome','moral']
     }
@@ -2534,6 +2610,7 @@
   var tracksFilterState = { q:'', domain:'all', mastery:'all', duration:'all', startedOnly:false, sort:'rec', limit:20 };
   var exportPrefsState = { paletteId: safeGet('mindlib_exp_palette')||'obsidian_brass', pdfStyle: safeGet('mindlib_pdf_style')||'classic', qr: true, scope:'discover' };
   var reducedFx = safeGet('mindlib_reduced_fx') === '1';
+  var returnScrollY = null, returnPillTimer = null, lastScbLabel = '';
 
   var ttsAudio = new Audio(), audioCache = new Map(), audioDecodeCtx = null, activeUtterance = null, ttsState = 'idle', ttsEngine = 'none', ttsMode = 'none', ttsSumScope = 'genre', ttsSummaryIdx = -1, ttsDebateIdx = -1, ttsCouncilIdx = -1, commuteQueue = [], commuteIdx = 0, activeSpeechId = 0, syncRafId = null, activeHostEl = null, activeTokens = [], activeVerbatim = '', activeCacheKey = '', lastActiveWordIdx = -1, userScrollPausedUntil = 0, suppressWordClickUntil = 0, prefetchInFlightKey = '', isScrubbingAudio = false;
   var currentSpeed = Number(safeGet('mindlib_tts_speed')||1)||1; if (SPEED_STEPS.indexOf(currentSpeed)===-1) currentSpeed = 1;
@@ -2571,7 +2648,54 @@
   function debateAudioCacheKey(id, i, v) { return 'deb_'+slugKey(id||'')+'_r'+i+'_'+v; }
   function councilAudioCacheKey(id, i, v) { return 'coun_'+slugKey(id||'')+'_s'+i+'_'+v; }
 
-  // --- IndexedDB v3 (Adds offline `cases` store) ---
+  // --- Ambient Book Color Bleed & Pinned Animated Cover Sync ---
+  function applyBookBleed(accentHex) {
+    var rgb = hexToRgb(accentHex || getThemeObj(currentThemeId).accent || '#38bdf8');
+    document.documentElement.style.setProperty('--book-bleed', 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.24)');
+  }
+  function setPinProgress(pct) {
+    var clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    var offset = (PIN_RING_PERIM * (1 - clamped / 100)).toFixed(1);
+    ['discPinRing','sumPinRing','folioRingRect'].forEach(function (id) { if ($(id)) $(id).setAttribute('stroke-dashoffset', offset); });
+    ['discPinBackPct','sumPinBackPct','folioBackPct'].forEach(function (id) { if ($(id)) $(id).textContent = Math.round(clamped) + '%'; });
+    document.documentElement.style.setProperty('--read-pct', (clamped / 100).toFixed(3));
+  }
+  function syncPinnedCoverUI(book, depthMode, accentHex) {
+    if (!book || !book.title) return;
+    var acc = accentHex || (book.genreId ? getGenreById(book.genreId).accent : (MOODS[currentMood]&&MOODS[currentMood].accent) || getThemeObj(currentThemeId).accent);
+    var svg = buildProceduralCoverSvg(book.title, book.author, acc, book.genreId);
+    applyBookBleed(acc);
+    var shelf = getBookShelfEntry(book);
+    var rateText = shelf.rating ? ('★'.repeat(shelf.rating)) : 'Unrated';
+    var shelfText = shelf.status ? shelf.status.toUpperCase() : (book.genreId ? getGenreById(book.genreId).name.split(' ')[0] : 'Discover');
+    var depth = depthMode || activeDiscoverDepth || 'spark';
+
+    if ($('discPinCoverSvg')) $('discPinCoverSvg').innerHTML = svg;
+    if ($('discPinCover')) $('discPinCover').setAttribute('data-depth', depth);
+    if ($('discPinBackRate')) $('discPinBackRate').textContent = rateText;
+    if ($('discPinBackShelf')) $('discPinBackShelf').textContent = shelfText;
+
+    if ($('summaryHeroCover')) $('summaryHeroCover').innerHTML = svg;
+    if ($('sumPinCover')) $('sumPinCover').setAttribute('data-depth', 'exhaustive');
+    if ($('sumPinBackRate')) $('sumPinBackRate').textContent = rateText;
+    if ($('sumPinBackShelf')) $('sumPinBackShelf').textContent = shelfText;
+
+    if ($('scbCoverDock')) $('scbCoverDock').innerHTML = svg;
+    if ($('folioCoverSvg')) $('folioCoverSvg').innerHTML = svg;
+    if ($('folioPinCover')) $('folioPinCover').setAttribute('data-depth', depth);
+    if ($('folioBookTitle')) $('folioBookTitle').textContent = book.title;
+    if ($('folioBackRate')) $('folioBackRate').textContent = rateText;
+    if ($('folioBackShelf')) $('folioBackShelf').textContent = shelfText;
+  }
+  function showReturnSpot(prevY) {
+    returnScrollY = prevY;
+    var pill = $('returnSpotPill'); if (!pill) return;
+    pill.classList.add('show');
+    clearTimeout(returnPillTimer);
+    returnPillTimer = setTimeout(function () { pill.classList.remove('show'); }, 8000);
+  }
+
+  // --- IndexedDB v3 ---
   var idbPromise = null;
   function idbOpen() {
     if (idbPromise) return idbPromise;
@@ -2634,7 +2758,7 @@
   function getShelfMap() { var o = safeParse(safeGet('mindlib_shelf'),{}); return (o&&typeof o==='object')?o:{}; }
   function bookNoteKey(b) { return slugKey((b&&(b.key||(b.title+'|'+(b.author||''))))||'unknown'); }
   function getBookShelfEntry(b) { return (b&&b.title)?(getShelfMap()[bookNoteKey(b)]||{status:'',rating:0,collections:[]}):{status:'',rating:0,collections:[]}; }
-  function setBookShelfStatus(b, st, rt) { if(!b||!b.title)return; var m=getShelfMap(), k=bookNoteKey(b), cur=m[k]||{title:b.title,author:b.author||'',status:'',rating:0,collections:[]}; if(typeof st==='string')cur.status=st; if(typeof rt==='number')cur.rating=rt; m[k]=cur; safeSet('mindlib_shelf',JSON.stringify(m)); syncDeckShelfUI(b); showToast('Shelf updated'); }
+  function setBookShelfStatus(b, st, rt) { if(!b||!b.title)return; var m=getShelfMap(), k=bookNoteKey(b), cur=m[k]||{title:b.title,author:b.author||'',status:'',rating:0,collections:[]}; if(typeof st==='string')cur.status=st; if(typeof rt==='number')cur.rating=rt; m[k]=cur; safeSet('mindlib_shelf',JSON.stringify(m)); syncDeckShelfUI(b); syncPinnedCoverUI(b, activeDiscoverDepth); showToast('Shelf updated'); }
   function getCustomShelves() { var a = safeParse(safeGet('mindlib_custom_shelves'),[]); return Array.isArray(a)?a:[]; }
   function saveCustomShelves(a) { safeSet('mindlib_custom_shelves',JSON.stringify(a.slice(0,20))); renderCustomShelvesUI(); }
   function addBookToCustomShelf(b, name) { if(!b||!name)return; var m=getShelfMap(), k=bookNoteKey(b), cur=m[k]||{title:b.title,author:b.author||'',status:'',rating:0,collections:[]}; if(!Array.isArray(cur.collections))cur.collections=[]; if(cur.collections.indexOf(name)===-1)cur.collections.push(name); m[k]=cur; safeSet('mindlib_shelf',JSON.stringify(m)); showToast('Added to "'+name+'"'); }
@@ -3096,7 +3220,7 @@
   function findTokenAtTime(tl, t) { var lo = 0, hi = tl.length - 1, ans = 0; while (lo <= hi) { var mid = (lo + hi) >> 1; if (tl[mid] && tl[mid].startSec <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
   function findTokenAtChar(tokens, ci) { var lo = 0, hi = tokens.length - 1, ans = 0; while (lo <= hi) { var mid = (lo + hi) >> 1; if (tokens[mid].charStart <= ci) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
   function findNextPlayableSummaryIdx(scope, fromIdx) { var items = getSumState(scope).items || []; for (var i = fromIdx; i < items.length; i++) if (items[i] && items[i].content && items[i].content.trim()) return i; return -1; }
-  function clearHostVisual(hostEl, tokensArr) { if (hostEl) { hostEl.classList.remove('tts-running','active-chapter','active-round'); hostEl.style.setProperty('--tts-energy','0'); hostEl.style.setProperty('--tts-progress','0%'); } if (tokensArr) tokensArr.forEach(function (t) { if (t.el) t.el.classList.remove('active','spoken','upcoming','near'); }); }
+  function clearHostVisual(hostEl, tokensArr) { if (hostEl) { hostEl.classList.remove('tts-running','active-chapter','active-round'); hostEl.style.setProperty('--tts-energy','0'); hostEl.style.setProperty('--tts-progress','0%'); } document.documentElement.style.setProperty('--tts-energy','0'); if (tokensArr) tokensArr.forEach(function (t) { if (t.el) t.el.classList.remove('active','spoken','upcoming','near'); }); }
   function cyclePlaybackSpeed() { haptic(); currentSpeed = SPEED_STEPS[(SPEED_STEPS.indexOf(currentSpeed) + 1) % SPEED_STEPS.length]; safeSet('mindlib_tts_speed', String(currentSpeed)); try { ttsAudio.playbackRate = currentSpeed; } catch (e) {} if ($('mpSpeedBtn')) $('mpSpeedBtn').textContent = currentSpeed + '×'; showToast('Speed: ' + currentSpeed + '×'); }
   function clearSleepTimer() { sleepMode = 'off'; sleepEndTs = 0; if (sleepTimerId) { clearTimeout(sleepTimerId); sleepTimerId = null; } if (sleepTickId) { clearInterval(sleepTickId); sleepTickId = null; } if ($('mpSleepBtn')) $('mpSleepBtn').textContent = 'Sleep: Off'; }
   function cycleSleepTimer() { haptic(); var next = SLEEP_MODES[(SLEEP_MODES.indexOf(sleepMode) + 1) % SLEEP_MODES.length]; clearSleepTimer(); sleepMode = next; if (next === '10' || next === '20') { var m = parseInt(next,10); sleepEndTs = Date.now() + m*60000; sleepTimerId = setTimeout(function () { stopAudio(false); showToast('Sleep timer ended 🌙'); }, m*60000); if ($('mpSleepBtn')) $('mpSleepBtn').textContent = 'Sleep: ' + m + 'm'; } else if (next === 'end') { if ($('mpSleepBtn')) $('mpSleepBtn').textContent = 'Sleep: End'; } }
@@ -3165,7 +3289,11 @@
       var pct = Math.max(0, Math.min(100, (t / dur) * 100));
       if (!isScrubbingAudio && scrub) scrub.value = pct.toFixed(1);
       if (ctEl) ctEl.textContent = formatTimeSec(t); if (dtEl) dtEl.textContent = formatTimeSec(dur);
-      if (host) { host.style.setProperty('--tts-progress', pct.toFixed(1) + '%'); var bins = entry.energyBins; host.style.setProperty('--tts-energy', ((bins && bins.length) ? bins[Math.min(bins.length - 1, Math.max(0, Math.floor(t * 20)))] : 0.5).toFixed(2)); }
+      var bins = entry.energyBins;
+      var eVal = ((bins && bins.length) ? bins[Math.min(bins.length - 1, Math.max(0, Math.floor(t * 20)))] : 0.5).toFixed(2);
+      // Pipe live TTS energy to both the active card AND root so the Pinned Cover pulses!
+      document.documentElement.style.setProperty('--tts-energy', eVal);
+      if (host) { host.style.setProperty('--tts-progress', pct.toFixed(1) + '%'); host.style.setProperty('--tts-energy', eVal); }
       syncRafId = requestAnimationFrame(tick);
     };
     syncRafId = requestAnimationFrame(tick);
@@ -3482,25 +3610,55 @@
     showToast('EPUB downloaded!');
   }
 
-  // --- Sticky Chapter Mini-Header, Auto-Hiding Chrome & 2.5px Progress Thread ---
+  // --- Sticky Chapter Bar, Progress Ring, Chapter Crossfade & PC Folio Dock ---
   var lastScrollY = 0;
   function updateStickyChapterBar() {
     var curY = window.scrollY || 0;
     var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var scrollPct = Math.min(100, Math.max(0, (curY / docH) * 100));
     var thread = $('readProgressThread');
-    if (thread) thread.style.width = Math.min(100, Math.max(0, (curY / docH) * 100)).toFixed(1) + '%';
+    if (thread) thread.style.width = scrollPct.toFixed(1) + '%';
 
     if (curY > 120 && curY > lastScrollY + 12) document.body.classList.add('chrome-hidden');
     else if (curY < lastScrollY - 10 || curY < 80) document.body.classList.remove('chrome-hidden');
     lastScrollY = curY;
 
-    var bar = $('stickyChapBar'); if (!bar) return;
-    var activeSum = (activeMainTab === 'genres' && $('summaryView').style.display === 'block') ? 'genre' : ((activeMainTab === 'discover' && activeDiscoverDepth === 'exhaustive') ? 'discover' : null);
+    var bar = $('stickyChapBar'), folio = $('pcFolioDock');
+    var activeSum = (activeMainTab === 'genres' && $('summaryView').style.display === 'block') ? 'genre' : ((activeMainTab === 'discover' && $('deckSection').style.display === 'block' && activeDiscoverDepth === 'exhaustive') ? 'discover' : null);
+    var onAnyBook = (activeMainTab === 'discover' && $('deckSection').style.display === 'block' && currentBook) || (activeMainTab === 'genres' && $('summaryView').style.display === 'block' && sumStates.genre.book);
+
+    // Update Pinned Cover Ring based on scroll (for Exhaustive/Cases) or card index (for Spark/Blueprint)
+    if (activeSum || (activeMainTab === 'discover' && activeDiscoverDepth === 'cases')) {
+      setPinProgress(scrollPct);
+    } else if (currentCards.length && (activeDiscoverDepth === 'spark' || activeDiscoverDepth === 'blueprint')) {
+      setPinProgress(((activeCardIndex + 1) / currentCards.length) * 100);
+    }
+
+    // Toggle Desktop Pinned Folio Dock on wide screens
+    if (folio) {
+      var showFolio = Boolean(onAnyBook && curY > 180 && !document.body.classList.contains('zen-mode'));
+      folio.classList.toggle('show', showFolio);
+      if (showFolio && $('folioMeta')) {
+        var metaDepth = activeMainTab === 'genres' ? 'Exhaustive' : (activeDiscoverDepth === 'cheatsheet' ? 'Cheat Sheet' : (activeDiscoverDepth.charAt(0).toUpperCase() + activeDiscoverDepth.slice(1)));
+        var metaPct = (activeSum || activeDiscoverDepth === 'cases') ? Math.round(scrollPct) : Math.round(((activeCardIndex + 1) / Math.max(1, currentCards.length)) * 100);
+        $('folioMeta').textContent = metaDepth + ' • ' + metaPct + '%';
+      }
+    }
+
+    if (!bar) return;
     if (!activeSum || curY < 260) { bar.classList.remove('show'); return; }
     var st = getSumState(activeSum); if (!st.book || !st.items.length) { bar.classList.remove('show'); return; }
     var curIdx = Math.max(0, ttsSummaryIdx), it = st.items[curIdx] || st.items[0];
     $('scbTitle').textContent = st.book.title;
-    $('scbSub').textContent = (it ? it.label : 'Summary') + ' • ' + (curIdx + 1) + '/' + st.items.length;
+    var nextLabel = (it ? it.label : 'Summary') + ' • ' + (curIdx + 1) + '/' + st.items.length;
+    var subEl = $('scbSub');
+    if (subEl && nextLabel !== lastScbLabel) {
+      lastScbLabel = nextLabel;
+      subEl.textContent = nextLabel;
+      subEl.classList.remove('swap');
+      void subEl.offsetWidth;
+      subEl.classList.add('swap');
+    }
     bar.classList.add('show'); updatePlayButtonsUI();
   }
 
@@ -3545,7 +3703,7 @@
     var sp = SITUATION_PACKS.find(function (x) { return x.id === packId; }); if (!sp) return; haptic(); stopAudio(false);
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
     var b = { key:'sit:'+sp.id, title:sp.title+' (Playbook)', author:sp.books, sourceUrl:'', genreId:'' }; currentBook = b; activeDiscoverDepth = 'spark'; activeLens = 'original'; activeBilingual = false; insightRound = 1;
-    $('deckBookTitle').textContent = b.title; $('deckSection').style.display = 'block'; showLoader('Building 5-card Situation Pack...');
+    $('deckBookTitle').textContent = b.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(b, 'spark', sp.accent); showLoader('Building 5-card Situation Pack...');
     try {
       var res = await callGeminiStructured(personalKey, 'Create a sharp 5-card sprint "' + sp.title + '" from: ' + sp.books + '.\n' + buildWriterSystemDirective(true) + '\nReturn EXACTLY 5 objects.', CARD_SCHEMA, true, true, showLoader);
       currentCards = res.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Playbook'), title:sanitizeCardTitle(c.title, sp.title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:String(c.voice_style||'').trim() }; }).filter(function (c) { return c.content; });
@@ -3631,7 +3789,7 @@
   }
   async function loadMoreDiscoverResults() { if (discoverLoading) return; discoverLoading = true; renderDiscoverResults(); try { var added = takeUniqueIntoList(lastSearchResults, discoverPool, 10); if (added < 10) { discoverOffset += 25; var extra = await fetchOpenLibraryPopular('subject:"'+discoverMoodSubject+'" language:eng', 25, discoverOffset, 'readinglog'); takeUniqueIntoList(lastSearchResults, shuffleArray(extra), 10 - added); } } finally { discoverLoading = false; renderDiscoverResults(); } }
 
-  // --- Discover 5-Depth Reader (Including Cases & Stories!) ---
+  // --- Discover 5-Depth Reader (Including Pinned Animated Cover & Cases & Stories!) ---
   function lensCacheKey(lensId) { return slugKey((currentBook?currentBook.title:'')+'_'+activeDiscoverDepth+'_w'+insightRound+'_c'+activeCardIndex+'_'+lensId); }
   function getActiveCardDisplay() { var base = currentCards[activeCardIndex]; if (!base) return { hook_tag:'', title:'', content:'', voice_style:'' }; if (activeLens === 'original') return base; var ov = currentLensMap[lensCacheKey(activeLens)]; return ov ? { hook_tag:base.hook_tag||'', title:ov.title, content:ov.content, voice_style:base.voice_style } : base; }
   async function switchCardLens(lensId) {
@@ -3669,7 +3827,7 @@
     try { var res = await callGeminiStructured(personalKey, 'Where does this idea from "'+bookTitle+'" fail or backfire? '+heading+' — '+String(body||'').slice(0,400)+'. Return JSON {title,content}.', LENS_SCHEMA, false, false); counterpointMap[ckKey] = { open:true, text:String(res.data.content||'').trim() }; targetEl.innerHTML = '<div class="counterpoint-box"><strong>⚠ Where This Fails — '+escapeHtml(res.data.title)+'</strong>'+escapeHtml(counterpointMap[ckKey].text)+'</div>'; } catch (e) { targetEl.innerHTML = ''; }
   }
 
-  // --- Dedicated Cases & Stories Renderer (Smooth Height Accordion Spoilers!) ---
+  // --- Dedicated Cases & Stories Renderer ---
   function getCaseIconSvg(cat) {
     if (cat === 'experiment') return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6M10 3v6.5L4.8 19a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>';
     if (cat === 'failure') return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>';
@@ -3710,7 +3868,7 @@
     }).join('');
   }
   async function openCasesTab(book, forceRegen) {
-    activeDiscoverDepth = 'cases'; $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; updateDiscoverDepthUI();
+    activeDiscoverDepth = 'cases'; $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, 'cases'); updateDiscoverDepthUI();
     var cached = forceRegen ? null : await getCasesCacheAsync(book);
     if (cached && cached.length) { currentCases = cached; $('discCasesStatus').textContent = 'Loaded offline • ' + cached.length + ' cases & stories.'; renderCasesList(); return; }
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
@@ -3744,6 +3902,7 @@
     $('discoverCasesWrap').style.display = activeDiscoverDepth === 'cases' ? 'block' : 'none';
     $('refreshWaveBtn').textContent = (activeDiscoverDepth === 'exhaustive' || activeDiscoverDepth === 'cheatsheet' || activeDiscoverDepth === 'cases') ? '↻ Regen' : '↻ New';
     $('deckDepthBadge').textContent = activeDiscoverDepth === 'exhaustive' ? ('Exhaustive · ' + (((sumStates.discover.data&&sumStates.discover.data.chapters)||[]).length||'Chapters')) : (activeDiscoverDepth === 'cheatsheet' ? 'Cheat Sheet · 1-Page' : (activeDiscoverDepth === 'cases' ? ('Cases & Stories · ' + currentCases.length) : ((activeDiscoverDepth==='blueprint'?'Blueprint':'Spark')+' · '+currentCards.length+' Cards · W'+insightRound)));
+    if (currentBook) syncPinnedCoverUI(currentBook, activeDiscoverDepth);
     syncNotesDrawerUI('discover', currentBook); syncDeckShelfUI(currentBook); updateStickyChapterBar();
   }
   function renderDeckWaveBar() { var bar = $('deckWaveBar'); if (!currentBook || activeDiscoverDepth === 'exhaustive' || activeDiscoverDepth === 'cheatsheet' || activeDiscoverDepth === 'cases') { bar.style.display = 'none'; return; } var waves = getBookDepthWaves(getProfile(), currentBook, activeDiscoverDepth); if (waves.length <= 1) { bar.style.display = 'none'; return; } bar.innerHTML = waves.map(function (w, wi) { return '<button type="button" class="deck-wave-pill'+(w.wave===insightRound?' active':'')+'" data-wpos="'+wi+'">W'+w.wave+' ('+w.cards.length+')</button>'; }).join(''); bar.style.display = 'flex'; }
@@ -3763,6 +3922,7 @@
     activeTokens = tok.tokens; activeVerbatim = tok.verbatim; lastActiveWordIdx = -1; userScrollPausedUntil = 0;
     recordViewedCard(currentBook, activeDiscoverDepth, insightRound, activeCardIndex, base);
     updateDiscoverDepthUI(); renderSegmentBar();
+    setPinProgress(((activeCardIndex + 1) / Math.max(1, currentCards.length)) * 100);
 
     var g2 = null, g1 = null;
     if (currentCards.length > 2) { g2 = document.createElement('div'); g2.className = 'ghost-card ghost-2'; stage.appendChild(g2); }
@@ -3838,6 +3998,7 @@
     insightRound = isRefresh ? (maxWave + 1) : (maxWave ? maxWave + 1 : 1);
     seenTitles = waves.reduce(function (acc, w) { return acc.concat((w.cards||[]).map(function (c) { return c.title; })); }, []);
     $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; $('discoverDeckWrap').style.display = 'none'; $('discoverExhaustiveWrap').style.display = 'none'; $('discoverCheatWrap').style.display = 'none'; $('discoverCasesWrap').style.display = 'none';
+    syncPinnedCoverUI(book, mode); setPinProgress(0);
     updateDiscoverDepthUI(); showLoader(mode === 'blueprint' ? 'Building Blueprint (1/2)...' : ('Distilling "'+book.title+'"...'));
     var promptBase = 'Analyze "' + book.title + '" by ' + book.author + ' (mood: "' + currentMood + '").\n' + buildWriterSystemDirective(true) + (seenTitles.length ? ('\nAvoid: ' + seenTitles.slice(-24).join(' | ')) : '');
     try {
@@ -3860,15 +4021,15 @@
     box.innerHTML = '<div class="cheat-grid"><div class="cheat-box full stagger-item"><div class="cheat-kicker">1-Sentence Thesis</div><div class="cheat-val" style="font-size:1.02rem;font-weight:800;color:var(--text);">'+escapeHtml(data.thesis)+'</div></div><div class="cheat-box full stagger-item" style="animation-delay:40ms"><div class="cheat-kicker">Core Formula</div><div class="cheat-val" style="color:var(--accent);font-weight:700;">'+escapeHtml(data.core_formula)+'</div></div><div class="cheat-box stagger-item" style="animation-delay:80ms"><div class="cheat-kicker">3 Golden Rules</div><div class="cheat-val">'+(data.golden_rules||[]).map(function (r) { return '• '+escapeHtml(r); }).join('\n')+'</div></div><div class="cheat-box stagger-item" style="animation-delay:120ms"><div class="cheat-kicker">Myths Broken</div><div class="cheat-val">'+(data.myths_broken||[]).map(function (m) { return '✕ '+escapeHtml(m); }).join('\n')+'</div></div><div class="cheat-box stagger-item" style="animation-delay:160ms"><div class="cheat-kicker">Best Paired Book</div><div class="cheat-val">'+escapeHtml(data.best_paired)+'</div></div><div class="cheat-box stagger-item" style="animation-delay:200ms"><div class="cheat-kicker">Skip If...</div><div class="cheat-val">'+escapeHtml(data.skip_if)+'</div></div></div>';
   }
   async function openCheatSheet(book, forceRegen) {
-    activeDiscoverDepth = 'cheatsheet'; $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; updateDiscoverDepthUI();
+    activeDiscoverDepth = 'cheatsheet'; $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, 'cheatsheet'); updateDiscoverDepthUI();
     var cached = forceRegen ? null : await getCheatCacheAsync(book); if (cached) { renderCheatSheet(book, cached); return; }
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
     $('discCheatContent').innerHTML = '<div class="skel-card show"><div class="skel-line title"></div><div class="skel-line"></div><div class="skel-line quote"></div></div>';
     try { var res = await callGeminiStructured(personalKey, '1-page Cheat Sheet for "'+book.title+'" by '+book.author+'. Return JSON {thesis,core_formula,golden_rules[],myths_broken[],best_paired,skip_if}.', CHEAT_SCHEMA, false, false); saveCheatCache(book, res.data); renderCheatSheet(book, res.data); awardXp(10, 'Cheat Sheet ready (+10 XP)'); } catch (e) { $('discCheatContent').innerHTML = '<div class="empty-state"><div class="empty-state-title">Could not build Cheat Sheet</div></div>'; }
   }
-  function openDiscoverCardsWave(book, depthMode, wavePos) { stopAudio(false); activeLens = 'original'; activeBilingual = false; var mode = depthMode === 'blueprint' ? 'blueprint' : 'spark', waves = getBookDepthWaves(getProfile(), book, mode); if (!waves.length) { generateDiscoverCards(book, mode, false); return; } var wRec = waves[(typeof wavePos === 'number' && waves[wavePos]) ? wavePos : waves.length - 1]; currentBook = book; activeDiscoverDepth = mode; currentCards = wRec.cards.slice(); insightRound = wRec.wave || 1; activeCardIndex = Math.min(wRec.lastCardIdx||0, currentCards.length - 1); $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncVoiceUI(); renderDeckWaveBar(); renderActiveCard(false); $('deckSection').scrollIntoView({ behavior:'smooth' }); }
-  function switchDiscoverDepth(depth, forceFresh) { if (!currentBook) return; haptic(); stopAudio(false); activeLens = 'original'; activeBilingual = false; if (depth === 'cases') { openCasesTab(currentBook, Boolean(forceFresh)); return; } if (depth === 'cheatsheet') { openCheatSheet(currentBook, Boolean(forceFresh)); return; } if (depth === 'exhaustive') { activeDiscoverDepth = 'exhaustive'; $('deckBookTitle').textContent = currentBook.title; $('deckSection').style.display = 'block'; updateDiscoverDepthUI(); openSummaryForScope('discover', currentBook, Boolean(forceFresh)); return; } if (!forceFresh && getBookDepthWaves(getProfile(), currentBook, depth).length) openDiscoverCardsWave(currentBook, depth); else generateDiscoverCards(currentBook, depth, Boolean(forceFresh)); }
-  function openDiscoverBook(book) { stopAudio(false); currentBook = book; var p = getProfile(), idx = findHistoryIndex(p, book); if (idx !== -1) { var h = p.history[idx]; if (h.lastDepth === 'exhaustive' && hasCachedSummary(book)) { switchDiscoverDepth('exhaustive', false); return; } var d = ensureDiscoverEntryDepths(h); if (h.lastDepth === 'blueprint' && d.blueprint.length) { openDiscoverCardsWave(book, 'blueprint'); return; } if (d.spark.length) { openDiscoverCardsWave(book, 'spark'); return; } } generateDiscoverCards(book, 'spark', false); }
+  function openDiscoverCardsWave(book, depthMode, wavePos) { stopAudio(false); activeLens = 'original'; activeBilingual = false; var mode = depthMode === 'blueprint' ? 'blueprint' : 'spark', waves = getBookDepthWaves(getProfile(), book, mode); if (!waves.length) { generateDiscoverCards(book, mode, false); return; } var wRec = waves[(typeof wavePos === 'number' && waves[wavePos]) ? wavePos : waves.length - 1]; currentBook = book; activeDiscoverDepth = mode; currentCards = wRec.cards.slice(); insightRound = wRec.wave || 1; activeCardIndex = Math.min(wRec.lastCardIdx||0, currentCards.length - 1); $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, mode); syncVoiceUI(); renderDeckWaveBar(); renderActiveCard(false); $('deckSection').scrollIntoView({ behavior:'smooth' }); }
+  function switchDiscoverDepth(depth, forceFresh) { if (!currentBook) return; haptic(); stopAudio(false); activeLens = 'original'; activeBilingual = false; if (depth === 'cases') { openCasesTab(currentBook, Boolean(forceFresh)); return; } if (depth === 'cheatsheet') { openCheatSheet(currentBook, Boolean(forceFresh)); return; } if (depth === 'exhaustive') { activeDiscoverDepth = 'exhaustive'; $('deckBookTitle').textContent = currentBook.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(currentBook, 'exhaustive'); updateDiscoverDepthUI(); openSummaryForScope('discover', currentBook, Boolean(forceFresh)); return; } if (!forceFresh && getBookDepthWaves(getProfile(), currentBook, depth).length) openDiscoverCardsWave(currentBook, depth); else generateDiscoverCards(currentBook, depth, Boolean(forceFresh)); }
+  function openDiscoverBook(book) { stopAudio(false); currentBook = book; syncPinnedCoverUI(book, 'spark'); var p = getProfile(), idx = findHistoryIndex(p, book); if (idx !== -1) { var h = p.history[idx]; if (h.lastDepth === 'exhaustive' && hasCachedSummary(book)) { switchDiscoverDepth('exhaustive', false); return; } var d = ensureDiscoverEntryDepths(h); if (h.lastDepth === 'blueprint' && d.blueprint.length) { openDiscoverCardsWave(book, 'blueprint'); return; } if (d.spark.length) { openDiscoverCardsWave(book, 'spark'); return; } } generateDiscoverCards(book, 'spark', false); }
   function openHistoryBook(historyIdx, depthMode, wavePos) { haptic(); stopAudio(false); var entry = getProfile().history[historyIdx]; if (!entry) return; var b = { key:entry.key||entry.bookKey||'', title:entry.title, author:entry.author||'Unknown', sourceUrl:safeHttpUrl(entry.sourceUrl), genreId:entry.genreId||'' }; if (depthMode === 'exhaustive') { if (entry.type === 'summary') { switchMainTab('genres'); openBookSummary(b, false); } else { switchMainTab('discover'); currentBook = b; switchDiscoverDepth('exhaustive', false); } return; } switchMainTab('discover'); openDiscoverCardsWave(b, depthMode||'spark', wavePos); }
 
   // ===== END OF PART 4 OF 5 (Reply "Part 5" to finish through </html> + sw.js) =====
@@ -4069,7 +4230,8 @@
     $('genreBrowserWrap').style.display = 'none'; $('summaryView').style.display = 'block';
     $('summaryGenreKicker').textContent = genre.name+' • Chapter-Wise Monograph';
     $('summaryBookTitle').textContent = book.title; $('summaryBookAuthor').textContent = 'By '+(book.author||'Unknown');
-    if ($('summaryHeroCover')) $('summaryHeroCover').innerHTML = buildProceduralCoverSvg(book.title, book.author, genre.accent, genre.id);
+    syncPinnedCoverUI({ key:book.key||'', title:book.title, author:book.author||'Unknown', genreId:genre.id }, 'exhaustive', genre.accent);
+    setPinProgress(0);
     var sLink = $('summarySourceLink'); if (safeHttpUrl(book.sourceUrl)) { sLink.href = safeHttpUrl(book.sourceUrl); sLink.style.display = 'inline-block'; } else sLink.style.display = 'none';
     syncNotesDrawerUI('genre', book); syncVoiceUI(); window.scrollTo({ top:0, behavior:'smooth' });
     openSummaryForScope('genre', { key:book.key||'', title:book.title, author:book.author||'Unknown', sourceUrl:safeHttpUrl(book.sourceUrl), genreId:genre.id }, forceRegen);
@@ -4449,7 +4611,7 @@
   function openPlaylistPicker(itemObj) { pendingPlaylistItem = itemObj; $('plPickItemLabel').textContent = itemObj.label; var list = getPlaylists(); $('plPickList').innerHTML = list.length ? list.map(function (pl) { return '<button type="button" class="cont-row" data-pladd="'+escapeAttr(pl.id)+'"><div class="cont-info"><div class="cont-name">'+escapeHtml(pl.name)+'</div><div style="font-size:0.65rem;color:var(--muted);">'+pl.items.length+' track(s)</div></div><span class="wave-chip accent">+ Add</span></button>'; }).join('') : '<div style="font-size:0.78rem;color:var(--muted);">Create your first playlist below.</div>'; $('playlistPickModal').style.display = 'flex'; }
   function playPlaylistItem(idx) { if (!activePlaylistQueue[idx]) { stopAudio(false); return; } stopAudio(true); var it = activePlaylistQueue[idx]; ttsMode='playlist'; activeHostEl=null; activeTokens=[]; activeVerbatim=it.verbatim; updateMiniPlayer(true, activePlaylistName+' • '+(idx+1)+'/'+activePlaylistQueue.length, it.label); playItemWithTTS(it.cacheKey, it.verbatim, it.voice_style||'clear narration', it.voiceName||getSelectedVoiceId()); }
   function renderPlaylistsLab() { var box = $('playlistsList'); if (!box) return; var list = getPlaylists(); if (!list.length) { box.innerHTML = '<div class="empty-state"><div class="empty-state-title">No playlists yet</div><div class="empty-state-sub">Create a queue above, then tap + Playlist inside any card\'s ⋯ More sheet.</div></div>'; return; } box.innerHTML = list.map(function (pl) { return '<div style="background:var(--surface-inset);border:1px solid var(--border-strong);border-radius:14px;padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><strong>'+escapeHtml(pl.name)+' ('+pl.items.length+')</strong><div style="display:flex;gap:5px;"><button type="button" class="wave-chip accent" data-plplay="'+escapeAttr(pl.id)+'">▶ Play</button><button type="button" class="wave-chip" data-plexp="'+escapeAttr(pl.id)+'">♪ .wav</button><button type="button" class="wave-chip danger" data-pldel="'+escapeAttr(pl.id)+'">Delete</button></div></div>'+pl.items.map(function (it, ii) { return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--border);font-size:0.78rem;"><span>'+(ii+1)+'. '+escapeHtml(it.label)+'</span><button type="button" class="wave-chip danger" data-plrm="'+escapeAttr(pl.id)+'" data-plrm-i="'+ii+'" style="padding:2px 6px;">×</button></div>'; }).join('')+'</div>'; }).join(''); }
-  async function runDistillAnything() { var title = $('distillTitleInput').value.trim() || 'Distilled Note', author = $('distillAuthorInput').value.trim() || 'Custom', raw = $('distillRawText').value.trim(); if (raw.length < 50) { showToast('Paste at least a paragraph'); return; } var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } $('distillRunBtn').disabled = true; $('distillStatus').textContent = 'Distilling into 4-Beat cards...'; try { var res = await callGeminiStructured(personalKey, 'Distill this into 5 vivid swipeable insight cards.\n'+buildWriterSystemDirective(true)+'\nTitle: '+title+'\nText:\n'+raw.slice(0,14000), CARD_SCHEMA, true, false); var b = { key:'distill:'+slugKey(title), title:title, author:author, sourceUrl:'', genreId:'' }; currentBook = b; currentCards = res.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Distilled'), title:sanitizeCardTitle(c.title, title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; }); activeDiscoverDepth='spark'; activeCardIndex=0; insightRound=1; saveWaveToHistory(b,'spark',1,currentCards); switchMainTab('discover'); $('deckBookTitle').textContent=title; $('deckSection').style.display='block'; syncVoiceUI(); renderDeckWaveBar(); renderSegmentBar(); renderActiveCard(false); awardXp(20, 'Distilled (+20 XP)'); } catch (e) { $('distillStatus').textContent = 'Failed'; } finally { $('distillRunBtn').disabled = false; } }
+  async function runDistillAnything() { var title = $('distillTitleInput').value.trim() || 'Distilled Note', author = $('distillAuthorInput').value.trim() || 'Custom', raw = $('distillRawText').value.trim(); if (raw.length < 50) { showToast('Paste at least a paragraph'); return; } var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } $('distillRunBtn').disabled = true; $('distillStatus').textContent = 'Distilling into 4-Beat cards...'; try { var res = await callGeminiStructured(personalKey, 'Distill this into 5 vivid swipeable insight cards.\n'+buildWriterSystemDirective(true)+'\nTitle: '+title+'\nText:\n'+raw.slice(0,14000), CARD_SCHEMA, true, false); var b = { key:'distill:'+slugKey(title), title:title, author:author, sourceUrl:'', genreId:'' }; currentBook = b; currentCards = res.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Distilled'), title:sanitizeCardTitle(c.title, title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; }); activeDiscoverDepth='spark'; activeCardIndex=0; insightRound=1; saveWaveToHistory(b,'spark',1,currentCards); switchMainTab('discover'); $('deckBookTitle').textContent=title; $('deckSection').style.display='block'; syncPinnedCoverUI(b,'spark'); syncVoiceUI(); renderDeckWaveBar(); renderSegmentBar(); renderActiveCard(false); awardXp(20, 'Distilled (+20 XP)'); } catch (e) { $('distillStatus').textContent = 'Failed'; } finally { $('distillRunBtn').disabled = false; } }
 
   // --- Teach It Back, Ask This Book, Practice, Shorts Script ---
   function openTeachBackModal(bookTitle, conceptTitle, conceptContent) { $('teachContextLabel').textContent = bookTitle + ' · ' + conceptTitle; $('teachInput').value = ''; $('teachResultArea').innerHTML = ''; $('teachBackModal')._ctx = { book:bookTitle, title:conceptTitle, content:conceptContent }; $('teachBackModal').style.display = 'flex'; }
@@ -4460,7 +4622,7 @@
   async function openShortsScript(bookTitle, sectionTitle, bodyText) { haptic(); $('shortsScriptTitle').textContent = bookTitle+' — '+sectionTitle; $('shortsScriptText').value = 'HOOK (0–3s)\nMost people miss this rule from '+bookTitle+'.\n\nBODY\n'+cleanDisplayText(bodyText||'').slice(0,280); $('shortsScriptModal').style.display = 'flex'; var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) return; try { var res = await callGeminiStructured(personalKey, 'Write a high-retention 35-45s vertical YouTube Shorts script from "'+bookTitle+'" — '+sectionTitle+': '+String(bodyText||'').slice(0,700)+'. Return JSON {title,content}.', LENS_SCHEMA, false, true); $('shortsScriptText').value = 'TITLE: '+res.data.title+'\n\n'+res.data.content; } catch (e) {} }
   async function openPracticeScenario(bookTitle, conceptTitle, conceptContent) { haptic(); var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } $('practiceContext').textContent = bookTitle+' · '+conceptTitle; $('practiceBody').innerHTML = ''; $('practiceLoader').style.display = 'block'; $('practiceModal').style.display = 'flex'; try { var res = await callGeminiStructured(personalKey, 'Realistic dilemma with 3 options testing "'+conceptTitle+'" from "'+bookTitle+'". Return JSON {scenario,options:[{label,is_best,feedback,bias_or_principle}],takeaway}.', PRACTICE_SCHEMA, false, true); var d = res.data; $('practiceLoader').style.display = 'none'; $('practiceBody').innerHTML = '<div style="font-size:0.88rem;line-height:1.6;background:var(--surface-inset);border-radius:12px;padding:12px;margin-bottom:10px;">'+escapeHtml(d.scenario)+'</div><div id="practiceOpts" style="display:flex;flex-direction:column;gap:7px;">'+(d.options||[]).map(function(op,oi){return '<button type="button" class="quiz-opt-btn" data-popi="'+oi+'"><span>'+escapeHtml(op.label)+'</span></button>';}).join('')+'</div><div id="practiceFeedback" style="margin-top:10px;font-size:0.82rem;"></div>'; $('practiceOpts').addEventListener('click', function(e){var b=e.target.closest('[data-popi]');if(!b)return;var opt=d.options[parseInt(b.getAttribute('data-popi'),10)];if(!opt)return;$('practiceFeedback').innerHTML='<div class="verdict-box show"><strong>'+(opt.is_best?'Best Move!':'Trap Spotted!')+'</strong><div>'+escapeHtml(opt.feedback)+'</div></div>';awardXp(opt.is_best?15:8);}); } catch (e) { $('practiceLoader').style.display='none'; } }
 
-  // --- 9:16 Carousel Studio w/ Dynamic Title Sizing, Safe Zones & QR ---
+  // --- 9:16 Carousel Studio ---
   function wrapCanvasLines(ctx, text, maxW, maxLines) { var words = cleanDisplayText(text).split(/\s+/).filter(Boolean), lines = [], cur = ''; for (var i = 0; i < words.length; i++) { var t = cur + words[i] + ' '; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur.trim()); cur = words[i] + ' '; if (maxLines && lines.length >= maxLines) return lines; } else cur = t; } if (cur.trim()) lines.push(cur.trim()); return lines; }
   function drawCarouselSlide(canvas, slide, slideNum, totalSlides, tpl, bookTitle) {
     var ctx = canvas.getContext('2d'), W = 1080, H = 1920, pal = getExportPalette();
@@ -4638,13 +4800,33 @@
     setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580);
   }, { passive:true });
 
+  // --- Pinned Animated Book Cover: 3D Tap-to-Flip, PC Sheen & Folio Quick Actions ---
+  ['discPinCover','sumPinCover','folioPinCover'].forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.addEventListener('click', function () { haptic(12); el.classList.toggle('flipped'); });
+    el.addEventListener('pointermove', function (e) {
+      if (reducedFx || window.innerWidth < 960) return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--sheen-x', Math.round(((e.clientX - r.left) / r.width) * 100) + '%');
+      el.style.setProperty('--sheen-y', Math.round(((e.clientY - r.top) / r.height) * 100) + '%');
+    }, { passive:true });
+    el.addEventListener('pointerleave', function () {
+      el.style.setProperty('--sheen-x', '50%'); el.style.setProperty('--sheen-y', '50%');
+    }, { passive:true });
+  });
+  if ($('scbCoverDock')) $('scbCoverDock').addEventListener('click', function () { haptic(10); showReturnSpot(window.scrollY || 0); window.scrollTo({ top:0, behavior:'smooth' }); });
+  if ($('returnSpotPill')) $('returnSpotPill').addEventListener('click', function () { if (returnScrollY !== null) { window.scrollTo({ top:returnScrollY, behavior:'smooth' }); $('returnSpotPill').classList.remove('show'); } });
+  if ($('folioAskBtn')) $('folioAskBtn').addEventListener('click', function () { var b = activeMainTab==='genres'?sumStates.genre.book:currentBook; var c = activeMainTab==='genres'?((sumStates.genre.data&&sumStates.genre.data.overview)||''):(currentCards[activeCardIndex]?currentCards[activeCardIndex].content:''); openAskBookModal(b, c); });
+  if ($('folioExpBtn')) $('folioExpBtn').addEventListener('click', function () { openExportHub(activeMainTab==='genres'?'genre':'discover'); });
+  if ($('folioNoteBtn')) $('folioNoteBtn').addEventListener('click', function () { var dr = $(activeMainTab==='genres'?'summaryNotesDrawer':'discNotesDrawer'); if (dr) { dr.classList.add('open'); dr.scrollIntoView({ behavior:'smooth', block:'center' }); syncNotesDrawerUI(activeMainTab==='genres'?'genre':'discover', activeMainTab==='genres'?sumStates.genre.book:currentBook); } });
+
   // --- Wire Event Listeners ---
   document.querySelectorAll('.js-nav-btn').forEach(function (b) { b.addEventListener('click', function () { switchMainTab(b.getAttribute('data-view')); }); });
   $('dashTabsBar').addEventListener('click', function (e) { var b = e.target.closest('[data-dash]'); if (b) switchDashTab(b.getAttribute('data-dash')); });
   $('gemToggleBtn').addEventListener('click', function () { var box = $('gemCollapseBox'), open = box.classList.toggle('open'); $('gemToggleBtn').setAttribute('aria-expanded', String(open)); });
   $('scbPlayBtn').addEventListener('click', function () { var sc = activeMainTab==='genres'?'genre':'discover'; if (ttsMode==='summary'&&ttsState==='playing') stopAudio(false); else { var f = findNextPlayableSummaryIdx(sc, Math.max(0,ttsSummaryIdx)); if (f!==-1) startSummaryAudio(sc, f); } });
-  $('scbTocBtn').addEventListener('click', function () { var sc = activeMainTab==='genres'?'genre':'discover', el = $(getSumEls(sc).toc); if (el) el.scrollIntoView({ behavior:'smooth', block:'center' }); });
-  $('scbTopBtn').addEventListener('click', function () { window.scrollTo({ top:0, behavior:'smooth' }); });
+  $('scbTocBtn').addEventListener('click', function () { var sc = activeMainTab==='genres'?'genre':'discover', el = $(getSumEls(sc).toc); if (el) { showReturnSpot(window.scrollY || 0); el.scrollIntoView({ behavior:'smooth', block:'center' }); } });
+  $('scbTopBtn').addEventListener('click', function () { showReturnSpot(window.scrollY || 0); window.scrollTo({ top:0, behavior:'smooth' }); });
   window.addEventListener('scroll', updateStickyChapterBar, { passive:true });
 
   // Cases & Stories Toolbar Wiring (Smooth Accordion Reveal!)
@@ -4682,6 +4864,7 @@
     document.body.classList.toggle('reduced-fx', reducedFx);
     if (activeMainTab === 'genres') renderGenreBooks();
     if ($('resultsSection').style.display === 'block') renderDiscoverResults();
+    if (currentBook) syncPinnedCoverUI(currentBook, activeDiscoverDepth);
     showToast(reducedFx ? 'Reduced Effects ON (Fast)' : 'Full Visual Effects ON');
   });
 
@@ -4898,7 +5081,7 @@
   $('discSumStopBtn').addEventListener('click', function () { sumStates.discover.generating=false; sumStates.discover.runId++; $('discSumStopBtn').style.display='none'; });
   $('discLoadMoreChaptersBtn').addEventListener('click', function () { var st=sumStates.discover; if(st.book&&st.data){st.runId++;runSummaryGeneration('discover',st.book,st.data,st.runId);} });
 
-  function handleSummaryTocClick(e) { var c = e.target.closest('.toc-chip'); if (c) { var it = getSumState(c.getAttribute('data-scope')).items[parseInt(c.getAttribute('data-sidx'),10)]; if (it&&$(it.domId)) $(it.domId).scrollIntoView({ behavior:'smooth', block:'start' }); } }
+  function handleSummaryTocClick(e) { var c = e.target.closest('.toc-chip'); if (c) { var it = getSumState(c.getAttribute('data-scope')).items[parseInt(c.getAttribute('data-sidx'),10)]; if (it&&$(it.domId)) { showReturnSpot(window.scrollY || 0); $(it.domId).scrollIntoView({ behavior:'smooth', block:'start' }); } } }
   function handleSummaryListClick(e) {
     // Tap-to-spotlight paragraph support for mobile & PC
     var para = e.target.closest('.tts-para');
@@ -4940,7 +5123,7 @@
   $('mpNextBtn').addEventListener('click', function () { if(ttsMode==='discover'&&activeCardIndex<currentCards.length-1){activeCardIndex++;renderActiveCard(true);startDiscoverAudio();}else if(ttsMode==='debate'&&currentDebate&&ttsDebateIdx<currentDebate.rounds.length-1)startDebateAudio(ttsDebateIdx+1);else if(ttsMode==='council'&&currentCouncil&&ttsCouncilIdx<currentCouncil.seats.length-1)startCouncilAudio(ttsCouncilIdx+1);else if(ttsMode==='playlist'&&activePlaylistIdx<activePlaylistQueue.length-1){activePlaylistIdx++;playPlaylistItem(activePlaylistIdx);} });
 
   $('profileTabRow').addEventListener('click', function (e) { var b = e.target.closest('.tab-btn'); if (b) { profileTab = b.getAttribute('data-tab'); document.querySelectorAll('#profileTabRow .tab-btn').forEach(function(t){t.classList.toggle('active',t===b);}); renderProfileList(); } });
-  $('profileList').addEventListener('click', function (e) { var hld=e.target.closest('[data-hldel]');if(hld){removeHighlight(hld.getAttribute('data-hldel'));renderProfileList();return;} var ho=e.target.closest('[data-hopen]');if(ho){openHistoryBook(parseInt(ho.getAttribute('data-hopen'),10),ho.getAttribute('data-hdepth'));return;} var vs=e.target.closest('[data-vsave]');if(vs){var it=getProfile().viewed[parseInt(vs.getAttribute('data-vsave'),10)];if(it&&saveCardObject(it.book,it.tag,it.body,it.mood))refreshProfileView();return;} var vo=e.target.closest('[data-vopen]');if(vo){var v=getProfile().viewed[parseInt(vo.getAttribute('data-vopen'),10)];if(v){switchMainTab('discover');currentBook={key:v.key||'',title:v.book,author:v.author||'Unknown'};activeDiscoverDepth=v.depth||'spark';currentCards=[{hook_tag:v.hook_tag||'',title:v.tag,content:v.body,voice_style:v.voice_style||''}];activeCardIndex=0;$('deckBookTitle').textContent=v.book;$('deckSection').style.display='block';renderActiveCard(false);}} });
+  $('profileList').addEventListener('click', function (e) { var hld=e.target.closest('[data-hldel]');if(hld){removeHighlight(hld.getAttribute('data-hldel'));renderProfileList();return;} var ho=e.target.closest('[data-hopen]');if(ho){openHistoryBook(parseInt(ho.getAttribute('data-hopen'),10),ho.getAttribute('data-hdepth'));return;} var vs=e.target.closest('[data-vsave]');if(vs){var it=getProfile().viewed[parseInt(vs.getAttribute('data-vsave'),10)];if(it&&saveCardObject(it.book,it.tag,it.body,it.mood))refreshProfileView();return;} var vo=e.target.closest('[data-vopen]');if(vo){var v=getProfile().viewed[parseInt(vo.getAttribute('data-vopen'),10)];if(v){switchMainTab('discover');currentBook={key:v.key||'',title:v.book,author:v.author||'Unknown'};activeDiscoverDepth=v.depth||'spark';currentCards=[{hook_tag:v.hook_tag||'',title:v.tag,content:v.body,voice_style:v.voice_style||''}];activeCardIndex=0;$('deckBookTitle').textContent=v.book;$('deckSection').style.display='block';syncPinnedCoverUI(currentBook,activeDiscoverDepth);renderActiveCard(false);}} });
   $('importPackBtn').addEventListener('click', function () { $('importPackFile').click(); }); $('importPackFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function (ev) { try { importSinglePackObject(JSON.parse(ev.target.result)); } catch (err) { alert('Invalid pack.'); } }; r.readAsText(f); });
   $('exportJsonBtn').addEventListener('click', function () { var p = getProfile(); p.theme=currentThemeId; p.stats=getReadingStats(); p.srs=getSrsList(); p.exps=getExperiments(); p.notes=getAllBookNotes(); p.customNodes=getCustomConstellationNodes(); p.highlights=getHighlights(); p.shelf=getShelfMap(); p.customShelves=getCustomShelves(); p.playlists=getPlaylists(); p.writer=getWriterPrefs(); p.comfort=getComfortPrefs(); p.tracks=getTrackProgress(); p.expPalette=exportPrefsState.paletteId; p.pdfStyle=exportPrefsState.pdfStyle; p.reducedFx=reducedFx; triggerBlobDownload(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}), 'mindlib_full_backup.json'); });
   $('importJsonBtn').addEventListener('click', function () { $('importFile').click(); }); $('importFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function (ev) { try { var d = JSON.parse(ev.target.result); if (d.kind === 'mindlib_pack_v1') { importSinglePackObject(d); return; } if (d.saved || d.history) { if(d.theme)applyTheme(d.theme,true); if(d.stats)saveReadingStats(d.stats); if(d.srs)saveSrsList(d.srs); if(d.exps)saveExperiments(d.exps); if(d.notes)safeSet('mindlib_notes',JSON.stringify(d.notes)); if(d.customNodes)saveCustomConstellationNodes(d.customNodes); if(d.highlights)saveHighlights(d.highlights); if(d.shelf)safeSet('mindlib_shelf',JSON.stringify(d.shelf)); if(d.customShelves)saveCustomShelves(d.customShelves); if(d.playlists)savePlaylists(d.playlists); if(d.writer)saveWriterPrefs(d.writer); if(d.comfort)applyComfortSettings(d.comfort); if(d.tracks)saveTrackProgress(d.tracks); if(d.expPalette)setExportPalette(d.expPalette); if(d.pdfStyle)setPdfStyle(d.pdfStyle); if(typeof d.reducedFx==='boolean'){reducedFx=d.reducedFx;safeSet('mindlib_reduced_fx',reducedFx?'1':'0');} saveProfile({name:d.name||'Reader',saved:d.saved||[],viewed:d.viewed||[],history:d.history||[]}); populateLabDropdowns(); refreshProfileView(); renderTodayFeed(); showToast('Backup restored!'); } } catch (err) { alert('Invalid JSON.'); } }; r.readAsText(f); });
