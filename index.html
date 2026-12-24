@@ -72,7 +72,6 @@
     html[data-theme="matcha"] { --bg:#f3f5ec; --bg-elevated:#fafbf6; --surface:#ffffff; --surface-hi:#e8ece0; --surface-inset:#e1e6d7; --border:rgba(45,66,47,0.11); --border-strong:rgba(45,66,47,0.2); --hover-wash:rgba(45,66,47,0.045); --text:#1e2e20; --text-body:#2f4232; --muted:#637866; --accent:#4d7c4f; --accent-dark:#2f5732; --glow:rgba(77,124,79,0.15); --on-accent:#ffffff; --nav-bg:rgba(250,251,246,0.92); --card-fade:rgba(255,255,255,0.98); --today-grad-end:#e5ebdb; --active-word-text:#142116; --pill-bg:#f8faf4; --hl-bg:rgba(132,204,22,0.28); --hook-bg:rgba(77,124,79,0.09); --move-bg:rgba(21,128,61,0.09); }
     html[data-theme="eink"] { --bg:#ffffff; --bg-elevated:#fafafa; --surface:#ffffff; --surface-hi:#f1f1f1; --surface-inset:#f5f5f5; --border:rgba(0,0,0,0.14); --border-strong:rgba(0,0,0,0.28); --hover-wash:rgba(0,0,0,0.04); --text:#111111; --text-body:#222222; --muted:#555555; --accent:#111111; --accent-dark:#000000; --glow:rgba(0,0,0,0.06); --on-accent:#ffffff; --nav-bg:rgba(255,255,255,0.96); --card-fade:rgba(255,255,255,0.98); --today-grad-end:#f4f4f4; --active-word-text:#000000; --pill-bg:#ffffff; --hl-bg:rgba(0,0,0,0.12); --hl-border:#111111; --hook-bg:#f6f6f6; --hook-border:#333333; --move-bg:#f3f3f3; --move-border:#111111; --read-font:var(--serif-font); }
 
-    /* High-Contrast Outdoor Reading Mode */
     body.high-contrast { --muted:var(--text-body); --border:var(--border-strong); filter:contrast(1.08); }
 
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -83,30 +82,24 @@
     ::-webkit-scrollbar-track { background:transparent; }
     ::-webkit-scrollbar-thumb { background:rgba(148,163,184,0.3); border-radius:99px; }
 
-    /* Night Dimmer Warm-Amber Overlay */
     .night-dimmer-overlay { position:fixed; inset:0; pointer-events:none; z-index:9990; background:rgba(255,148,46,var(--night-dim)); mix-blend-mode:multiply; transition:background 0.15s ease; }
 
-    /* Offline Status Pill */
     .offline-pill { display:none; align-items:center; gap:5px; font-size:0.62rem; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(251,113,133,0.18); border:1px solid rgba(251,113,133,0.5); color:var(--danger); }
     body.is-offline .offline-pill { display:inline-flex; }
     body.is-offline .ai-req { opacity:0.55; }
 
-    /* Floating +XP / Saved Micro-Popup */
     .xp-float-pop { position:fixed; z-index:290; pointer-events:none; font-family:var(--display-font); font-size:0.78rem; font-weight:800; color:var(--accent); background:var(--surface-hi); border:1px solid var(--accent); padding:3px 9px; border-radius:999px; box-shadow:0 8px 20px rgba(0,0,0,0.42); animation:xpFloatUp 0.78s cubic-bezier(0.22,1,0.36,1) forwards; white-space:nowrap; }
     @keyframes xpFloatUp { 0%{opacity:0; transform:translate(-50%, 6px) scale(0.85);} 22%{opacity:1; transform:translate(-50%, -6px) scale(1.06);} 100%{opacity:0; transform:translate(-50%, -38px) scale(0.95);} }
 
-    /* Directional Depth Crossfade */
     @keyframes depthSlideIn { from{opacity:0; transform:translateX(12px);} to{opacity:1; transform:translateX(0);} }
     .depth-enter { animation:depthSlideIn 0.24s cubic-bezier(0.22,1,0.36,1); }
 
-    /* True Sliding Tab Glider */
     .tab-glider-wrap { position:relative; }
     .tab-glider-pill { position:absolute; top:0; left:0; border-radius:10px; background:var(--accent); pointer-events:none; z-index:0; transition:transform 0.28s var(--spring), width 0.26s ease, height 0.26s ease, opacity 0.2s ease; opacity:0; box-shadow:0 4px 12px -4px var(--glow); }
     .tab-glider-wrap > button { position:relative; z-index:1; }
     .tab-glider-wrap.has-glider > button.active { background:transparent !important; box-shadow:none !important; }
 
-    /* Universal Tactile Press & Micro-Interactions */
-    button, .mood-card, .book-item, .genre-tile, .gbook-card, .deck-wave-pill, .wave-chip, .toc-chip, .depth-action-btn, .side-nav-btn, .bnav-btn, .theme-swatch-card, .quiz-opt-btn, .lens-chip, .ritual-step, .tpl-btn, .jump-pill, .sit-card, .star-btn, .dash-tab-btn, .sheet-action-btn, .lineage-node, .spine-item, .pal-swatch, .case-filter-chip, .kc-chip, a {
+    button, .mood-card, .book-item, .genre-tile, .gbook-card, .deck-wave-pill, .wave-chip, .toc-chip, .depth-action-btn, .side-nav-btn, .bnav-btn, .theme-swatch-card, .quiz-opt-btn, .lens-chip, .ritual-step, .tpl-btn, .jump-pill, .sit-card, .star-btn, .star-clear-btn, .dash-tab-btn, .sheet-action-btn, .lineage-node, .spine-item, .pal-swatch, .case-filter-chip, .kc-chip, a {
       touch-action:manipulation; cursor:pointer; font-family:inherit;
       position:relative; overflow:hidden;
       transition:transform 0.22s var(--spring), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
@@ -126,23 +119,19 @@
     .stagger-item { animation:staggerIn 0.32s cubic-bezier(0.22,1,0.36,1) backwards; }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
-    /* IntersectionObserver Chapter & Diagram Reveals */
     .io-reveal { opacity:0; transform:translateY(14px); transition:opacity 0.42s ease, transform 0.45s cubic-bezier(0.22,1,0.36,1); }
     .io-reveal.in-view { opacity:1; transform:translateY(0); }
     body.reduced-fx .io-reveal { opacity:1; transform:none; }
     .diag-draw { stroke-dasharray:420; stroke-dashoffset:420; }
     .chapter-card.in-view .diag-draw, .chapter-card:not(.io-reveal) .diag-draw { animation:drawLine 0.9s ease forwards; }
 
-    /* Sticky 2.5px Reading Progress Thread */
     .read-progress-thread { position:fixed; top:0; left:0; height:2.5px; width:0%; background:linear-gradient(90deg,var(--accent-dark),var(--accent)); z-index:120; pointer-events:none; transition:width 0.1s linear; box-shadow:0 0 8px var(--glow); }
 
-    /* Return-to-Spot Floating Pill */
     .return-spot-pill { display:none; position:fixed; left:50%; bottom:calc(82px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:95; background:var(--surface-hi); border:1px solid var(--accent); color:var(--accent); padding:7px 14px; border-radius:999px; font-size:0.74rem; font-weight:800; box-shadow:0 12px 28px rgba(0,0,0,0.45); animation:fadeInUp 0.2s ease; }
     .return-spot-pill.show { display:inline-flex; align-items:center; gap:5px; }
     body.has-mini-player .return-spot-pill { bottom:calc(176px + env(safe-area-inset-bottom,0px)); }
     @media (min-width:960px) { .return-spot-pill { left:calc(50% + var(--rail-w)/2); bottom:24px; } body.has-mini-player .return-spot-pill { bottom:126px; } }
 
-    /* Ambient Color Bleed Behind Opened Book (Audio-Reactive Halo!) */
     .book-bleed-wrap { position:relative; }
     .book-bleed-wrap::before {
       content:""; position:absolute; top:-24px; left:-18px; right:-18px; height:220px;
@@ -153,7 +142,6 @@
     }
     .book-bleed-wrap > * { position:relative; z-index:1; }
 
-    /* Animated Book Cover Keyframes */
     @keyframes coverOrbit { 0%{transform:rotate(-24deg) scale(1);} 50%{transform:rotate(12deg) scale(1.04);} 100%{transform:rotate(-24deg) scale(1);} }
     @keyframes coverRipple { 0%,100%{transform:scale(0.94); opacity:0.45;} 50%{transform:scale(1.08); opacity:0.95;} }
     @keyframes coverBar { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
@@ -171,13 +159,11 @@
     .proc-cover:hover .anim-orbit, .proc-cover.hero-cover .anim-orbit { animation-duration:5.5s; }
     .proc-cover:hover svg { transform:scale(1.035); transition:transform 0.35s var(--spring); }
 
-    /* Depth-Mode Cover Personality Shifts */
     .pinned-cover-card[data-depth="spark"] .anim-orbit, .pinned-cover-card[data-depth="spark"] .anim-bar-1 { animation-duration:4s; }
     .pinned-cover-card[data-depth="blueprint"] .pin-front::after { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.06) 1px,transparent 1px); background-size:12px 12px; pointer-events:none; }
     .pinned-cover-card[data-depth="exhaustive"] .anim-arch, .pinned-cover-card[data-depth="exhaustive"] .anim-ripple-1 { animation-duration:7.5s; }
     .pinned-cover-card[data-depth="cases"] .pin-sheen { animation:sweepGlint 4.8s ease-in-out infinite; }
 
-    /* PINNED ANIMATED BOOK COVER */
     .pinned-cover-card { perspective:900px; flex-shrink:0; cursor:pointer; user-select:none; background:transparent; border:none; padding:0; text-align:left; }
     .pinned-cover-card.hero-pin { width:72px; height:100px; }
     .pin-flip-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform 0.52s var(--spring); }
@@ -193,7 +179,6 @@
     .pin-ring-svg { position:absolute; inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px); pointer-events:none; z-index:4; }
     .pin-ring-fg { fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; transition:stroke-dashoffset 0.18s linear; }
 
-    /* Docked Mini Cover w/ Inline Equalizer Overlay */
     .scb-cover-dock { position:relative; width:30px; height:42px; flex-shrink:0; border-radius:6px; overflow:hidden; border:1px solid var(--accent); box-shadow:0 0 calc(6px + (var(--tts-energy) * 14px)) -2px var(--book-bleed); cursor:pointer; background:var(--surface); padding:0; }
     .scb-cover-dock svg { display:block; width:100%; height:100%; }
     .scb-eq { display:none; position:absolute; left:3px; right:3px; bottom:3px; height:10px; align-items:flex-end; justify-content:center; gap:2px; background:rgba(0,0,0,0.45); border-radius:3px; padding:1px 2px; }
@@ -205,7 +190,6 @@
     @keyframes chapFadeIn { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
     .scb-sub.swap { animation:chapFadeIn 0.28s ease; }
 
-    /* Desktop Pinned Folio Dock */
     .pc-folio-dock { display:none; position:fixed; right:20px; bottom:116px; z-index:68; width:148px; background:var(--nav-bg); backdrop-filter:blur(12px); border:1px solid var(--border-strong); border-radius:18px; padding:11px; flex-direction:column; align-items:center; gap:7px; box-shadow:0 16px 34px rgba(0,0,0,0.45); opacity:0; transform:translateY(12px) scale(0.95); pointer-events:none; transition:opacity 0.25s ease, transform 0.28s var(--spring); }
     .pc-folio-dock.show { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
     .pc-folio-dock .pinned-cover-card { width:92px; height:128px; }
@@ -216,17 +200,14 @@
     .pc-folio-btn:hover { border-color:var(--accent); color:var(--accent); }
     @media (min-width:1280px) { .pc-folio-dock { display:flex; } }
 
-    /* Depth Dots on Book Cards */
     .depth-dots { display:inline-flex; gap:3px; align-items:center; margin-left:4px; }
     .d-dot { width:6px; height:6px; border-radius:50%; display:inline-block; }
     .d-dot.spark { background:#f59e0b; } .d-dot.exh { background:#38bdf8; } .d-dot.cases { background:#22c55e; } .d-dot.note { background:#a78bfa; }
 
-    /* Auto-Hiding Mobile Chrome */
     .bottom-nav, .sticky-chap-bar { transition:transform 0.26s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease; }
     body.chrome-hidden .bottom-nav { transform:translateY(125%); opacity:0; }
     body.chrome-hidden .sticky-chap-bar { transform:translateY(-115%); opacity:0; }
 
-    /* Zen Focus Mode */
     body.zen-mode .side-rail, body.zen-mode .bottom-nav, body.zen-mode .mobile-header, body.zen-mode .today-banner,
     body.zen-mode .today-dash-shell, body.zen-mode .active-exp-shell,
     body.zen-mode .mood-grid, body.zen-mode .quiz-shell, body.zen-mode .search-bar-elevate, body.zen-mode #resultsSection,
@@ -237,7 +218,6 @@
     .zen-exit-fab { display:none; position:fixed; top:14px; right:14px; z-index:110; background:var(--accent); color:var(--on-accent); border:none; border-radius:999px; padding:7px 14px; font-size:0.74rem; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,0.45); }
     body.zen-mode .zen-exit-fab { display:inline-flex; align-items:center; gap:5px; }
 
-    /* App Shell */
     .app-shell { display:flex; min-height:100vh; width:100%; }
     .side-rail { display:none; width:var(--rail-w); flex-shrink:0; position:fixed; top:0; left:0; bottom:0; background:var(--bg-elevated); border-right:1px solid var(--border); padding:20px 15px 18px; flex-direction:column; justify-content:space-between; z-index:60; overflow-y:auto; }
     .rail-brand { display:flex; align-items:center; gap:11px; padding:2px 6px 16px; border-bottom:1px solid var(--border); margin-bottom:12px; }
@@ -288,7 +268,6 @@
     .scb-sub { font-size:0.64rem; color:var(--accent); font-weight:700; display:flex; align-items:center; }
     .scb-actions { display:flex; gap:5px; flex-shrink:0; }
 
-    /* Today Banner + Rule of the Week + Streak Recovery Quest */
     .today-banner { position:relative; background:linear-gradient(135deg,var(--surface) 0%,var(--today-grad-end) 100%); border:1px solid var(--border-strong); border-radius:var(--radius-lg); padding:13px 15px; margin-bottom:11px; display:flex; align-items:center; justify-content:space-between; gap:12px; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,0.05); }
     .today-left { min-width:0; flex:1; }
     .today-kicker { font-size:0.62rem; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:2px; }
@@ -316,7 +295,6 @@
     .spark-dot { position:absolute; width:8px; height:8px; border-radius:2px; animation:sparkFly 0.9s ease-out forwards; }
     @keyframes sparkFly { 0%{opacity:1; transform:translate(0,0) scale(1) rotate(0);} 100%{opacity:0; transform:translate(var(--dx),var(--dy)) scale(0.35) rotate(240deg);} }
 
-    /* Compact Tabbed Today Dashboard Switcher */
     .today-dash-shell { background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-md); padding:10px 11px; margin-bottom:12px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.04); }
     .dash-tabs-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
     .dash-tab-btn { background:var(--surface-inset); border:1px solid var(--border); color:var(--muted); padding:7px 5px; border-radius:10px; font-size:0.7rem; font-weight:800; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -332,12 +310,10 @@
     .ritual-step.done .ritual-step-top { color:var(--success); }
     .ritual-step-sub { font-size:0.6rem; color:var(--muted); margin-top:2px; }
 
-    /* Rotating Sprints */
     .sprint-custom-row { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
     .sit-card.is-done { opacity:0.62; border-style:dashed; }
     .sit-done-pill { display:inline-block; font-size:0.55rem; font-weight:800; background:rgba(34,197,94,0.16); color:var(--success); border:1px solid rgba(34,197,94,0.4); border-radius:999px; padding:1px 6px; margin-left:4px; }
 
-    /* Knowledge Centre */
     .kc-filter-row { display:flex; gap:5px; overflow-x:auto; padding:6px 0 9px; scrollbar-width:none; }
     .kc-filter-row::-webkit-scrollbar { display:none; }
     .kc-chip { flex-shrink:0; background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--muted); padding:5px 10px; border-radius:999px; font-size:0.68rem; font-weight:700; }
@@ -348,7 +324,6 @@
     .kc-principle-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:9px 11px; border-radius:11px; background:var(--surface-inset); border:1px solid var(--border); border-left:3px solid var(--success); margin-bottom:6px; font-size:0.82rem; line-height:1.45; }
     .kc-cluster-tag { display:inline-flex; align-items:center; gap:4px; background:var(--surface-hi); border:1px solid var(--border-strong); color:var(--accent); padding:3px 8px; border-radius:999px; font-size:0.64rem; font-weight:800; }
 
-    /* Profile Bento Header & Storage Meter */
     .bento-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:9px; margin:11px 0; }
     @media (max-width:480px) { .bento-grid { grid-template-columns:1fr 1fr; } }
     .bento-cell { background:var(--surface-inset); border:1px solid var(--border); border-radius:14px; padding:11px 12px; display:flex; flex-direction:column; justify-content:center; gap:2px; }
@@ -358,13 +333,11 @@
     .storage-meter-bar { width:100%; height:8px; background:var(--surface-inset); border:1px solid var(--border); border-radius:99px; overflow:hidden; margin:7px 0 9px; }
     .storage-meter-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--accent-dark),var(--accent)); border-radius:99px; transition:width 0.35s ease; }
 
-    /* Breathing Focus Sprint Halo */
     .sprint-halo-wrap { position:relative; width:168px; height:168px; margin:10px auto; display:flex; align-items:center; justify-content:center; }
     .sprint-halo { position:absolute; inset:8px; border-radius:50%; border:2px solid var(--accent); opacity:0.22; pointer-events:none; }
     .sprint-halo-wrap.running .sprint-halo { animation:breathHalo 8s ease-in-out infinite; }
     @keyframes breathHalo { 0%,100%{transform:scale(0.88); opacity:0.18;} 50%{transform:scale(1.12); opacity:0.55; box-shadow:0 0 28px var(--glow);} }
 
-    /* Collapsible Resurfaced Gem Drawer */
     .gem-collapse-box { background:var(--surface-inset); border:1px solid var(--border-strong); border-left:3px solid var(--accent); border-radius:13px; overflow:hidden; }
     .gem-toggle-header { width:100%; background:transparent; border:none; color:var(--text); padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:9px; text-align:left; }
     .gem-head-copy { min-width:0; flex:1; }
@@ -411,7 +384,6 @@
     @keyframes fadeInUp { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
     .section-label { font-size:0.69rem; text-transform:uppercase; letter-spacing:0.11em; color:var(--muted); font-weight:700; margin:14px 0 8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
 
-    /* Mood Grid & Book Match Quiz */
     .mood-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
     .mood-card { background:var(--surface); border:1px solid var(--border); border-bottom:2px solid var(--border-strong); border-radius:var(--radius-md); padding:12px; text-align:left; display:flex; align-items:flex-start; gap:10px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.04); }
     .mood-card.active { background:var(--surface-hi); border-color:var(--m-accent,var(--accent)); border-bottom-color:var(--m-accent,var(--accent)); }
@@ -455,7 +427,6 @@
     .quiz-rec-tip { font-size:0.72rem; color:var(--accent); background:var(--surface-inset); border-radius:8px; padding:6px 9px; line-height:1.4; }
     .quiz-rec-actions { display:flex; gap:5px; flex-wrap:wrap; margin-top:auto; padding-top:4px; }
 
-    /* Search, Forms, Mic */
     .search-bar-elevate { display:flex; gap:8px; margin-top:11px; align-items:stretch; }
     .input-with-mic { display:flex; gap:6px; align-items:stretch; width:100%; }
     .mic-btn { flex-shrink:0; background:var(--surface); border:1px solid var(--border-strong); color:var(--accent); padding:0 11px; border-radius:12px; font-size:0.95rem; font-weight:700; min-width:40px; display:inline-flex; align-items:center; justify-content:center; }
@@ -493,7 +464,6 @@
     .empty-state-title { font-family:var(--display-font); font-size:0.96rem; font-weight:800; color:var(--text); }
     .empty-state-sub { font-size:0.78rem; color:var(--muted); max-width:300px; line-height:1.45; }
 
-    /* Animated Book Covers & Spine Shelf */
     .proc-cover { width:48px; height:66px; border-radius:8px; overflow:hidden; flex-shrink:0; border:1px solid rgba(255,255,255,0.16); box-shadow:0 6px 15px rgba(0,0,0,0.36); position:relative; }
     .proc-cover svg { display:block; width:100%; height:100%; }
     .spine-shelf { display:flex; align-items:flex-end; gap:7px; overflow-x:auto; padding:18px 12px 12px; background:var(--surface-inset); border:1px solid var(--border-strong); border-bottom:6px solid var(--border-strong); border-radius:14px; min-height:172px; scrollbar-width:none; }
@@ -518,12 +488,16 @@
     .wave-chip.active { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
     .profile-item-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
 
+    /* Star Rating Row w/ No-Stars Clear Button */
     .shelf-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:6px; }
-    .star-row { display:inline-flex; gap:2px; }
+    .star-row { display:inline-flex; align-items:center; gap:2px; background:var(--surface-inset); border:1px solid var(--border); border-radius:999px; padding:2px 6px; }
     .star-btn { background:none; border:none; font-size:0.95rem; color:var(--muted); padding:0 2px; line-height:1; }
     .star-btn.on { color:#fbbf24; animation:checkPop 0.25s var(--spring); }
+    .star-clear-btn { background:none; border:none; font-size:0.6rem; font-weight:800; color:var(--muted); padding:2px 5px; border-radius:999px; margin-right:2px; letter-spacing:0.03em; }
+    .star-clear-btn:hover { color:var(--danger); background:rgba(251,113,133,0.12); }
+    .star-clear-btn.on { color:var(--accent); background:var(--glow); }
 
-    /* Voice Controls */
+    /* Voice Controls (Expanded to 8 Listening Text Animations) */
     .voice-panel { display:flex; flex-direction:column; gap:7px; background:var(--surface-inset); border:1px solid var(--border); border-radius:var(--radius-md); padding:9px 10px; margin-bottom:10px; }
     .voice-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .gender-switch { display:flex; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:2px; flex-shrink:0; }
@@ -532,13 +506,12 @@
     .voice-select { flex:1; min-width:140px; background:var(--surface); border:1px solid var(--border-strong); color:var(--text); padding:6px 9px; border-radius:10px; font-size:0.73rem; font-weight:600; outline:none; }
     .anim-row { display:flex; align-items:center; justify-content:space-between; gap:7px; flex-wrap:wrap; }
     .anim-label { font-size:0.62rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; font-weight:700; }
-    .anim-switch { display:flex; gap:4px; flex:1; min-width:140px; }
-    .anim-btn { flex:1; background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:4px 7px; border-radius:8px; font-size:0.67rem; font-weight:700; }
+    .anim-switch { display:flex; gap:4px; flex:1; flex-wrap:wrap; min-width:180px; }
+    .anim-btn { background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:4px 8px; border-radius:8px; font-size:0.65rem; font-weight:700; }
     .anim-btn.active { border-color:var(--accent); color:var(--accent); background:var(--surface-hi); }
     .auto-toggle-btn { flex-shrink:0; background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:4px 9px; border-radius:8px; font-size:0.65rem; font-weight:800; }
     .auto-toggle-btn.active { border-color:var(--success); color:var(--success); background:rgba(34,197,94,0.12); }
 
-    /* Unified Book Deck Header */
     .deck-header { display:flex; flex-direction:column; align-items:stretch; margin:16px 0 9px; gap:10px; }
     .deck-hero-row { display:flex; align-items:flex-start; gap:13px; width:100%; }
     .deck-title-wrap { width:100%; min-width:0; flex:1; }
@@ -559,7 +532,6 @@
     .lineage-node.current { border-color:var(--accent); background:var(--surface-hi); }
     .lineage-step { font-size:0.59rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); }
 
-    /* 5-Depth Bar */
     .depth-regen-bar { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:7px 0 5px; }
     @media (max-width:600px) { .depth-regen-bar { grid-template-columns:repeat(3,1fr); } }
     .depth-action-btn { background:var(--surface); border:1px solid var(--border); border-bottom:2px solid var(--border-strong); color:var(--muted); padding:8px 4px; border-radius:12px; text-align:center; }
@@ -570,7 +542,6 @@
     .depth-action-btn.has-cache .depth-cached-dot { display:inline-block; }
     .depth-hint-line { font-size:0.64rem; color:var(--muted); text-align:center; margin-bottom:7px; }
 
-    /* CASES & STORIES TAB */
     .case-toolbar { display:flex; flex-direction:column; gap:7px; margin-bottom:11px; background:var(--surface); border:1px solid var(--border-strong); border-radius:14px; padding:10px 12px; }
     .case-filter-row { display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; align-items:center; }
     .case-filter-row::-webkit-scrollbar { display:none; }
@@ -592,7 +563,6 @@
     .accordion-wrap.open { grid-template-rows:1fr; }
     .case-moral { margin-top:8px; padding:8px 11px; border-left:3px solid var(--accent); background:var(--glow); border-radius:0 9px 9px 0; font-family:var(--serif-font); font-style:italic; font-size:0.9rem; color:var(--text); font-weight:600; max-width:var(--read-measure); }
 
-    /* Exhaustive Monograph Upgrades + Ghosted Oversized Chapter Numerals */
     .monograph-divider { display:flex; align-items:center; gap:10px; margin:16px 0 10px; color:var(--muted); font-size:0.63rem; font-weight:800; text-transform:uppercase; letter-spacing:0.14em; }
     .monograph-divider::before, .monograph-divider::after { content:""; flex:1; height:1px; background:var(--border-strong); }
     .backbone-box { background:var(--surface); border:1px solid var(--border-strong); border-top:2px solid var(--accent); border-radius:16px; padding:14px 16px; margin-bottom:12px; display:grid; grid-template-columns:1fr; gap:8px; }
@@ -609,7 +579,6 @@
     .diagram-box { background:var(--surface-inset); border:1px solid var(--border-strong); border-radius:12px; padding:10px; margin:10px 0; text-align:center; overflow-x:auto; }
     .diagram-box svg { max-width:100%; height:auto; display:block; margin:0 auto; }
 
-    /* Density Bar (Skim | Standard | Spotlight) */
     .density-bar { display:inline-flex; gap:3px; background:var(--surface-inset); border:1px solid var(--border-strong); padding:2px; border-radius:9px; }
     .density-btn { background:transparent; border:none; color:var(--muted); padding:4px 9px; border-radius:7px; font-size:0.65rem; font-weight:800; }
     .density-btn.active { background:var(--accent); color:var(--on-accent); }
@@ -624,10 +593,17 @@
     body.sum-spotlight .chapter-body .tts-para:hover,
     body.sum-spotlight .chapter-body .tts-para.is-spot { opacity:1 !important; border-left-color:var(--accent); }
 
+    /* Subtle Already-Read Styling (v8.1) */
+    .chapter-card.is-read { border-top-color:var(--border-strong); border-left:2.5px solid rgba(34,197,94,0.42); background:linear-gradient(180deg, rgba(34,197,94,0.03), var(--surface) 38%); }
+    .chapter-card.is-read .chapter-heading { color:var(--text-body); }
+    .read-mark-pill { display:inline-flex; align-items:center; gap:3px; font-size:0.56rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; padding:2px 7px; border-radius:999px; color:var(--success); background:rgba(34,197,94,0.11); border:1px solid rgba(34,197,94,0.28); }
+    .toc-chip.is-read { color:var(--success); border-color:rgba(34,197,94,0.35); background:rgba(34,197,94,0.08); }
+    .resume-here-divider { display:flex; align-items:center; gap:10px; margin:4px 0 2px; color:var(--accent); font-size:0.62rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; opacity:0.88; }
+    .resume-here-divider::before, .resume-here-divider::after { content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--accent), transparent); opacity:0.45; }
+
     .audit-card { background:var(--surface); border:1px solid var(--border-strong); border-left:3px solid var(--accent); border-radius:14px; padding:13px 15px; margin-top:10px; }
     .steelman-card { background:var(--surface); border:1px solid rgba(251,113,133,0.45); border-left:3px solid var(--danger); border-radius:14px; padding:13px 15px; margin-top:10px; }
 
-    /* Cheat Sheet, Waves, Segments */
     .cheat-grid { display:grid; grid-template-columns:1fr; gap:10px; margin-top:6px; }
     @media (min-width:680px) { .cheat-grid { grid-template-columns:1fr 1fr; } }
     .cheat-box { background:var(--surface); border:1px solid var(--border-strong); border-top:2px solid var(--accent); border-radius:15px; padding:14px; }
@@ -662,7 +638,6 @@
     .counterpoint-box strong { color:var(--danger); display:block; font-size:0.66rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:3px; }
     .swipe-hint { text-align:center; font-size:0.65rem; color:var(--muted); margin-top:2px; margin-bottom:6px; }
 
-    /* 3D Tilt Card Stage */
     .card-stage { position:relative; width:100%; max-width:740px; margin:0 auto; padding-bottom:26px; perspective:1200px; }
     .ghost-card { position:absolute; top:0; left:0; right:0; height:clamp(430px,65vh,610px); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); pointer-events:none; transition:transform 0.28s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease; }
     .ghost-card.ghost-1 { z-index:1; transform:translateY(11px) scale(0.965); opacity:0.6; }
@@ -707,15 +682,70 @@
     .chapter-body { font-family:var(--read-font); font-size:var(--read-size); line-height:var(--read-lh); color:var(--text-body); max-width:var(--read-measure); position:relative; z-index:1; }
     .chapter-body > p.tts-para:first-child::first-letter { font-family:var(--active-font); font-size:2.55rem; font-weight:800; float:left; line-height:0.86; padding-right:8px; padding-top:4px; color:var(--accent); }
 
-    .tts-word { display:inline; border-radius:5px; cursor:pointer; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+    /* ===== 8 LISTENING TEXT ANIMATIONS ===== */
+    .tts-word { display:inline; border-radius:5px; cursor:pointer; box-decoration-break:clone; -webkit-box-decoration-break:clone; transition:color 0.14s ease, opacity 0.18s ease, background-color 0.14s ease, transform 0.18s var(--spring); }
     .tts-running .tts-word { padding:1px 2px; }
+    /* 1. Glow */
     .tts-running[data-anim="glow"] .tts-word.upcoming { opacity:0.45; color:var(--muted); }
-    .tts-running[data-anim="glow"] .tts-word.spoken { opacity:0.96; color:var(--text); }
+    .tts-running[data-anim="glow"] .tts-word.spoken { opacity:0.74; color:var(--text-body); }
     .tts-running[data-anim="glow"] .tts-word.active { opacity:1; color:var(--active-word-text); background-color:var(--glow); box-shadow:0 0 0 1px var(--accent); }
+    /* 2. Beam */
     .tts-running[data-anim="beam"] .tts-word.upcoming { opacity:0.52; }
+    .tts-running[data-anim="beam"] .tts-word.spoken { opacity:0.78; color:var(--text-body); }
     .tts-running[data-anim="beam"] .tts-word.active { opacity:1; color:var(--accent); background-image:linear-gradient(90deg,transparent,var(--accent),var(--accent),transparent); background-repeat:no-repeat; background-position:0 100%; background-size:100% 2.5px; }
+    /* 3. Focus */
     .tts-running[data-anim="focus"] .tts-word.upcoming { opacity:0.28; }
+    .tts-running[data-anim="focus"] .tts-word.spoken { opacity:0.72; color:var(--text-body); }
     .tts-running[data-anim="focus"] .tts-word.active { opacity:1; color:var(--active-word-text); box-shadow:inset 0 -2px 0 var(--accent); }
+    /* 4. Karaoke Fill Sweep */
+    @keyframes karaokeSweep { from{background-position:100% 0;} to{background-position:0% 0;} }
+    .tts-running[data-anim="karaoke"] .tts-word.upcoming { opacity:0.55; }
+    .tts-running[data-anim="karaoke"] .tts-word.spoken { opacity:0.86; color:var(--accent); }
+    .tts-running[data-anim="karaoke"] .tts-word.active {
+      opacity:1; color:var(--on-accent); border-radius:4px;
+      background:linear-gradient(90deg, var(--accent) 50%, var(--glow) 50%);
+      background-size:200% 100%;
+      animation:karaokeSweep 0.36s ease-out forwards;
+    }
+    /* 5. Spring Pop */
+    @keyframes wordPop { 0%{transform:scale(0.95);} 55%{transform:scale(1.13);} 100%{transform:scale(1.06);} }
+    .tts-running[data-anim="pop"] .tts-word.upcoming { opacity:0.48; }
+    .tts-running[data-anim="pop"] .tts-word.spoken { opacity:0.76; }
+    .tts-running[data-anim="pop"] .tts-word.active {
+      display:inline-block; opacity:1; font-weight:800; color:var(--accent);
+      text-shadow:0 0 12px var(--glow);
+      animation:wordPop 0.24s var(--spring) forwards;
+    }
+    /* 6. Highlighter Marker */
+    @keyframes markerDraw { from{background-size:0% 82%;} to{background-size:100% 82%;} }
+    .tts-running[data-anim="marker"] .tts-word.upcoming { opacity:0.58; }
+    .tts-running[data-anim="marker"] .tts-word.spoken { opacity:0.78; background:rgba(250,204,21,0.14); }
+    .tts-running[data-anim="marker"] .tts-word.active {
+      opacity:1; color:var(--active-word-text); font-weight:700;
+      background-image:linear-gradient(180deg, rgba(250,204,21,0.42), rgba(250,204,21,0.28));
+      background-repeat:no-repeat; background-position:0 72%; background-size:100% 82%;
+      animation:markerDraw 0.2s ease-out;
+    }
+    /* 7. Gentle Float */
+    @keyframes wordFloat { 0%{transform:translateY(0);} 50%{transform:translateY(-3px);} 100%{transform:translateY(-1.5px);} }
+    .tts-running[data-anim="float"] .tts-word.upcoming { opacity:0.46; }
+    .tts-running[data-anim="float"] .tts-word.spoken { opacity:0.76; }
+    .tts-running[data-anim="float"] .tts-word.active {
+      display:inline-block; opacity:1; color:var(--active-word-text);
+      background:var(--surface-hi); border:1px solid var(--accent);
+      box-shadow:0 4px 10px -2px var(--glow);
+      animation:wordFloat 0.28s ease-out forwards;
+    }
+    /* 8. Live Caret */
+    @keyframes caretBlink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+    .tts-running[data-anim="caret"] .tts-word.upcoming { opacity:0.25; }
+    .tts-running[data-anim="caret"] .tts-word.spoken { opacity:0.86; color:var(--text-body); }
+    .tts-running[data-anim="caret"] .tts-word.active { opacity:1; color:var(--accent); font-weight:700; }
+    .tts-running[data-anim="caret"] .tts-word.active::after {
+      content:""; display:inline-block; width:2px; height:1.05em; margin-left:2px;
+      background:var(--accent); vertical-align:text-bottom;
+      animation:caretBlink 0.7s steps(2,end) infinite;
+    }
 
     .card-footer { display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:10px; border-top:1px solid var(--border); gap:6px; flex:0 0 auto; }
     .nav-btn { background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--text); padding:8px 12px; border-radius:11px; font-size:0.74rem; font-weight:700; }
@@ -728,7 +758,6 @@
     .sheet-action-btn:hover { border-color:var(--accent); background:var(--surface-hi); }
     .sheet-action-sub { font-size:0.62rem; color:var(--muted); font-weight:500; }
 
-    /* Export Palette Swatches */
     .pal-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:7px; margin:8px 0 10px; }
     @media (min-width:520px) { .pal-grid { grid-template-columns:repeat(4,1fr); } }
     .pal-swatch { background:var(--surface-inset); border:1.5px solid var(--border-strong); border-radius:11px; padding:7px; text-align:left; display:flex; flex-direction:column; gap:5px; }
@@ -739,7 +768,6 @@
     .pal-name { font-size:0.63rem; font-weight:800; color:var(--text); line-height:1.15; }
     .pal-mode { font-size:0.5rem; font-weight:800; padding:1px 4px; border-radius:4px; background:var(--surface); border:1px solid var(--border-strong); color:var(--muted); text-transform:uppercase; }
 
-    /* Genres Tab */
     .genre-dropdown-shell { background:var(--surface); border:1px solid var(--border-strong); border-top:2px solid var(--accent); border-radius:var(--radius-lg); overflow:hidden; }
     .genre-trigger { width:100%; background:transparent; border:none; color:var(--text); padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; text-align:left; }
     .genre-trigger-left { display:flex; align-items:center; gap:11px; min-width:0; flex:1; }
@@ -801,7 +829,6 @@
     .chapter-heading { font-family:var(--active-font); font-size:1.05rem; font-weight:700; line-height:1.38; color:var(--accent); margin-bottom:9px; }
     .chapter-footer { display:flex; justify-content:space-between; align-items:center; gap:7px; margin-top:11px; padding-top:9px; border-top:1px solid var(--border); flex-wrap:wrap; }
 
-    /* Lab Tab */
     .lab-subtabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; margin-bottom:10px; scrollbar-width:none; }
     .lab-pill { flex-shrink:0; background:var(--surface); border:1px solid var(--border-strong); color:var(--muted); padding:8px 11px; border-radius:999px; font-size:0.73rem; font-weight:700; }
     .lab-pill.active { background:var(--accent); color:var(--on-accent); border-color:var(--accent); box-shadow:0 4px 12px -4px var(--glow); }
@@ -848,7 +875,6 @@
     .verdict-box { display:none; margin-top:12px; padding:13px; border-radius:14px; background:var(--surface-inset); border:1px solid var(--border-strong); }
     .verdict-box.show { display:block; animation:fadeInUp 0.2s ease; }
 
-    /* Constellations */
     .constellation-toolbar { display:flex; gap:7px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:9px; }
     .constellation-box { background:var(--surface-inset); border:1px solid var(--border-strong); border-radius:16px; overflow:auto; position:relative; -webkit-overflow-scrolling:touch; max-height:70vh; }
     .constellation-canvas-wrap { transform-origin:0 0; transition:width 0.2s ease, height 0.2s ease; }
@@ -868,7 +894,6 @@
     .con-fuse-bar { display:grid; grid-template-columns:1fr; gap:7px; margin-top:10px; padding:11px; border-radius:13px; background:var(--surface-inset); border:1px solid var(--border); }
     @media (min-width:680px) { .con-fuse-bar { grid-template-columns:1fr auto 1fr auto; align-items:center; } }
 
-    /* Profile, Radar, Pains, Mini-Card Theme Swatches */
     .profile-header-bar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:13px; flex-wrap:wrap; }
     .profile-page-title { font-family:var(--display-font); font-size:1.28rem; font-weight:800; }
     .profile-card { background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-lg); padding:16px; margin-bottom:13px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.03); }
@@ -927,7 +952,6 @@
     .manual-sec h5 { font-family:var(--display-font); font-size:0.88rem; color:var(--accent); margin-bottom:5px; }
     .manual-sec p, .manual-sec li { font-size:0.79rem; color:var(--text-body); line-height:1.55; }
 
-    /* Glassmorphic Floating Bottom Nav Pill (Mobile) */
     .bottom-nav { position:fixed; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom,0px)); z-index:70; display:flex; align-items:stretch; justify-content:space-around; background:var(--nav-bg); backdrop-filter:blur(16px); border:1px solid var(--border-strong); border-radius:22px; padding:5px 6px; box-shadow:0 16px 34px -10px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08); }
     .bnav-btn { flex:1; background:transparent; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:7px 4px; border-radius:16px; font-size:0.64rem; font-weight:700; }
     .bnav-btn.active { color:var(--accent); background:var(--glow); }
@@ -958,7 +982,6 @@
     .cmd-item:hover { border-color:var(--accent); background:var(--surface-hi); }
     .cmd-tag { font-size:0.6rem; font-weight:800; color:var(--accent); text-transform:uppercase; flex-shrink:0; }
 
-    /* Toast with Optional Undo Action */
     .toast { position:fixed; bottom:176px; left:50%; transform:translateX(-50%) translateY(18px); background:var(--text); color:var(--bg); padding:9px 16px; border-radius:999px; font-size:0.78rem; font-weight:800; opacity:0; pointer-events:none; transition:all 0.22s var(--spring); z-index:250; max-width:92vw; display:inline-flex; align-items:center; gap:10px; box-shadow:0 12px 24px rgba(0,0,0,0.4); }
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
     .toast-undo-btn { background:var(--accent); color:var(--on-accent); border:none; border-radius:999px; padding:3px 10px; font-size:0.68rem; font-weight:800; cursor:pointer; }
@@ -1159,7 +1182,6 @@
             </div>
           </div>
 
-          <!-- Collapsible Resurfaced Gem Drawer -->
           <div id="dash_gem" class="dash-panel">
             <div class="gem-collapse-box" id="gemCollapseBox">
               <button type="button" class="gem-toggle-header" id="gemToggleBtn" aria-expanded="false">
@@ -1193,7 +1215,6 @@
             <div id="continueReadingList" style="display:flex;flex-direction:column;gap:7px;"></div>
           </div>
 
-          <!-- Rotating Sprints Tab (24 Packs + Fresh 6 Shuffle + Custom Builder + Completed Archive) -->
           <div id="dash_sprints" class="dash-panel">
             <div class="ritual-head" style="margin-bottom:6px;">
               <span>5-Min Problem Sprints (<span id="sprintsUnreadBadge">0</span> fresh)</span>
@@ -1262,7 +1283,6 @@
         </div>
         <div id="searchStatus" class="search-status"></div>
 
-        <!-- Shape-Matched Skeleton Loader -->
         <div id="deckSkeleton" class="skel-card" aria-hidden="true">
           <div class="skel-line tag"></div>
           <div class="skel-line title"></div>
@@ -1315,8 +1335,13 @@
                   <select id="deckCustomShelfSel" class="clean-select" style="width:auto;padding:4px 8px;font-size:0.68rem;">
                     <option value="">+ Collection</option>
                   </select>
-                  <div class="star-row" id="deckRatingStars">
-                    <button type="button" class="star-btn" data-star="1">★</button><button type="button" class="star-btn" data-star="2">★</button><button type="button" class="star-btn" data-star="3">★</button><button type="button" class="star-btn" data-star="4">★</button><button type="button" class="star-btn" data-star="5">★</button>
+                  <div class="star-row" id="deckRatingStars" title="Tap a star to rate, or None / same star to clear">
+                    <button type="button" class="star-clear-btn on" data-star="0" title="No stars">None</button>
+                    <button type="button" class="star-btn" data-star="1">★</button>
+                    <button type="button" class="star-btn" data-star="2">★</button>
+                    <button type="button" class="star-btn" data-star="3">★</button>
+                    <button type="button" class="star-btn" data-star="4">★</button>
+                    <button type="button" class="star-btn" data-star="5">★</button>
                   </div>
                 </div>
               </div>
@@ -1347,8 +1372,8 @@
             <div id="discLineageGrid" class="lineage-grid"></div>
           </div>
 
-          <!-- 5-Depth Bar w/ Sliding Glider -->
           <div class="depth-regen-bar tab-glider-wrap" id="discoverDepthBar">
+            <span class="tab-glider-pill" id="depthGlider"></span>
             <button type="button" class="depth-action-btn active" data-depth="spark"><div class="depth-action-top"><span class="depth-cached-dot"></span><span>Spark</span></div><div class="depth-action-sub">8 catchy cards</div></button>
             <button type="button" class="depth-action-btn" data-depth="blueprint"><div class="depth-action-top"><span class="depth-cached-dot"></span><span>Blueprint</span></div><div class="depth-action-sub">10 action cards</div></button>
             <button type="button" class="depth-action-btn" data-depth="exhaustive"><div class="depth-action-top"><span class="depth-cached-dot"></span><span>Exhaustive</span></div><div class="depth-action-sub">Full chapters</div></button>
@@ -1383,7 +1408,6 @@
 
           <div id="discoverCheatWrap" style="display:none;"><div id="discCheatContent"></div></div>
 
-          <!-- Dedicated Cases & Stories -->
           <div id="discoverCasesWrap" style="display:none;">
             <div class="case-toolbar">
               <div class="case-filter-row" id="caseFilterRow">
@@ -1415,8 +1439,17 @@
               <select class="voice-select js-voice-select"></select>
             </div>
             <div class="anim-row">
-              <span class="anim-label">Sync</span>
-              <div class="anim-switch"><button type="button" class="anim-btn js-anim-btn active" data-anim="glow">Glow</button><button type="button" class="anim-btn js-anim-btn" data-anim="beam">Beam</button><button type="button" class="anim-btn js-anim-btn" data-anim="focus">Focus</button></div>
+              <span class="anim-label">Text Sync (8)</span>
+              <div class="anim-switch">
+                <button type="button" class="anim-btn js-anim-btn active" data-anim="glow">Glow</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="beam">Beam</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="focus">Focus</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="karaoke">Karaoke</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="pop">Pop</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="marker">Marker</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="float">Float</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="caret">Caret</button>
+              </div>
               <button type="button" class="auto-toggle-btn js-autoplay-btn active">Auto: ON</button>
             </div>
           </div>
@@ -1517,8 +1550,17 @@
               <select class="voice-select js-voice-select"></select>
             </div>
             <div class="anim-row">
-              <span class="anim-label">Sync</span>
-              <div class="anim-switch"><button type="button" class="anim-btn js-anim-btn active" data-anim="glow">Glow</button><button type="button" class="anim-btn js-anim-btn" data-anim="beam">Beam</button><button type="button" class="anim-btn js-anim-btn" data-anim="focus">Focus</button></div>
+              <span class="anim-label">Text Sync (8)</span>
+              <div class="anim-switch">
+                <button type="button" class="anim-btn js-anim-btn active" data-anim="glow">Glow</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="beam">Beam</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="focus">Focus</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="karaoke">Karaoke</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="pop">Pop</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="marker">Marker</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="float">Float</button>
+                <button type="button" class="anim-btn js-anim-btn" data-anim="caret">Caret</button>
+              </div>
               <button type="button" class="auto-toggle-btn js-autoplay-btn active">Auto: ON</button>
             </div>
           </div>
@@ -1529,7 +1571,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: LAB (12 TOOLS INCLUDING KNOWLEDGE CENTRE) ==================== -->
+      <!-- ==================== TAB 3: LAB ==================== -->
       <section id="labView" class="tab-panel">
         <div class="profile-header-bar">
           <div class="profile-page-title">MindLib Lab</div>
@@ -1558,7 +1600,6 @@
           </div>
         </div>
 
-        <!-- KNOWLEDGE CENTRE -->
         <div id="lab_knowledge" class="lab-panel">
           <div class="lab-card">
             <h3>🧠 Knowledge Centre — Global Search</h3>
@@ -1875,7 +1916,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: PROFILE (BENTO HEADER + STORAGE METER) ==================== -->
+      <!-- ==================== TAB 4: PROFILE ==================== -->
       <section id="profileView" class="tab-panel">
         <div class="profile-header-bar">
           <div class="profile-page-title">Profile &amp; Mastery</div>
@@ -1915,7 +1956,6 @@
           </div>
         </div>
 
-        <!-- Storage Meter & Audio-Only Cleanup -->
         <div class="profile-card">
           <h4><span>Offline Storage &amp; Cleanup</span><span id="storageUsageLabel" style="font-size:0.7rem;color:var(--accent);">Calculating...</span></h4>
           <div class="storage-meter-bar"><div class="storage-meter-fill" id="storageMeterFill"></div></div>
@@ -2105,7 +2145,7 @@
   </div>
 </div>
 
-<!-- Card ⋯ More Bottom Sheet (Includes Copy Clean & ★ Principle) -->
+<!-- Card ⋯ More Bottom Sheet -->
 <div id="cardMoreModal" class="modal">
   <div class="modal-box">
     <h3>Card Tools</h3>
@@ -2184,7 +2224,7 @@
 <div id="manualModal" class="modal">
   <div class="modal-box">
     <h3>MindLib User Manual</h3>
-    <input type="text" id="manualSearchInput" placeholder="Search guide (e.g. sprints, knowledge, storage, wake lock)..." style="margin-bottom:10px;" />
+    <input type="text" id="manualSearchInput" placeholder="Search guide (e.g. sprints, knowledge, animations, stars)..." style="margin-bottom:10px;" />
     <div id="manualContentList" style="max-height:58vh;overflow-y:auto;"></div>
     <button type="button" id="manualCloseBtn" class="pill-btn" style="width:100%;margin-top:10px;justify-content:center;">Close</button>
   </div>
@@ -2612,15 +2652,15 @@
   var TOUR_SLIDES = [
     { emoji:'🧭', title:'1. Rotating Sprints & Focus Moods', body:'Swipe through 24+ rotating 5-minute Problem Sprints (completed ones auto-archive so fresh packs appear), build a custom problem sprint, or browse 30 Genres.' },
     { emoji:'🧠', title:'2. Knowledge Centre & Pinned Cover', body:'Search across all offline notes, quotes, chapters & cases at once, promote Rules of the Week, and flip the pinned animated cover in 3D for progress stats.' },
-    { emoji:'📘', title:'3. 200 Unique Tracks & Dark Exports', body:'Work through 200 non-repeating Guided Tracks and export true dark or light PDFs, EPUB ebooks, 9:16 Carousels, and seamless Audio .wav files.' }
+    { emoji:'🎧', title:'3. 8 Audio Animations & Dark Exports', body:'Listen with 8 synced word animations (Glow, Beam, Focus, Karaoke, Pop, Marker, Float, Caret) and export true dark or light PDFs, EPUB ebooks, 9:16 Carousels, and .wav audio.' }
   ];
 
   var MANUAL_SECTIONS = [
     { title:'Rotating Sprints Tab (24+ Packs + Custom Builder)', body:'Sprints auto-archive once opened/completed and rotate fresh unread packs into view. Tap ↻ Fresh 6 to cycle manually, or type your exact problem and tap Build Sprint for a tailored 5-card playbook.' },
-    { title:'Knowledge Centre (Cross-Book Second Brain)', body:'Open Lab → Knowledge (or click Knowledge in the PC left rail) to run a single instant search across Quotes, Saved Cards, Notes, Cases & Stories, and Exhaustive Chapters. Pin Operating Principles to show as Rule of the Week on Today\'s Focus, or run Contradiction Finder between two books.' },
+    { title:'8 Listening Text Animations', body:'Pick from Glow, Beam, Focus, Karaoke, Pop, Marker, Float, or Caret right beneath the voice controls on both Discover and Genres summary screens.' },
+    { title:'No-Stars Rating & Subtle Already-Read Marks', body:'Tap None (or re-tap the currently selected star) to clear a book rating to unrated. Resuming an Exhaustive book displays a subtle hairline green left accent, micro ✓ Read pill, green TOC chips, and a clean Resumed here divider.' },
+    { title:'Knowledge Centre (Cross-Book Second Brain)', body:'Open Lab → Knowledge (or click Knowledge in the PC left rail) to run a single instant search across Quotes, Saved Cards, Notes, Cases & Stories, and Exhaustive Chapters. Pin Operating Principles to show as Rule of the Week, or run Contradiction Finder between two books.' },
     { title:'Reading Ergonomics, Wake Lock & Offline Mode', body:'MindLib remembers your scroll position inside Exhaustive reads, keeps your screen awake while audio plays (Wake Lock API), shows an Undo button on deletes, and displays a subtle Offline Mode pill when disconnected. Manage IndexedDB storage & clear Audio Blobs safely inside Profile.' },
-    { title:'Pinned Animated Book Cover & Sliding Gliders', body:'When a book opens, its animated cover sits in the hero with a 2px progress ring and audio-reactive halo. Tap it to flip in 3D for completion %, rating, and shelf status. On scroll, it docks inside the sticky bar with a live equalizer & minutes-left countdown.' },
-    { title:'True Dark & Light Exports + Comfort Controls', body:'In ⤓ Export or Profile, pick any of 8 palettes marked DARK or LIGHT. Adjust Reading Width (Narrow/Standard/Wide), Night Dimmer, High Contrast, and Reduced Effects in Profile → Reading Comfort.' },
     { title:'200 Non-Repeating Guided Tracks & Shortcuts', body:'Every single track in Lab → Tracks (200) uses unique books with zero repeats inside any track. PC Shortcuts: Ctrl+K · ← / → · Space · S · Z · ? · Esc.' }
   ];
 
@@ -2639,7 +2679,6 @@
     { id:'vibe', title:'What commitment feels right?', sub:'Optional: add a favorite book or topic below.', options:['Quick weekend read (under 250 pages)','Comprehensive deep dive','Contrarian & mind-bending','Enduring classic (50+ years old)'], allowNote:true }
   ];
 
-  // Low-friction fallback order eliminating thinkingLevel rejections
   var MODEL_CONFIGS = [
     { id:'gemini-2.5-flash-lite', thinkingLevel:null, dropTemp:false },
     { id:'gemini-2.5-flash', thinkingLevel:null, dropTemp:false },
@@ -2822,7 +2861,7 @@
   var highContrast = safeGet('mindlib_high_contrast') === '1';
   var returnScrollY = null, returnPillTimer = null, lastScbLabel = '';
   var sprintRotateOffset = 0, kcFilter = 'all';
-  var wakeLockSentinel = null, activeUndoFn = null, chapterIo = null;
+  var wakeLockSentinel = null, activeUndoFn = null, chapterIo = null, readMarkIo = null;
 
   var ttsAudio = new Audio(), audioCache = new Map(), audioDecodeCtx = null, activeUtterance = null, ttsState = 'idle', ttsEngine = 'none', ttsMode = 'none', ttsSumScope = 'genre', ttsSummaryIdx = -1, ttsDebateIdx = -1, ttsCouncilIdx = -1, commuteQueue = [], commuteIdx = 0, activeSpeechId = 0, syncRafId = null, activeHostEl = null, activeTokens = [], activeVerbatim = '', activeCacheKey = '', lastActiveWordIdx = -1, userScrollPausedUntil = 0, suppressWordClickUntil = 0, prefetchInFlightKey = '', isScrubbingAudio = false;
   var currentSpeed = Number(safeGet('mindlib_tts_speed')||1)||1; if (SPEED_STEPS.indexOf(currentSpeed)===-1) currentSpeed = 1;
@@ -2892,7 +2931,7 @@
     document.body.classList.toggle('is-offline', typeof navigator.onLine === 'boolean' && !navigator.onLine);
   }
 
-  // Per-Book Scroll Position Persistence
+  // Per-Book Scroll Position Persistence & Read Marks Tracker (v8.1)
   function getScrollMap() { var o = safeParse(safeGet('mindlib_scroll_map'), {}); return (o && typeof o === 'object') ? o : {}; }
   function saveBookScroll(book, scrollY) {
     if (!book || !book.title || scrollY < 160) return;
@@ -2902,6 +2941,13 @@
     safeSet('mindlib_scroll_map', JSON.stringify(m));
   }
   function getBookScroll(book) { return (book && book.title) ? (Number(getScrollMap()[bookNoteKey(book)]) || 0) : 0; }
+  function getReadMarksMap() { var o = safeParse(safeGet('mindlib_read_marks'), {}); return (o && typeof o === 'object') ? o : {}; }
+  function getBookReadMarks(book) { if (!book || !book.title) return []; var arr = getReadMarksMap()[bookNoteKey(book)]; return Array.isArray(arr) ? arr : []; }
+  function markSectionRead(book, idx) {
+    if (!book || !book.title || isNaN(idx)) return;
+    var m = getReadMarksMap(), k = bookNoteKey(book), arr = Array.isArray(m[k]) ? m[k] : [];
+    if (arr.indexOf(idx) === -1) { arr.push(idx); m[k] = arr; safeSet('mindlib_read_marks', JSON.stringify(m)); }
+  }
 
   // Backup Nudge & Offline Storage Meter
   function updateBackupNudge() {
@@ -2959,7 +3005,6 @@
   function debateAudioCacheKey(id, i, v) { return 'deb_'+slugKey(id||'')+'_r'+i+'_'+v; }
   function councilAudioCacheKey(id, i, v) { return 'coun_'+slugKey(id||'')+'_s'+i+'_'+v; }
 
-  // Floating +XP / Saved Micro-Popup
   function floatXpPop(text, anchorEl) {
     if (reducedFx) return;
     var x = window.innerWidth / 2, y = 96;
@@ -2976,17 +3021,12 @@
     setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 820);
   }
 
-  // Completed Sprints Tracker
   function getCompletedSprints() { var a = safeParse(safeGet('mindlib_sprints_done'), []); return Array.isArray(a) ? a : []; }
   function markSprintCompleted(id) {
     var list = getCompletedSprints();
-    if (id && list.indexOf(id) === -1) {
-      list.push(id);
-      safeSet('mindlib_sprints_done', JSON.stringify(list));
-    }
+    if (id && list.indexOf(id) === -1) { list.push(id); safeSet('mindlib_sprints_done', JSON.stringify(list)); }
   }
 
-  // Operating Principles & Rule of the Week
   function getPrinciples() { var a = safeParse(safeGet('mindlib_principles'), []); return Array.isArray(a) ? a : []; }
   function savePrinciples(a) { safeSet('mindlib_principles', JSON.stringify(a.slice(0, 80))); renderRuleOfWeek(); }
   function addPrinciple(text, sourceBook) {
@@ -3011,7 +3051,6 @@
     else el.style.display = 'none';
   }
 
-  // --- Ambient Book Color Bleed & Pinned Animated Cover Sync ---
   function applyBookBleed(accentHex) {
     var rgb = hexToRgb(accentHex || getThemeObj(currentThemeId).accent || '#38bdf8');
     document.documentElement.style.setProperty('--book-bleed', 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.24)');
@@ -3058,7 +3097,6 @@
     returnPillTimer = setTimeout(function () { pill.classList.remove('show'); }, 8000);
   }
 
-  // --- IndexedDB v3 ---
   var idbPromise = null;
   function idbOpen() {
     if (idbPromise) return idbPromise;
@@ -3083,10 +3121,8 @@
   function saveAudioBlobIDB(k, b, d) { if (b) idbPut('audio', { id:k, blob:b, duration:d||0, savedAt:Date.now() }); }
   async function loadAudioEntryCached(k) { if (audioCache.has(k)) return audioCache.get(k); var r = await idbGet('audio', k); if (r && r.blob) { var e = { url:URL.createObjectURL(r.blob), wavBlob:r.blob, timeline:null, energyBins:null, duration:r.duration||0 }; audioCache.set(k, e); return e; } return null; }
 
-  // --- Voice Dictation ---
   function startDictation(targetId, btn) { var SR = window.SpeechRecognition||window.webkitSpeechRecognition; if (!SR) { showToast('Dictation unavailable'); return; } if (activeRec && btn && btn.classList.contains('recording')) { try { activeRec.stop(); } catch (e) {} return; } try { var rec = new SR(); rec.lang='en-IN'; rec.interimResults=false; activeRec=rec; if(btn)btn.classList.add('recording'); showToast('Listening...'); rec.onresult=function(ev){var t=(ev.results&&ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript)||'';var el=$(targetId);if(el&&t){el.value=(el.value?(el.value.trim()+' '):'')+t;el.dispatchEvent(new Event('input'));}}; rec.onend=function(){if(btn)btn.classList.remove('recording');activeRec=null;}; rec.start(); } catch (e) { if(btn)btn.classList.remove('recording'); } }
 
-  // --- Writer Preferences, Comfort (Reading Width + Night Dimmer + High Contrast) & Reduced FX ---
   function getWriterPrefs() { var s = safeParse(safeGet('mindlib_writer_prefs'), null); return (s && typeof s==='object') ? { voice:s.voice||'mirror', role:s.role||'general', pains:Array.isArray(s.pains)?s.pains:[] } : { voice:'mirror', role:'general', pains:[] }; }
   function saveWriterPrefs(p) { safeSet('mindlib_writer_prefs', JSON.stringify(p)); syncWriterPrefsUI(); }
   function syncWriterPrefsUI() {
@@ -3126,7 +3162,7 @@
     if ($('highContrastToggle')) $('highContrastToggle').checked = highContrast;
   }
 
-  // --- Highlights (Smart Dedup + Undo), Shelves, Playlists, Notes, Tracks Progress, Cases Cache ---
+  // --- Highlights, Shelves (w/ No-Stars Clear Support), Playlists, Notes ---
   function getHighlights() { var a = safeParse(safeGet('mindlib_highlights'),[]); return Array.isArray(a)?a:[]; }
   function saveHighlights(a) { safeSet('mindlib_highlights',JSON.stringify(a.slice(0,200))); }
   function addHighlight(bt, sec, sn) { var c = cleanDisplayText(sn||''); if(!c||c.length<4){showToast('Select text first');return false;} var norm = c.toLowerCase().replace(/[^a-z0-9]/g,''); var list = getHighlights(); if(list.some(function(h){return h.text.toLowerCase().replace(/[^a-z0-9]/g,'')===norm && h.book.toLowerCase()===String(bt||'').toLowerCase();})){showToast('Already highlighted');return false;} list.unshift({id:'hl_'+Date.now()+'_'+Math.floor(Math.random()*999),book:bt||'MindLib',section:sec||'',text:c.slice(0,500),date:new Date().toLocaleDateString()}); saveHighlights(list); awardXp(5,'Highlight saved (+5 XP)'); return true; }
@@ -3134,12 +3170,32 @@
   function getShelfMap() { var o = safeParse(safeGet('mindlib_shelf'),{}); return (o&&typeof o==='object')?o:{}; }
   function bookNoteKey(b) { return slugKey((b&&(b.key||(b.title+'|'+(b.author||''))))||'unknown'); }
   function getBookShelfEntry(b) { return (b&&b.title)?(getShelfMap()[bookNoteKey(b)]||{status:'',rating:0,collections:[]}):{status:'',rating:0,collections:[]}; }
-  function setBookShelfStatus(b, st, rt) { if(!b||!b.title)return; var m=getShelfMap(), k=bookNoteKey(b), cur=m[k]||{title:b.title,author:b.author||'',status:'',rating:0,collections:[]}; if(typeof st==='string')cur.status=st; if(typeof rt==='number')cur.rating=rt; m[k]=cur; safeSet('mindlib_shelf',JSON.stringify(m)); syncDeckShelfUI(b); syncPinnedCoverUI(b, activeDiscoverDepth); showToast('Shelf updated'); }
+  function setBookShelfStatus(b, st, rt) {
+    if (!b || !b.title) return;
+    var m = getShelfMap(), k = bookNoteKey(b), cur = m[k] || { title:b.title, author:b.author||'', status:'', rating:0, collections:[] };
+    var cleared = false;
+    if (typeof st === 'string') cur.status = st;
+    if (typeof rt === 'number') {
+      if (rt === 0 || (rt > 0 && cur.rating === rt)) { cur.rating = 0; cleared = true; }
+      else cur.rating = rt;
+    }
+    m[k] = cur; safeSet('mindlib_shelf', JSON.stringify(m));
+    syncDeckShelfUI(b); syncPinnedCoverUI(b, activeDiscoverDepth);
+    showToast(cleared ? 'Rating cleared (no stars)' : (typeof rt === 'number' ? ('Rated ' + cur.rating + '★') : 'Shelf updated'));
+  }
   function getCustomShelves() { var a = safeParse(safeGet('mindlib_custom_shelves'),[]); return Array.isArray(a)?a:[]; }
   function saveCustomShelves(a) { safeSet('mindlib_custom_shelves',JSON.stringify(a.slice(0,20))); renderCustomShelvesUI(); }
   function addBookToCustomShelf(b, name) { if(!b||!name)return; var m=getShelfMap(), k=bookNoteKey(b), cur=m[k]||{title:b.title,author:b.author||'',status:'',rating:0,collections:[]}; if(!Array.isArray(cur.collections))cur.collections=[]; if(cur.collections.indexOf(name)===-1)cur.collections.push(name); m[k]=cur; safeSet('mindlib_shelf',JSON.stringify(m)); showToast('Added to "'+name+'"'); }
   function renderCustomShelvesUI() { var box=$('customShelvesList'), names=getCustomShelves(); if(box)box.innerHTML=names.length?names.map(function(n,i){return '<span class="wave-chip accent">'+escapeHtml(n)+' <button type="button" data-csdel="'+i+'" style="background:none;border:none;color:var(--danger);font-weight:900;cursor:pointer;">×</button></span>';}).join(''):'<span style="font-size:0.74rem;color:var(--muted);">No custom collections yet.</span>'; if($('deckCustomShelfSel'))$('deckCustomShelfSel').innerHTML='<option value="">+ Collection</option>'+names.map(function(n){return '<option value="'+escapeAttr(n)+'">'+escapeHtml(n)+'</option>';}).join(''); if($('profileShelfFilter'))$('profileShelfFilter').innerHTML='<option value="">All History Books</option><option value="lifechanger">Life-Changer ★</option><option value="finished">Finished</option><option value="reading">Reading</option><option value="want">Want to Read</option>'+names.map(function(n){return '<option value="col:'+escapeAttr(n)+'">📁 '+escapeHtml(n)+'</option>';}).join(''); }
-  function syncDeckShelfUI(b) { var e=getBookShelfEntry(b); if($('deckShelfStatusSel'))$('deckShelfStatusSel').value=e.status||''; document.querySelectorAll('#deckRatingStars .star-btn').forEach(function(btn){btn.classList.toggle('on',parseInt(btn.getAttribute('data-star'),10)<=(e.rating||0));}); }
+  function syncDeckShelfUI(b) {
+    var e = getBookShelfEntry(b), r = e.rating || 0;
+    if ($('deckShelfStatusSel')) $('deckShelfStatusSel').value = e.status || '';
+    document.querySelectorAll('#deckRatingStars .star-btn').forEach(function (btn) {
+      btn.classList.toggle('on', parseInt(btn.getAttribute('data-star'), 10) <= r);
+    });
+    var clr = document.querySelector('#deckRatingStars .star-clear-btn');
+    if (clr) clr.classList.toggle('on', r === 0);
+  }
   function getPlaylists() { var a = safeParse(safeGet('mindlib_playlists'),[]); return Array.isArray(a)?a:[]; }
   function savePlaylists(a) { safeSet('mindlib_playlists',JSON.stringify(a.slice(0,30))); }
   function createPlaylist(name) { var c=String(name||'').trim(); if(!c)return null; var list=getPlaylists(), pl={id:'pl_'+Date.now()+'_'+Math.floor(Math.random()*999),name:c,items:[],createdAt:Date.now()}; list.unshift(pl); savePlaylists(list); return pl; }
@@ -3163,7 +3219,6 @@
   function getTrackProgress() { var o=safeParse(safeGet('mindlib_tracks'),{}); return (o&&typeof o==='object')?o:{}; }
   function saveTrackProgress(o) { safeSet('mindlib_tracks',JSON.stringify(o)); }
 
-  // --- Animated Graphics-Only Covers ---
   function buildProceduralCoverSvg(title, author, accentHex, genreId) {
     var h = hashStr(String(title||'')+'|'+(author||''));
     var baseHex = accentHex || getThemeObj(currentThemeId).accent || '#38bdf8';
@@ -3206,7 +3261,6 @@
 
   function triggerCelebration(targetEl, toastMsg) { haptic([20,45,25]); if(toastMsg)showToast(toastMsg); var w=$('goalRingWrap'); if(w){w.classList.remove('celebrate');void w.offsetWidth;w.classList.add('celebrate');} var layer=$('sparkLayer'); if(!layer||reducedFx)return; var cx=window.innerWidth/2,cy=window.innerHeight*0.25; if(targetEl&&targetEl.getBoundingClientRect){var r=targetEl.getBoundingClientRect();if(r.width>0){cx=r.left+r.width/2;cy=r.top+r.height/2;}} var cols=[getThemeObj(currentThemeId).accent,'#22c55e','#f59e0b','#fb7185','#fff']; for(var i=0;i<18;i++){var d=document.createElement('span');d.className='spark-dot';var ang=(Math.PI*2*i)/18+(Math.random()*0.25),dist=52+Math.random()*88;d.style.left=cx+'px';d.style.top=cy+'px';d.style.background=cols[i%cols.length];d.style.setProperty('--dx',Math.round(Math.cos(ang)*dist)+'px');d.style.setProperty('--dy',Math.round(Math.sin(ang)*dist)+'px');layer.appendChild(d);(function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},950);})(d);} }
 
-  // --- Stats, Radar, Ritual, Badges, SM-2, Action Lab ---
   function getReadingStats() { var r=safeParse(safeGet('mindlib_stats'),null); if(!r||typeof r!=='object')r={goal:5,xp:0,freezes:0,lastFreezeAwardStreak:0,lastActiveDate:'',frozenDays:[],days:{},categories:{},seenToday:{date:localDateKey(),keys:[]},ritual:{date:localDateKey(),recall:false,learn:false,commit:false,bonus:false},reviewsDone:0,debatesDone:0,expsDone:0,drillBest:0,sprintsDone:0,pdfBorder:'classic'}; if(!r.goal)r.goal=5; if(!r.xp)r.xp=0; if(!r.days)r.days={}; if(!r.categories)r.categories={}; if(!r.seenToday||r.seenToday.date!==localDateKey())r.seenToday={date:localDateKey(),keys:[]}; if(!r.ritual||r.ritual.date!==localDateKey())r.ritual={date:localDateKey(),recall:false,learn:false,commit:false,bonus:false}; ['reviewsDone','debatesDone','expsDone','drillBest','sprintsDone','freezes'].forEach(function(k){if(typeof r[k]!=='number')r[k]=0;}); if(!Array.isArray(r.frozenDays))r.frozenDays=[]; if(!r.pdfBorder)r.pdfBorder='classic'; return r; }
   function saveReadingStats(s) { safeSet('mindlib_stats',JSON.stringify(s)); }
   function awardXp(pts, msg, anchorEl) {
@@ -3375,10 +3429,10 @@
     if (dashId === 'sprints') renderSituationPacks();
   }
 
-  // --- Voice / Anim / AutoPlay / Skeleton ---
+  // --- Voice / Anim (8 Sync Styles) / AutoPlay / Skeleton ---
   function getAnimStyle() { return safeGet('mindlib_anim_style') || 'glow'; }
   function syncAnimUI() { var s = getAnimStyle(); document.querySelectorAll('.js-anim-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-anim') === s); }); }
-  function setAnimStyle(style) { haptic(); safeSet('mindlib_anim_style', style); syncAnimUI(); if (activeHostEl) activeHostEl.setAttribute('data-anim', style); showToast('Sync: ' + style); }
+  function setAnimStyle(style) { haptic(); safeSet('mindlib_anim_style', style); syncAnimUI(); if (activeHostEl) activeHostEl.setAttribute('data-anim', style); showToast('Text Sync: ' + style.charAt(0).toUpperCase() + style.slice(1)); }
   function getAutoPlay() { var v = safeGet('mindlib_autoplay'); return v === null ? true : v === '1'; }
   function syncAutoPlayUI() { var on = getAutoPlay(); document.querySelectorAll('.js-autoplay-btn').forEach(function (b) { b.classList.toggle('active', on); b.textContent = on ? 'Auto: ON' : 'Auto: OFF'; }); }
   function toggleAutoPlay() { haptic(); safeSet('mindlib_autoplay', !getAutoPlay() ? '1' : '0'); syncAutoPlayUI(); }
@@ -4062,7 +4116,6 @@
     var activeSum = (activeMainTab === 'genres' && $('summaryView').style.display === 'block') ? 'genre' : ((activeMainTab === 'discover' && $('deckSection').style.display === 'block' && activeDiscoverDepth === 'exhaustive') ? 'discover' : null);
     var onAnyBook = (activeMainTab === 'discover' && $('deckSection').style.display === 'block' && currentBook) || (activeMainTab === 'genres' && $('summaryView').style.display === 'block' && sumStates.genre.book);
 
-    // Debounced auto-save of per-book scroll position
     if (activeSum || (activeMainTab === 'discover' && activeDiscoverDepth === 'cases')) {
       setPinProgress(scrollPct);
       var scrollBook = activeSum ? getSumState(activeSum).book : currentBook;
@@ -4564,7 +4617,80 @@
     targets.forEach(function (el) { chapterIo.observe(el); });
   }
 
-  // --- Exhaustive Chapter-Wise Monograph Engine (With Ghosted Numerals, Viewport Diagrams & Tap-to-Spotlight) ---
+  // --- Subtle Already-Read Marks & Clean "Resumed here" Divider (v8.2) ---
+  function applyReadMarksToSummary(scope) {
+    var st = getSumState(scope), els = getSumEls(scope);
+    if (!st.book || !st.items.length) return;
+    var readArr = getBookReadMarks(st.book);
+    var listEl = $(els.list);
+    if (!listEl) return;
+
+    listEl.querySelectorAll('.resume-here-divider').forEach(function (n) { n.remove(); });
+
+    var firstUnreadIdx = -1;
+    st.items.forEach(function (it, idx) {
+      var isRead = readArr.indexOf(idx) !== -1;
+      var cardEl = $(it.domId);
+      var tocEl = document.querySelector('#' + els.toc + ' .toc-chip[data-sidx="' + idx + '"]');
+      if (tocEl) tocEl.classList.toggle('is-read', isRead);
+      if (!cardEl) return;
+      cardEl.classList.toggle('is-read', isRead);
+      var badgeRow = cardEl.querySelector('.chapter-meta-row > div');
+      var existing = badgeRow ? badgeRow.querySelector('.read-mark-pill') : null;
+      if (isRead && badgeRow && !existing) {
+        var pill = document.createElement('span');
+        pill.className = 'read-mark-pill';
+        pill.textContent = '✓ Read';
+        badgeRow.appendChild(pill);
+      } else if (!isRead && existing) {
+        existing.remove();
+      }
+      if (!isRead && firstUnreadIdx === -1 && readArr.length > 0 && it.content) {
+        firstUnreadIdx = idx;
+      }
+    });
+
+    if (firstUnreadIdx > 0 && st.items[firstUnreadIdx]) {
+      var targetCard = $(st.items[firstUnreadIdx].domId);
+      if (targetCard && targetCard.parentNode) {
+        var div = document.createElement('div');
+        div.className = 'resume-here-divider';
+        div.textContent = 'Resumed here';
+        targetCard.parentNode.insertBefore(div, targetCard);
+      }
+    }
+  }
+  function observeReadMarks(scope) {
+    if (!('IntersectionObserver' in window)) return;
+    if (!readMarkIo) {
+      readMarkIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (ent) {
+          if (!ent.isIntersecting && ent.boundingClientRect.bottom < 120) {
+            var sc = ent.target.getAttribute('data-scope');
+            var idx = parseInt(ent.target.getAttribute('data-sidx'), 10);
+            var st = getSumState(sc);
+            if (st && st.book && !isNaN(idx)) {
+              markSectionRead(st.book, idx);
+              ent.target.classList.add('is-read');
+              var badgeRow = ent.target.querySelector('.chapter-meta-row > div');
+              if (badgeRow && !badgeRow.querySelector('.read-mark-pill')) {
+                var pill = document.createElement('span');
+                pill.className = 'read-mark-pill';
+                pill.textContent = '✓ Read';
+                badgeRow.appendChild(pill);
+              }
+              var tocEl = document.querySelector('#' + getSumEls(sc).toc + ' .toc-chip[data-sidx="' + idx + '"]');
+              if (tocEl) tocEl.classList.add('is-read');
+            }
+          }
+        });
+      }, { threshold:0 });
+    }
+    var listEl = $(getSumEls(scope).list);
+    if (listEl) listEl.querySelectorAll('.chapter-card').forEach(function (c) { readMarkIo.observe(c); });
+  }
+
+  // --- Exhaustive Chapter-Wise Monograph Engine ---
   function renderInlineDiagramSvg(nodes, accentHex) {
     if (!Array.isArray(nodes) || nodes.length < 2) return '';
     var clean = nodes.slice(0, 5).map(function (s) { return cleanDisplayText(s).slice(0, 22); }).filter(Boolean);
@@ -4658,6 +4784,8 @@
     }
     $(els.list).innerHTML = chapCardsHtml + closingHtml;
     observeScrollReveals($(els.list));
+    applyReadMarksToSummary(scope);
+    observeReadMarks(scope);
     st.items.forEach(function (it) { if (!it.tok) return; var cEl = $(it.domId); if (!cEl) return; cEl.querySelectorAll('.tts-word').forEach(function (sp) { var wi = parseInt(sp.getAttribute('data-widx'),10); if (it.tok.tokens[wi]) it.tok.tokens[wi].el = sp; }); });
     var remCount = (st.data && st.data.chapters || []).filter(function (ch) { return !ch.content; }).length;
     $(els.loadMore).style.display = (!st.generating && remCount > 0) ? 'block' : 'none';
@@ -5818,8 +5946,8 @@
   $('profileTabRow').addEventListener('click', function (e) { var b = e.target.closest('.tab-btn'); if (b) { profileTab = b.getAttribute('data-tab'); document.querySelectorAll('#profileTabRow .tab-btn').forEach(function(t){t.classList.toggle('active',t===b);}); renderProfileList(); } });
   $('profileList').addEventListener('click', function (e) { var hld=e.target.closest('[data-hldel]');if(hld){removeHighlight(hld.getAttribute('data-hldel'));renderProfileList();return;} var ho=e.target.closest('[data-hopen]');if(ho){openHistoryBook(parseInt(ho.getAttribute('data-hopen'),10),ho.getAttribute('data-hdepth'));return;} var vs=e.target.closest('[data-vsave]');if(vs){var it=getProfile().viewed[parseInt(vs.getAttribute('data-vsave'),10)];if(it&&saveCardObject(it.book,it.tag,it.body,it.mood,vs))refreshProfileView();return;} var vo=e.target.closest('[data-vopen]');if(vo){var v=getProfile().viewed[parseInt(vo.getAttribute('data-vopen'),10)];if(v){switchMainTab('discover');currentBook={key:v.key||'',title:v.book,author:v.author||'Unknown'};activeDiscoverDepth=v.depth||'spark';currentCards=[{hook_tag:v.hook_tag||'',title:v.tag,content:v.body,voice_style:v.voice_style||''}];activeCardIndex=0;$('deckBookTitle').textContent=v.book;$('deckSection').style.display='block';syncPinnedCoverUI(currentBook,activeDiscoverDepth);renderActiveCard(false);}} });
   $('importPackBtn').addEventListener('click', function () { $('importPackFile').click(); }); $('importPackFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function (ev) { try { importSinglePackObject(JSON.parse(ev.target.result)); } catch (err) { alert('Invalid pack.'); } }; r.readAsText(f); });
-  $('exportJsonBtn').addEventListener('click', function () { var p = getProfile(); p.theme=currentThemeId; p.stats=getReadingStats(); p.srs=getSrsList(); p.exps=getExperiments(); p.notes=getAllBookNotes(); p.customNodes=getCustomConstellationNodes(); p.highlights=getHighlights(); p.principles=getPrinciples(); p.sprintsDoneIds=getCompletedSprints(); p.shelf=getShelfMap(); p.customShelves=getCustomShelves(); p.playlists=getPlaylists(); p.writer=getWriterPrefs(); p.comfort=getComfortPrefs(); p.tracks=getTrackProgress(); p.expPalette=exportPrefsState.paletteId; p.pdfStyle=exportPrefsState.pdfStyle; p.reducedFx=reducedFx; p.highContrast=highContrast; safeSet('mindlib_last_backup', String(Date.now())); updateBackupNudge(); triggerBlobDownload(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}), 'mindlib_full_backup.json'); });
-  $('importJsonBtn').addEventListener('click', function () { $('importFile').click(); }); $('importFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function (ev) { try { var d = JSON.parse(ev.target.result); if (d.kind === 'mindlib_pack_v1') { importSinglePackObject(d); return; } if (d.saved || d.history) { if(d.theme)applyTheme(d.theme,true); if(d.stats)saveReadingStats(d.stats); if(d.srs)saveSrsList(d.srs); if(d.exps)saveExperiments(d.exps); if(d.notes)safeSet('mindlib_notes',JSON.stringify(d.notes)); if(d.customNodes)saveCustomConstellationNodes(d.customNodes); if(d.highlights)saveHighlights(d.highlights); if(d.principles)savePrinciples(d.principles); if(d.sprintsDoneIds)safeSet('mindlib_sprints_done',JSON.stringify(d.sprintsDoneIds)); if(d.shelf)safeSet('mindlib_shelf',JSON.stringify(d.shelf)); if(d.customShelves)saveCustomShelves(d.customShelves); if(d.playlists)savePlaylists(d.playlists); if(d.writer)saveWriterPrefs(d.writer); if(d.comfort)applyComfortSettings(d.comfort); if(d.tracks)saveTrackProgress(d.tracks); if(d.expPalette)setExportPalette(d.expPalette); if(d.pdfStyle)setPdfStyle(d.pdfStyle); if(typeof d.reducedFx==='boolean'){reducedFx=d.reducedFx;safeSet('mindlib_reduced_fx',reducedFx?'1':'0');} if(typeof d.highContrast==='boolean'){highContrast=d.highContrast;safeSet('mindlib_high_contrast',highContrast?'1':'0');} saveProfile({name:d.name||'Reader',saved:d.saved||[],viewed:d.viewed||[],history:d.history||[]}); populateLabDropdowns(); renderSituationPacks(); refreshProfileView(); renderTodayFeed(); showToast('Backup restored!'); } } catch (err) { alert('Invalid JSON.'); } }; r.readAsText(f); });
+  $('exportJsonBtn').addEventListener('click', function () { var p = getProfile(); p.theme=currentThemeId; p.stats=getReadingStats(); p.srs=getSrsList(); p.exps=getExperiments(); p.notes=getAllBookNotes(); p.customNodes=getCustomConstellationNodes(); p.highlights=getHighlights(); p.principles=getPrinciples(); p.sprintsDoneIds=getCompletedSprints(); p.readMarks=getReadMarksMap(); p.shelf=getShelfMap(); p.customShelves=getCustomShelves(); p.playlists=getPlaylists(); p.writer=getWriterPrefs(); p.comfort=getComfortPrefs(); p.tracks=getTrackProgress(); p.expPalette=exportPrefsState.paletteId; p.pdfStyle=exportPrefsState.pdfStyle; p.reducedFx=reducedFx; p.highContrast=highContrast; safeSet('mindlib_last_backup', String(Date.now())); updateBackupNudge(); triggerBlobDownload(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}), 'mindlib_full_backup.json'); });
+  $('importJsonBtn').addEventListener('click', function () { $('importFile').click(); }); $('importFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function (ev) { try { var d = JSON.parse(ev.target.result); if (d.kind === 'mindlib_pack_v1') { importSinglePackObject(d); return; } if (d.saved || d.history) { if(d.theme)applyTheme(d.theme,true); if(d.stats)saveReadingStats(d.stats); if(d.srs)saveSrsList(d.srs); if(d.exps)saveExperiments(d.exps); if(d.notes)safeSet('mindlib_notes',JSON.stringify(d.notes)); if(d.customNodes)saveCustomConstellationNodes(d.customNodes); if(d.highlights)saveHighlights(d.highlights); if(d.principles)savePrinciples(d.principles); if(d.sprintsDoneIds)safeSet('mindlib_sprints_done',JSON.stringify(d.sprintsDoneIds)); if(d.readMarks)safeSet('mindlib_read_marks',JSON.stringify(d.readMarks)); if(d.shelf)safeSet('mindlib_shelf',JSON.stringify(d.shelf)); if(d.customShelves)saveCustomShelves(d.customShelves); if(d.playlists)savePlaylists(d.playlists); if(d.writer)saveWriterPrefs(d.writer); if(d.comfort)applyComfortSettings(d.comfort); if(d.tracks)saveTrackProgress(d.tracks); if(d.expPalette)setExportPalette(d.expPalette); if(d.pdfStyle)setPdfStyle(d.pdfStyle); if(typeof d.reducedFx==='boolean'){reducedFx=d.reducedFx;safeSet('mindlib_reduced_fx',reducedFx?'1':'0');} if(typeof d.highContrast==='boolean'){highContrast=d.highContrast;safeSet('mindlib_high_contrast',highContrast?'1':'0');} saveProfile({name:d.name||'Reader',saved:d.saved||[],viewed:d.viewed||[],history:d.history||[]}); populateLabDropdowns(); renderSituationPacks(); refreshProfileView(); renderTodayFeed(); showToast('Backup restored!'); } } catch (err) { alert('Invalid JSON.'); } }; r.readAsText(f); });
 
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); openCommandPalette(); return; }
