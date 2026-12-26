@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MindLib v8.6 — Daily Mind Workout, Lab Hub, Sketchbook &amp; 200 Tracks</title>
+  <title>MindLib v8.7 — Editorial Covers, Growth Plan Roadmap, Lab Hub &amp; 200 Tracks</title>
   <meta name="theme-color" content="#0b101a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -109,11 +109,11 @@
     .depth-regen-bar .tab-glider-pill { display:none !important; }
     .depth-regen-bar.has-glider > button.active { background:var(--surface-hi) !important; color:var(--text) !important; border-color:var(--accent) !important; border-bottom-color:var(--accent) !important; }
 
-    button, .mood-card, .book-item, .genre-tile, .gbook-card, .deck-wave-pill, .wave-chip, .toc-chip, .depth-action-btn, .side-nav-btn, .bnav-btn, .theme-swatch-card, .quiz-opt-btn, .lens-chip, .ritual-step, .tpl-btn, .jump-pill, .sit-card, .star-btn, .star-clear-btn, .dash-tab-btn, .sheet-action-btn, .lineage-node, .spine-item, .pal-swatch, .case-filter-chip, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn, a {
+    button, .mood-card, .book-item, .genre-tile, .gbook-card, .deck-wave-pill, .wave-chip, .toc-chip, .depth-action-btn, .side-nav-btn, .bnav-btn, .theme-swatch-card, .quiz-opt-btn, .lens-chip, .ritual-step, .tpl-btn, .jump-pill, .sit-card, .star-btn, .star-clear-btn, .dash-tab-btn, .sheet-action-btn, .lineage-node, .spine-item, .pal-swatch, .case-filter-chip, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn, .goal-book-card, a {
       touch-action:manipulation; cursor:pointer; font-family:inherit; position:relative; overflow:hidden;
       transition:transform 0.22s var(--spring), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
     }
-    button:active, .mood-card:active, .book-item:active, .gbook-card:active, .genre-tile:active, .wave-chip:active, .depth-action-btn:active, .bnav-btn:active, .side-nav-btn:active, .sheet-action-btn:active, .sit-card:active, .pal-swatch:active, .theme-swatch-card:active, .case-filter-chip:active, .density-btn:active, .kc-chip:active, .eq-style-chip:active, .conf-chip:active, .lab-tile:active { transform:scale(0.955); }
+    button:active, .mood-card:active, .book-item:active, .gbook-card:active, .genre-tile:active, .wave-chip:active, .depth-action-btn:active, .bnav-btn:active, .side-nav-btn:active, .sheet-action-btn:active, .sit-card:active, .pal-swatch:active, .theme-swatch-card:active, .case-filter-chip:active, .density-btn:active, .kc-chip:active, .eq-style-chip:active, .conf-chip:active, .lab-tile:active, .goal-book-card:active { transform:scale(0.955); }
     .ripple-ink { position:absolute; border-radius:50%; transform:scale(0); background:radial-gradient(circle, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0) 70%); pointer-events:none; animation:rippleExpand 0.55s ease-out forwards; z-index:0; }
     @keyframes rippleExpand { to { transform:scale(3.6); opacity:0; } }
     @keyframes checkPop { 0%{transform:scale(0.6);} 55%{transform:scale(1.22);} 100%{transform:scale(1);} }
@@ -130,13 +130,55 @@
     .diag-draw { stroke-dasharray:420; stroke-dashoffset:420; }
     .chapter-card.in-view .diag-draw, .chapter-card:not(.io-reveal) .diag-draw { animation:drawLine 0.9s ease forwards; }
 
-    /* ===== FULLSCREEN LISTENING FOCUS + BLURRED BACKDROP + PLAY RING (v8.6) ===== */
-    .listen-focus-overlay {
-      position:fixed; inset:0; z-index:160; display:none; flex-direction:column; align-items:center; justify-content:space-between;
-      padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px));
-      background:radial-gradient(ellipse 80% 55% at 50% 34%, var(--book-bleed), var(--bg) 72%), var(--bg);
-      backdrop-filter:blur(18px); overflow-y:auto;
-    }
+    /* ===== v8.7 HEADWAY-INSPIRED: COMPACT TOP PILL, GOAL SHELVES & GROWTH ROADMAP ===== */
+    .mob-streak-capsule { display:none; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--border-strong); border-radius:999px; padding:4px 9px 4px 10px; box-shadow:var(--elev-1); color:var(--text); font-size:0.74rem; font-weight:800; }
+    .mob-streak-capsule .cap-flame { color:#f59e0b; display:inline-flex; align-items:center; gap:3px; }
+    .mob-streak-capsule .cap-sep { width:1px; height:14px; background:var(--border-strong); }
+    body.compact-top-pill .mob-streak-capsule { display:inline-flex; }
+    body.compact-top-pill #profileBtn { display:none; }
+
+    .goal-shelves-wrap { display:none; flex-direction:column; gap:14px; margin:12px 0 6px; }
+    body.show-goal-shelves .goal-shelves-wrap { display:flex; }
+    .goal-shelf-head { display:flex; flex-direction:column; gap:1px; margin-bottom:7px; }
+    .goal-shelf-title { font-family:var(--display-font); font-size:1.02rem; font-weight:800; color:var(--text); letter-spacing:-0.015em; }
+    .goal-shelf-sub { font-size:0.7rem; color:var(--muted); }
+    .goal-shelf-row { display:flex; gap:11px; overflow-x:auto; scroll-snap-type:x proximity; padding:2px 2px 6px; scrollbar-width:none; }
+    .goal-shelf-row::-webkit-scrollbar { display:none; }
+    .goal-book-card { flex:0 0 118px; scroll-snap-align:start; background:transparent; border:none; padding:0; text-align:left; display:flex; flex-direction:column; gap:6px; }
+    .goal-book-cover { width:118px; height:164px; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.16); box-shadow:var(--elev-2); position:relative; }
+    .goal-book-cover svg { width:100%; height:100%; display:block; }
+    .goal-book-author { font-size:0.71rem; color:var(--muted); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px; }
+
+    /* Visual 3-Stage Growth Plan Roadmap for Guided Tracks */
+    .gp-toolbar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .gp-plan-card { background:var(--surface); border:1px solid var(--border-strong); border-top:3px solid var(--accent); border-radius:18px; padding:15px; margin-bottom:12px; box-shadow:var(--elev-1); }
+    .gp-kicker { font-size:0.62rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+    .gp-title { font-family:var(--display-font); font-size:1.22rem; font-weight:800; color:var(--text); margin:3px 0 6px; }
+    .gp-badges { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:9px; }
+    .gp-badge { font-size:0.62rem; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--text-body); }
+    .gp-master-list { display:flex; flex-direction:column; gap:4px; font-size:0.77rem; color:var(--text-body); margin-top:4px; }
+    .gp-roadmap { position:relative; display:flex; flex-direction:column; align-items:center; padding:8px 0 18px; }
+    .gp-roadmap::before { content:""; position:absolute; top:20px; bottom:24px; left:50%; transform:translateX(-50%); width:2px; background:repeating-linear-gradient(to bottom, var(--border-strong) 0, var(--border-strong) 5px, transparent 5px, transparent 10px); z-index:0; }
+    .gp-stage-head { position:relative; z-index:1; background:var(--bg); padding:4px 12px; margin:12px 0 8px; font-family:var(--display-font); font-size:1.02rem; font-weight:800; color:var(--text); text-align:center; }
+    .gp-dot { position:relative; z-index:1; width:14px; height:14px; border-radius:50%; background:var(--accent); border:3px solid var(--bg); box-shadow:0 0 0 2px var(--accent); margin:4px 0 8px; }
+    .gp-dot.locked { background:var(--muted); box-shadow:0 0 0 2px var(--border-strong); }
+    .gp-node { position:relative; z-index:1; width:100%; max-width:340px; background:var(--surface); border:1.5px solid var(--border-strong); border-radius:18px; padding:13px; margin-bottom:10px; box-shadow:var(--elev-2); display:flex; flex-direction:column; align-items:center; gap:9px; text-align:center; }
+    .gp-node.done { border-color:var(--success); }
+    .gp-node-cover { width:108px; height:150px; border-radius:11px; overflow:hidden; border:1px solid rgba(255,255,255,0.18); box-shadow:var(--elev-2); }
+    .gp-node-cover svg { width:100%; height:100%; display:block; }
+    .gp-node-meta { font-size:0.62rem; font-weight:800; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); }
+    .gp-node-btns { display:grid; grid-template-columns:1fr 1fr; gap:7px; width:100%; }
+    .gp-practice-card { position:relative; z-index:1; width:100%; max-width:340px; background:var(--surface-inset); border:1px dashed var(--border-strong); border-radius:16px; padding:13px; margin-bottom:10px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:5px; }
+    .gp-practice-card.unlocked { border-style:solid; border-color:var(--accent); background:var(--surface-hi); }
+
+    /* Profile Switches Box */
+    .ml-switch-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.78rem; color:var(--text-body); }
+    .ml-switch-row:last-child { border-bottom:none; padding-bottom:0; }
+    .ml-switch-row small { display:block; font-size:0.66rem; color:var(--muted); margin-top:1px; }
+    .ml-switch-row input[type="checkbox"] { width:18px; height:18px; accent-color:var(--accent); flex-shrink:0; cursor:pointer; }
+
+    /* ===== FULLSCREEN LISTENING FOCUS + BLURRED BACKDROP + PLAY RING ===== */
+    .listen-focus-overlay { position:fixed; inset:0; z-index:160; display:none; flex-direction:column; align-items:center; justify-content:space-between; padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px)); background:radial-gradient(ellipse 80% 55% at 50% 34%, var(--book-bleed), var(--bg) 72%), var(--bg); backdrop-filter:blur(18px); overflow-y:auto; }
     .listen-focus-overlay.show { display:flex; animation:fadeInUp 0.24s ease; }
     .lf-bg-backdrop { position:absolute; inset:-40px; pointer-events:none; z-index:0; opacity:0.18; filter:blur(42px) saturate(1.35); transform:scale(1.25); overflow:hidden; }
     .lf-bg-backdrop svg { width:100%; height:100%; display:block; }
@@ -172,7 +214,7 @@
     .mp-viz-canvas { width:100%; height:22px; display:block; }
     .tts-running[data-eq="spine"] { box-shadow:inset 3.5px 0 0 var(--accent), 0 0 calc(16px + (var(--tts-energy) * 24px)) -6px var(--glow) !important; }
 
-    /* ===== LAB BENTO HUB (Replaces Unending Horizontal Bar) ===== */
+    /* ===== LAB BENTO HUB ===== */
     .lab-hub { display:flex; flex-direction:column; gap:14px; }
     .lab-pinned-row { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
     .lab-pinned-row::-webkit-scrollbar { display:none; }
@@ -293,7 +335,7 @@
 
     body.zen-mode { box-shadow:inset 0 0 120px rgba(0,0,0,0.45); }
     body.zen-mode .side-rail, body.zen-mode .bottom-nav, body.zen-mode .mobile-header, body.zen-mode .today-banner,
-    body.zen-mode .today-dash-shell, body.zen-mode .active-exp-shell,
+    body.zen-mode .today-dash-shell, body.zen-mode .active-exp-shell, body.zen-mode .goal-shelves-wrap,
     body.zen-mode .mood-grid, body.zen-mode .quiz-shell, body.zen-mode .search-bar-elevate, body.zen-mode #resultsSection,
     body.zen-mode .depth-regen-bar, body.zen-mode .depth-hint-line, body.zen-mode #searchStatus,
     body.zen-mode .section-label.js-hide-zen { opacity:0.04; pointer-events:none; max-height:0 !important; overflow:hidden; margin:0 !important; padding:0 !important; border:0 !important; }
@@ -647,7 +689,6 @@
     .accordion-wrap.open { grid-template-rows:1fr; }
     .case-moral { margin-top:8px; padding:8px 11px; border-left:3px solid var(--accent); background:var(--glow); border-radius:0 9px 9px 0; font-family:var(--serif-font); font-style:italic; font-size:0.9rem; color:var(--text); font-weight:600; max-width:var(--read-measure); }
 
-    /* Horizontal Snap Sketchbook Strip on Mobile, 2-Col Grid on Desktop */
     .sketchbook-grid { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; scrollbar-width:none; }
     .sketchbook-grid::-webkit-scrollbar { display:none; }
     .sketch-panel { flex:0 0 88%; scroll-snap-align:center; background:var(--surface); border:1.5px solid var(--border-strong); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--elev-1); }
@@ -730,7 +771,6 @@
     .ghost-card { position:absolute; top:0; left:0; right:0; height:clamp(430px,65vh,610px); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); pointer-events:none; transition:transform 0.28s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease; }
     .ghost-card.ghost-1 { z-index:1; transform:translateY(11px) scale(0.965); opacity:0.6; }
     .ghost-card.ghost-2 { z-index:0; transform:translateY(21px) scale(0.93); opacity:0.32; }
-
     .insight-card { position:relative; z-index:3; width:100%; height:clamp(430px,65vh,610px); background:var(--surface); border:1px solid var(--border-strong); border-top:2.5px solid var(--accent); border-radius:var(--radius-lg); padding:15px 17px 12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:var(--elev-3); transition:transform 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease, border-color 0.2s ease; transform-style:preserve-3d; }
     .tts-running { border-color:var(--accent); box-shadow:var(--elev-3), 0 0 calc(16px + (var(--tts-energy) * 20px)) -6px var(--glow); }
     .tts-progress-line { position:absolute; top:0; left:0; height:3px; width:var(--tts-progress); background:linear-gradient(90deg,var(--accent-dark),var(--accent),#fff,var(--accent)); background-size:200% 100%; opacity:0; pointer-events:none; z-index:4; }
@@ -1214,6 +1254,11 @@
           <span class="offline-pill" id="offlinePillMob">Offline</span>
           <button type="button" id="mobCmdBtn" class="pill-btn" title="Quick Search">⌕</button>
           <button type="button" id="mobManualBtn" class="pill-btn" title="User Manual">?</button>
+          <button type="button" id="mobStreakCapsule" class="mob-streak-capsule js-nav-btn" data-view="profile" title="Streak &amp; Profile">
+            <span class="cap-flame">🔥 <span id="mobCapStreakNum">0</span></span>
+            <span class="cap-sep"></span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
           <button type="button" id="profileBtn" class="pill-btn js-nav-btn" data-view="profile">Profile (<span id="vaultCount">0</span>)</button>
         </div>
       </header>
@@ -1335,6 +1380,9 @@
           <div class="ritual-head" style="margin-bottom:4px;"><span>Active Experiments (Action Lab)</span><button type="button" class="wave-chip accent" id="manageLabExpBtn" style="padding:2px 8px;font-size:0.62rem;">Manage</button></div>
           <div id="activeExpList"></div>
         </div>
+
+        <!-- Goal-Based Horizontal Carousels (Switchable in Profile) -->
+        <div id="goalShelvesWrap" class="goal-shelves-wrap"></div>
 
         <div class="section-label js-hide-zen"><span>Choose a Focus Area (10 Popular Picks)</span></div>
         <div class="mood-grid" id="moodGrid">
@@ -1662,21 +1710,19 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: LAB BENTO HUB (No Endless Scrolling) ==================== -->
+      <!-- ==================== TAB 3: LAB BENTO HUB ==================== -->
       <section id="labView" class="tab-panel">
         <div class="profile-header-bar">
           <div class="profile-page-title">MindLib Lab</div>
           <button type="button" class="pill-btn home-pill js-nav-btn" data-view="discover">⌂ Home</button>
         </div>
 
-        <!-- Sticky Bar Shown Only When Inside a Specific Tool -->
         <div class="lab-tool-bar" id="labToolBar">
           <button type="button" id="labBackToHubBtn" class="wave-chip accent">← All Lab Tools</button>
           <span id="labActiveToolTitle" class="lab-tool-title">Memory Checks</span>
           <button type="button" id="labSwitchToolBtn" class="wave-chip">Switch ▾</button>
         </div>
 
-        <!-- Grouped 2-Column Bento Hub (Default Landing View) -->
         <div class="lab-hub" id="labHubView">
           <div class="lab-pinned-row">
             <button type="button" class="wave-chip accent" data-labopen="reviews">🧠 Due Checks (<span id="hubDueCount">0</span>)</button>
@@ -1684,7 +1730,6 @@
             <button type="button" class="wave-chip" data-labopen="actions">✅ Action Lab</button>
             <button type="button" class="wave-chip" data-labopen="knowledge">🔍 Second Brain</button>
           </div>
-
           <div>
             <div class="lab-bucket-title">Recall &amp; Drills</div>
             <div class="lab-bento-grid">
@@ -1693,7 +1738,6 @@
               <button type="button" class="lab-tile" data-labopen="knowledge"><div class="lab-tile-top"><span>📚</span></div><div class="lab-tile-name">Knowledge Centre</div><div class="lab-tile-sub">Global search, principles &amp; clashes</div></button>
             </div>
           </div>
-
           <div>
             <div class="lab-bucket-title">Explore &amp; Synthesize</div>
             <div class="lab-bento-grid">
@@ -1702,7 +1746,6 @@
               <button type="button" class="lab-tile" data-labopen="graph"><div class="lab-tile-top"><span>✦</span></div><div class="lab-tile-name">Constellations</div><div class="lab-tile-sub">Fuse mental models across genres</div></button>
             </div>
           </div>
-
           <div>
             <div class="lab-bucket-title">Debate &amp; Advice</div>
             <div class="lab-bento-grid">
@@ -1710,7 +1753,6 @@
               <button type="button" class="lab-tile" data-labopen="council"><div class="lab-tile-top"><span>🏛</span></div><div class="lab-tile-name">3-Author Council</div><div class="lab-tile-sub">Ask one dilemma to 3 thinkers</div></button>
             </div>
           </div>
-
           <div>
             <div class="lab-bucket-title">Execute &amp; Create</div>
             <div class="lab-bento-grid">
@@ -1722,7 +1764,6 @@
           </div>
         </div>
 
-        <!-- Individual Focused Lab Tool Panels -->
         <div id="lab_reviews" class="lab-panel">
           <div class="lab-card">
             <h3>Spaced-Repetition Memory Checks</h3>
@@ -1736,42 +1777,19 @@
             <h3>🧠 Knowledge Centre — Global Search</h3>
             <div class="input-with-mic"><input type="text" id="kcSearchInput" placeholder="Search concepts, quotes, cases, or notes..." /><button type="button" class="mic-btn" id="kcMicBtn">🎤</button></div>
             <div class="kc-filter-row" id="kcFilterRow">
-              <button type="button" class="kc-chip active" data-kcf="all">All</button>
-              <button type="button" class="kc-chip" data-kcf="quotes">Quotes</button>
-              <button type="button" class="kc-chip" data-kcf="saved">Saved</button>
-              <button type="button" class="kc-chip" data-kcf="notes">Notes</button>
-              <button type="button" class="kc-chip" data-kcf="cases">Cases</button>
-              <button type="button" class="kc-chip" data-kcf="chapters">Chapters</button>
+              <button type="button" class="kc-chip active" data-kcf="all">All</button><button type="button" class="kc-chip" data-kcf="quotes">Quotes</button><button type="button" class="kc-chip" data-kcf="saved">Saved</button><button type="button" class="kc-chip" data-kcf="notes">Notes</button><button type="button" class="kc-chip" data-kcf="cases">Cases</button><button type="button" class="kc-chip" data-kcf="chapters">Chapters</button>
             </div>
             <div id="kcSearchResults"></div>
           </div>
-          <details class="lab-acc">
-            <summary><span>★ Operating Principles</span><span>▾</span></summary>
-            <div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button type="button" class="wave-chip accent" id="kcExportPrinciplesBtn">⤓ Export EPUB</button></div>
-            <div style="display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap;"><input type="text" id="kcNewPrincipleInput" placeholder="Add a personal rule..." style="flex:1;min-width:180px;" /><button type="button" class="primary-btn" id="kcAddPrincipleBtn">+ Add</button></div>
-            <div id="kcPrinciplesList"></div>
-          </details>
-          <details class="lab-acc">
-            <summary><span>⚖ Contradiction Finder</span><span>▾</span></summary>
-            <div class="form-grid-2"><input type="text" id="kcContraBookA" placeholder="Book A" value="Atomic Habits" /><input type="text" id="kcContraBookB" placeholder="Book B" value="Four Thousand Weeks" /></div>
-            <button type="button" class="primary-btn full ai-req" id="kcContraRunBtn">Find Contradictions ⚡</button>
-            <div id="kcContraResult" style="margin-top:10px;"></div>
-          </details>
-          <details class="lab-acc">
-            <summary><span>Idea Clusters</span><span>▾</span></summary>
-            <div id="kcClustersBox" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-          </details>
+          <details class="lab-acc"><summary><span>★ Operating Principles</span><span>▾</span></summary><div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button type="button" class="wave-chip accent" id="kcExportPrinciplesBtn">⤓ Export EPUB</button></div><div style="display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap;"><input type="text" id="kcNewPrincipleInput" placeholder="Add a personal rule..." style="flex:1;min-width:180px;" /><button type="button" class="primary-btn" id="kcAddPrincipleBtn">+ Add</button></div><div id="kcPrinciplesList"></div></details>
+          <details class="lab-acc"><summary><span>⚖ Contradiction Finder</span><span>▾</span></summary><div class="form-grid-2"><input type="text" id="kcContraBookA" placeholder="Book A" value="Atomic Habits" /><input type="text" id="kcContraBookB" placeholder="Book B" value="Four Thousand Weeks" /></div><button type="button" class="primary-btn full ai-req" id="kcContraRunBtn">Find Contradictions ⚡</button><div id="kcContraResult" style="margin-top:10px;"></div></details>
+          <details class="lab-acc"><summary><span>Idea Clusters</span><span>▾</span></summary><div id="kcClustersBox" style="display:flex;flex-wrap:wrap;gap:6px;"></div></details>
         </div>
 
         <div id="lab_drill" class="lab-panel">
           <div class="lab-card">
             <h3>60-Second Rapid-Fire Speed Drill</h3>
-            <div class="drill-hud">
-              <div class="drill-stat"><div class="drill-val" id="drillTimerNum">60s</div><div class="drill-lbl">Time</div></div>
-              <div class="drill-stat"><div class="drill-val" id="drillScoreNum">0</div><div class="drill-lbl">Score</div></div>
-              <div class="drill-stat"><div class="drill-val" id="drillComboNum">0×</div><div class="drill-lbl">Combo</div></div>
-              <div class="drill-stat"><div class="drill-val" id="drillBestNum">0</div><div class="drill-lbl">Best</div></div>
-            </div>
+            <div class="drill-hud"><div class="drill-stat"><div class="drill-val" id="drillTimerNum">60s</div><div class="drill-lbl">Time</div></div><div class="drill-stat"><div class="drill-val" id="drillScoreNum">0</div><div class="drill-lbl">Score</div></div><div class="drill-stat"><div class="drill-val" id="drillComboNum">0×</div><div class="drill-lbl">Combo</div></div><div class="drill-stat"><div class="drill-val" id="drillBestNum">0</div><div class="drill-lbl">Best</div></div></div>
             <button type="button" id="drillStartBtn" class="primary-btn full" style="margin-top:0;">Start 60s Blitz ⚡</button>
             <div id="drillStage" style="margin-top:12px;"></div>
             <div id="drillResultBox" style="margin-top:10px;"></div>
@@ -1780,26 +1798,29 @@
 
         <div id="lab_tracks" class="lab-panel">
           <div class="lab-card">
-            <h3>200 Guided Multi-Book Tracks</h3>
-            <div class="tracks-toolbar">
-              <div class="tracks-top-row">
-                <input type="text" id="trackSearchInput" placeholder="Search 200 tracks..." style="flex:1;min-width:160px;padding:8px 10px;font-size:0.8rem;" />
-                <button type="button" id="trackFilterToggleBtn" class="pill-btn">⚲ Filter</button>
-                <select id="trackSortSelect" class="clean-select" style="width:auto;padding:7px 9px;font-size:0.75rem;"><option value="rec">Sort: Recommended</option><option value="short">Shortest First</option><option value="long">Longest First</option><option value="prog">Most Progress</option><option value="az">Title A–Z</option></select>
-              </div>
-              <div class="tracks-filter-drawer" id="trackFilterDrawer">
-                <div class="form-grid-3" style="margin-bottom:0;">
-                  <div><label class="field-lbl">Domain</label><select id="trackDomainFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;"></select></div>
-                  <div><label class="field-lbl">Mastery Level</label><select id="trackMasteryFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;"><option value="all">All Levels</option><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option><option value="Mastery">Mastery</option></select></div>
-                  <div><label class="field-lbl">Time Period</label><select id="trackDurationFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;"><option value="all">All Durations</option><option value="3">3-Day Sprint</option><option value="5">5-Day Reset</option><option value="7">7-Day Deep Dive</option><option value="14">14-Day Intensive</option><option value="21">21-Day Habit Arc</option><option value="30">30-Day Mastery</option></select></div>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <label style="display:flex;align-items:center;gap:6px;font-size:0.73rem;color:var(--text);"><input type="checkbox" id="trackStartedOnlyChk" /> Started only</label>
-                  <button type="button" id="trackResetFiltersBtn" class="wave-chip">Reset Filters</button>
-                </div>
-              </div>
+            <div class="gp-toolbar">
+              <h3 style="margin:0;">200 Guided Multi-Book Tracks</h3>
+              <button type="button" id="tracksViewModeBtn" class="wave-chip accent" title="Switch between List and 3-Stage Roadmap">🗺 Roadmap View</button>
             </div>
-            <div class="tracks-meta-line"><span id="tracksCountLabel">Showing 0 of 200 tracks</span><span id="tracksActiveFilters" style="color:var(--accent);font-weight:700;"></span></div>
+            <div id="tracksListControls">
+              <div class="tracks-toolbar">
+                <div class="tracks-top-row">
+                  <input type="text" id="trackSearchInput" placeholder="Search 200 tracks..." style="flex:1;min-width:160px;padding:8px 10px;font-size:0.8rem;" />
+                  <button type="button" id="trackFilterToggleBtn" class="pill-btn">⚲ Filter</button>
+                  <select id="trackSortSelect" class="clean-select" style="width:auto;padding:7px 9px;font-size:0.75rem;"><option value="rec">Sort: Recommended</option><option value="short">Shortest First</option><option value="long">Longest First</option><option value="prog">Most Progress</option><option value="az">Title A–Z</option></select>
+                </div>
+                <div class="tracks-filter-drawer" id="trackFilterDrawer">
+                  <div class="form-grid-3" style="margin-bottom:0;">
+                    <div><label class="field-lbl">Domain</label><select id="trackDomainFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;"></select></div>
+                    <div><label class="field-lbl">Mastery Level</label><select id="trackMasteryFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;"><option value="all">All Levels</option><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option><option value="Mastery">Mastery</option></select></div>
+                    <div><label class="field-lbl">Time Period</label><select id="trackDurationFilter" class="clean-select" style="padding:7px 9px;font-size:0.76rem;"><option value="all">All Durations</option><option value="3">3-Day Sprint</option><option value="5">5-Day Reset</option><option value="7">7-Day Deep Dive</option><option value="14">14-Day Intensive</option><option value="21">21-Day Habit Arc</option><option value="30">30-Day Mastery</option></select></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;"><label style="display:flex;align-items:center;gap:6px;font-size:0.73rem;color:var(--text);"><input type="checkbox" id="trackStartedOnlyChk" /> Started only</label><button type="button" id="trackResetFiltersBtn" class="wave-chip">Reset Filters</button></div>
+                </div>
+              </div>
+              <div class="tracks-meta-line"><span id="tracksCountLabel">Showing 0 of 200 tracks</span><span id="tracksActiveFilters" style="color:var(--accent);font-weight:700;"></span></div>
+            </div>
+            <div id="gpRoadmapWrap" style="display:none;"></div>
             <div id="tracksList"></div>
             <button type="button" id="tracksLoadMoreBtn" class="secondary-btn" style="width:100%;margin-top:8px;display:none;">Show 10 More Tracks</button>
           </div>
@@ -1827,38 +1848,21 @@
               <div class="slot-box"><label class="field-lbl" style="color:var(--accent);">Side A · Book</label><select id="debateSelectA" class="clean-select"></select><input type="text" id="debateBookA" value="Atomic Habits" /></div>
               <div class="slot-box"><label class="field-lbl" style="color:#fb7185;">Side B · Book</label><select id="debateSelectB" class="clean-select"></select><input type="text" id="debateBookB" value="Four Thousand Weeks" /></div>
             </div>
-            <div class="form-grid-3">
-              <div><label class="field-lbl">Debate Format</label><select id="debateStyleSelect" class="clean-select"></select></div>
-              <div><label class="field-lbl">Length</label><select id="debateLengthSelect" class="clean-select"><option value="4">4 Rounds</option><option value="6" selected>6 Rounds</option><option value="8">8 Rounds</option></select></div>
-              <div><label class="field-lbl">Voice Pair</label><select id="debateVoicePairSelect" class="clean-select"></select></div>
-            </div>
+            <div class="form-grid-3"><div><label class="field-lbl">Debate Format</label><select id="debateStyleSelect" class="clean-select"></select></div><div><label class="field-lbl">Length</label><select id="debateLengthSelect" class="clean-select"><option value="4">4 Rounds</option><option value="6" selected>6 Rounds</option><option value="8">8 Rounds</option></select></div><div><label class="field-lbl">Voice Pair</label><select id="debateVoicePairSelect" class="clean-select"></select></div></div>
             <div class="form-grid-2"><div><label class="field-lbl">Topic Preset</label><select id="debateTopicSelect" class="clean-select"></select></div><div><label class="field-lbl">Custom Question</label><input type="text" id="debateTopic" /></div></div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
-              <button type="button" id="startDebateBtn" class="primary-btn ai-req" style="flex:1;">Generate Debate</button>
-              <button type="button" id="playDebateBtn" class="secondary-btn" style="display:none;">▶ Play Debate</button>
-              <button type="button" id="exportDebateAudioBtn" class="secondary-btn" style="display:none;">♪ .wav</button>
-              <button type="button" id="debateExportPackBtn" class="secondary-btn" style="display:none;">⤓ Pack</button>
-              <button type="button" id="debateShortsBtn" class="secondary-btn" style="display:none;">🎬 Script</button>
-            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;"><button type="button" id="startDebateBtn" class="primary-btn ai-req" style="flex:1;">Generate Debate</button><button type="button" id="playDebateBtn" class="secondary-btn" style="display:none;">▶ Play Debate</button><button type="button" id="exportDebateAudioBtn" class="secondary-btn" style="display:none;">♪ .wav</button><button type="button" id="debateExportPackBtn" class="secondary-btn" style="display:none;">⤓ Pack</button><button type="button" id="debateShortsBtn" class="secondary-btn" style="display:none;">🎬 Script</button></div>
             <div id="debateStatus" class="summary-gen-status"></div>
             <div id="debateRoundsList"></div>
             <div id="debateVerdictCard" class="verdict-box"></div>
           </div>
-          <details class="lab-acc" id="savedDebatesCard" style="display:none;">
-            <summary><span>Saved Debates (IndexedDB)</span><span>▾</span></summary>
-            <div id="savedDebatesList" style="display:flex;flex-direction:column;gap:7px;"></div>
-          </details>
+          <details class="lab-acc" id="savedDebatesCard" style="display:none;"><summary><span>Saved Debates (IndexedDB)</span><span>▾</span></summary><div id="savedDebatesList" style="display:flex;flex-direction:column;gap:7px;"></div></details>
         </div>
 
         <div id="lab_council" class="lab-panel">
           <div class="lab-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;"><h3>3-Author Council</h3><button type="button" class="wave-chip accent" id="councilRandomBtn">🎲 Wildcard Trio</button></div>
             <div class="form-grid-2"><div><label class="field-lbl">Council Preset</label><select id="councilPresetSelect" class="clean-select"></select></div><div><label class="field-lbl">Advice Tone</label><select id="councilToneSelect" class="clean-select"></select></div></div>
-            <div class="form-grid-3">
-              <div class="slot-box"><label class="field-lbl">Seat 1 (Orus)</label><select id="councilSeatSel1" class="clean-select"></select><input type="text" id="councilSeatIn1" /></div>
-              <div class="slot-box"><label class="field-lbl">Seat 2 (Kore)</label><select id="councilSeatSel2" class="clean-select"></select><input type="text" id="councilSeatIn2" /></div>
-              <div class="slot-box"><label class="field-lbl">Seat 3 (Charon)</label><select id="councilSeatSel3" class="clean-select"></select><input type="text" id="councilSeatIn3" /></div>
-            </div>
+            <div class="form-grid-3"><div class="slot-box"><label class="field-lbl">Seat 1 (Orus)</label><select id="councilSeatSel1" class="clean-select"></select><input type="text" id="councilSeatIn1" /></div><div class="slot-box"><label class="field-lbl">Seat 2 (Kore)</label><select id="councilSeatSel2" class="clean-select"></select><input type="text" id="councilSeatIn2" /></div><div class="slot-box"><label class="field-lbl">Seat 3 (Charon)</label><select id="councilSeatSel3" class="clean-select"></select><input type="text" id="councilSeatIn3" /></div></div>
             <div style="margin-bottom:8px;"><label class="field-lbl">Dilemma Template</label><select id="councilDilemmaPreset" class="clean-select"></select></div>
             <div class="input-with-mic"><textarea id="councilDilemmaInput" placeholder="Type or dictate your dilemma..."></textarea><button type="button" class="mic-btn" id="councilDilemmaMicBtn">🎤</button></div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;"><button type="button" id="askCouncilBtn" class="primary-btn ai-req" style="flex:1;">Convene Council</button><button type="button" id="playCouncilBtn" class="secondary-btn" style="display:none;">▶ Play All 3</button><button type="button" id="exportCouncilAudioBtn" class="secondary-btn" style="display:none;">♪ Export .wav</button></div>
@@ -1922,6 +1926,28 @@
       <!-- ==================== TAB 4: PROFILE ==================== -->
       <section id="profileView" class="tab-panel">
         <div class="profile-header-bar"><div class="profile-page-title">Profile &amp; Mastery</div><div style="display:flex;gap:5px;"><button type="button" id="profileManualBtn" class="pill-btn">? Manual</button><button type="button" id="profileWeeklyDigestBtn" class="pill-btn">📊 Digest</button><button type="button" id="profileHomeBtn" class="pill-btn home-pill">⌂ Home</button></div></div>
+
+        <!-- NEW v8.7: Profile-Switchable Editorial Features -->
+        <div class="profile-card">
+          <h4><span>Editorial Display &amp; Layout Switches</span><span style="font-size:0.65rem;color:var(--accent);">Switchable</span></h4>
+          <label class="ml-switch-row">
+            <span><strong>Editorial Poster Book Covers</strong><small>Bold flat-vector covers with real SVG title, spine &amp; genre motifs (off = Classic Abstract).</small></span>
+            <input type="checkbox" id="editorialCoversToggle" />
+          </label>
+          <label class="ml-switch-row">
+            <span><strong>Goal-Based Home Carousels</strong><small>Show horizontal curated shelves on Discover based on your goals &amp; focus pains.</small></span>
+            <input type="checkbox" id="goalShelvesToggle" />
+          </label>
+          <label class="ml-switch-row">
+            <span><strong>Compact Streak + Profile Capsule</strong><small>Merge the flame streak counter &amp; profile icon into one pill in the mobile header.</small></span>
+            <input type="checkbox" id="compactTopPillToggle" />
+          </label>
+          <label class="ml-switch-row">
+            <span><strong>3-Stage Growth Plan Track Roadmap</strong><small>Display Guided Tracks as a vertical dotted timeline with Read/Listen &amp; Practice nodes.</small></span>
+            <input type="checkbox" id="roadmapTracksToggle" />
+          </label>
+        </div>
+
         <div class="profile-card"><h4><span>Account, Daily Goal &amp; Reminder</span><span id="profileRpgTitle" style="font-size:0.72rem;color:var(--accent);">Apprentice Mind</span></h4><div style="display:flex;gap:8px;margin-bottom:9px;"><input type="text" id="profileNameInput" placeholder="Your Name" /><button type="button" id="saveProfileNameBtn" class="pill-btn">Save</button></div><div class="bento-grid"><div class="bento-cell"><div class="bento-val" id="profileXpNum">0</div><div class="bento-lbl">Total XP Earned</div></div><div class="bento-cell"><div class="bento-val" id="profileStreakNum" style="color:#f59e0b;">0</div><div class="bento-lbl">Day Streak</div></div><div class="bento-row-mini"><div class="bento-cell"><div class="bento-val" id="profileFreezeNum" style="font-size:1.05rem;color:#38bdf8;">0</div><div class="bento-lbl">Freezes</div></div><div class="bento-cell"><div class="bento-val" id="statSaved" style="font-size:1.05rem;color:var(--success);">0</div><div class="bento-lbl">Saved</div></div><div class="bento-cell"><div class="bento-val" id="statHistory" style="font-size:1.05rem;color:var(--text);">0</div><div class="bento-lbl">Books</div></div></div></div><div style="display:none;"><span id="profileTodayNum">0</span><span id="statViewed">0</span></div><div class="comfort-row"><span>Daily goal:</span><select id="profileGoalSelect" class="clean-select" style="width:auto;padding:6px 10px;font-size:0.76rem;"><option value="3">3/day</option><option value="5">5/day</option><option value="10">10/day</option><option value="15">15/day</option><option value="20">20/day</option></select></div><div class="comfort-row" style="margin-bottom:0;"><span>Daily calendar reminder (.ics):</span><div style="display:flex;gap:6px;"><input type="time" id="calReminderTime" value="20:30" style="width:auto;padding:5px 8px;font-size:0.75rem;" /><button type="button" id="calDownloadIcsBtn" class="wave-chip accent">📅 Download .ics</button></div></div></div>
         <div class="profile-card"><h4><span>Offline Storage &amp; Cleanup</span><span id="storageUsageLabel" style="font-size:0.7rem;color:var(--accent);">Calculating...</span></h4><div class="storage-meter-bar"><div class="storage-meter-fill" id="storageMeterFill"></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:space-between;"><span id="storageDetailText" style="font-size:0.71rem;color:var(--muted);">Text/notes stay safe when clearing audio blobs.</span><button type="button" id="clearAudioCacheBtn" class="wave-chip danger">Clear Audio Blobs</button></div></div>
         <div class="profile-card"><h4><span>Reader Life Snapshot &amp; Writing Voice</span><span style="font-size:0.65rem;color:var(--muted);" id="snapSelectedCount">0 selected</span></h4><div class="form-grid-2"><div><label class="field-lbl">Role</label><select id="snapRoleSelect" class="clean-select"></select></div><div><label class="field-lbl">Writing Voice</label><select id="profileWriteVoiceSelect" class="clean-select"></select></div></div><div id="snapPainsContainer"></div><button type="button" id="saveSnapshotBtn" class="primary-btn full" style="margin-top:10px;">Save Writing Preferences</button></div>
@@ -1985,50 +2011,10 @@
 </div>
 
 <!-- Lab Tool Switcher Sheet -->
-<div id="labSwitchModal" class="modal">
-  <div class="modal-box">
-    <h3>Switch Lab Tool</h3>
-    <div class="sheet-grid" style="grid-template-columns:repeat(2,1fr);" id="labSwitchGrid">
-      <button type="button" class="sheet-action-btn" data-labopen="reviews"><span>🧠 Memory Checks</span><span class="sheet-action-sub">Swipe recall cards</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="knowledge"><span>📚 Knowledge Centre</span><span class="sheet-action-sub">Global search</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="drill"><span>⚡ 60s Drill</span><span class="sheet-action-sub">Fact or Myth</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="tracks"><span>🗺 200 Tracks</span><span class="sheet-action-sub">Mastery paths</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="compare"><span>⚖ Compare</span><span class="sheet-action-sub">2–3 books</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="debate"><span>🎙 Book vs. Book</span><span class="sheet-action-sub">Audio clash</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="council"><span>🏛 Council</span><span class="sheet-action-sub">3 thinkers</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="graph"><span>✦ Constellations</span><span class="sheet-action-sub">Idea fusion</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="actions"><span>✅ Action Lab</span><span class="sheet-action-sub">Daily pins</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="sprint"><span>⏱ Focus Timer</span><span class="sheet-action-sub">Ambient sprint</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="playlists"><span>♪ Playlists</span><span class="sheet-action-sub">Audio queues</span></button>
-      <button type="button" class="sheet-action-btn" data-labopen="distill"><span>📋 Distill Text</span><span class="sheet-action-sub">Notes to cards</span></button>
-    </div>
-    <button type="button" id="labSwitchCloseBtn" class="pill-btn" style="width:100%;margin-top:11px;justify-content:center;">Close</button>
-  </div>
-</div>
+<div id="labSwitchModal" class="modal"><div class="modal-box"><h3>Switch Lab Tool</h3><div class="sheet-grid" style="grid-template-columns:repeat(2,1fr);" id="labSwitchGrid"><button type="button" class="sheet-action-btn" data-labopen="reviews"><span>🧠 Memory Checks</span><span class="sheet-action-sub">Swipe recall cards</span></button><button type="button" class="sheet-action-btn" data-labopen="knowledge"><span>📚 Knowledge Centre</span><span class="sheet-action-sub">Global search</span></button><button type="button" class="sheet-action-btn" data-labopen="drill"><span>⚡ 60s Drill</span><span class="sheet-action-sub">Fact or Myth</span></button><button type="button" class="sheet-action-btn" data-labopen="tracks"><span>🗺 200 Tracks</span><span class="sheet-action-sub">Mastery paths</span></button><button type="button" class="sheet-action-btn" data-labopen="compare"><span>⚖ Compare</span><span class="sheet-action-sub">2–3 books</span></button><button type="button" class="sheet-action-btn" data-labopen="debate"><span>🎙 Book vs. Book</span><span class="sheet-action-sub">Audio clash</span></button><button type="button" class="sheet-action-btn" data-labopen="council"><span>🏛 Council</span><span class="sheet-action-sub">3 thinkers</span></button><button type="button" class="sheet-action-btn" data-labopen="graph"><span>✦ Constellations</span><span class="sheet-action-sub">Idea fusion</span></button><button type="button" class="sheet-action-btn" data-labopen="actions"><span>✅ Action Lab</span><span class="sheet-action-sub">Daily pins</span></button><button type="button" class="sheet-action-btn" data-labopen="sprint"><span>⏱ Focus Timer</span><span class="sheet-action-sub">Ambient sprint</span></button><button type="button" class="sheet-action-btn" data-labopen="playlists"><span>♪ Playlists</span><span class="sheet-action-sub">Audio queues</span></button><button type="button" class="sheet-action-btn" data-labopen="distill"><span>📋 Distill Text</span><span class="sheet-action-sub">Notes to cards</span></button></div><button type="button" id="labSwitchCloseBtn" class="pill-btn" style="width:100%;margin-top:11px;justify-content:center;">Close</button></div></div>
 
 <!-- Export Hub Modal with Light/Dark Filter Pills -->
-<div id="exportHubModal" class="modal"><div class="modal-box">
-  <h3>⤓ Export Book</h3>
-  <div id="expHubBookLabel" style="font-size:0.78rem;color:var(--accent);font-weight:700;margin-bottom:6px;"></div>
-  <label class="field-lbl">Color Palette (11 Light + 5 Dark)</label>
-  <div class="pal-filter-row" id="hubPalFilterRow">
-    <button type="button" class="pal-filter-btn active" data-palf="all">All (16)</button>
-    <button type="button" class="pal-filter-btn" data-palf="light">Light (11)</button>
-    <button type="button" class="pal-filter-btn" data-palf="dark">Dark (5)</button>
-  </div>
-  <div class="pal-grid" id="hubPaletteGrid"></div>
-  <div class="form-grid-2">
-    <div><label class="field-lbl">PDF Layout Style</label><select id="hubPdfStyleSelect" class="clean-select"><option value="classic">Classic Editorial</option><option value="magazine">Two-Tone Magazine Cover</option><option value="swiss">Swiss Editorial Grid</option><option value="executive">Executive Brief (TL;DR)</option><option value="cornell">Cornell Study Sheet</option><option value="print">Kindle / Print-Safe (White)</option></select></div>
-    <div style="display:flex;align-items:flex-end;padding-bottom:8px;"><label style="display:flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:600;"><input type="checkbox" id="hubQrChk" checked /> Stamp QR Deep-Link</label></div>
-  </div>
-  <div class="sheet-grid" style="grid-template-columns:repeat(2,1fr);">
-    <button type="button" class="sheet-action-btn" id="hubPdfBtn"><span>📄 Download PDF</span><span class="sheet-action-sub">Cover + TOC + Chapters + QR</span></button>
-    <button type="button" class="sheet-action-btn" id="hubEpubBtn"><span>📘 Download EPUB</span><span class="sheet-action-sub">Kindle / Play Books e-book</span></button>
-    <button type="button" class="sheet-action-btn" id="hubAudioBtn"><span>♪ Audio (.wav)</span><span class="sheet-action-sub">Single or full audiobook</span></button>
-    <button type="button" class="sheet-action-btn" id="hubPackBtn"><span>📦 .mindlib.json</span><span class="sheet-action-sub">Portable shareable deck</span></button>
-  </div>
-  <button type="button" id="exportHubCloseBtn" class="pill-btn" style="width:100%;margin-top:11px;justify-content:center;">Close</button>
-</div></div>
+<div id="exportHubModal" class="modal"><div class="modal-box"><h3>⤓ Export Book</h3><div id="expHubBookLabel" style="font-size:0.78rem;color:var(--accent);font-weight:700;margin-bottom:6px;"></div><label class="field-lbl">Color Palette (11 Light + 5 Dark)</label><div class="pal-filter-row" id="hubPalFilterRow"><button type="button" class="pal-filter-btn active" data-palf="all">All (16)</button><button type="button" class="pal-filter-btn" data-palf="light">Light (11)</button><button type="button" class="pal-filter-btn" data-palf="dark">Dark (5)</button></div><div class="pal-grid" id="hubPaletteGrid"></div><div class="form-grid-2"><div><label class="field-lbl">PDF Layout Style</label><select id="hubPdfStyleSelect" class="clean-select"><option value="classic">Classic Editorial</option><option value="magazine">Two-Tone Magazine Cover</option><option value="swiss">Swiss Editorial Grid</option><option value="executive">Executive Brief (TL;DR)</option><option value="cornell">Cornell Study Sheet</option><option value="print">Kindle / Print-Safe (White)</option></select></div><div style="display:flex;align-items:flex-end;padding-bottom:8px;"><label style="display:flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:600;"><input type="checkbox" id="hubQrChk" checked /> Stamp QR Deep-Link</label></div></div><div class="sheet-grid" style="grid-template-columns:repeat(2,1fr);"><button type="button" class="sheet-action-btn" id="hubPdfBtn"><span>📄 Download PDF</span><span class="sheet-action-sub">Cover + TOC + Chapters + QR</span></button><button type="button" class="sheet-action-btn" id="hubEpubBtn"><span>📘 Download EPUB</span><span class="sheet-action-sub">Kindle / Play Books e-book</span></button><button type="button" class="sheet-action-btn" id="hubAudioBtn"><span>♪ Audio (.wav)</span><span class="sheet-action-sub">Single or full audiobook</span></button><button type="button" class="sheet-action-btn" id="hubPackBtn"><span>📦 .mindlib.json</span><span class="sheet-action-sub">Portable shareable deck</span></button></div><button type="button" id="exportHubCloseBtn" class="pill-btn" style="width:100%;margin-top:11px;justify-content:center;">Close</button></div></div>
 
 <!-- Other Modals -->
 <div id="cardMoreModal" class="modal"><div class="modal-box"><h3>Card Tools</h3><div id="cardMoreSubtitle" style="font-size:0.74rem;color:var(--accent);font-weight:700;margin-bottom:6px;"></div><div class="sheet-grid"><button type="button" class="sheet-action-btn" data-more="principle"><span>★ Principle</span><span class="sheet-action-sub">Promote to Rule</span></button><button type="button" class="sheet-action-btn" data-more="copy"><span>📋 Copy Clean</span><span class="sheet-action-sub">Plain text</span></button><button type="button" class="sheet-action-btn" data-more="teach"><span>🎓 Teach Back</span><span class="sheet-action-sub">Feynman grader</span></button><button type="button" class="sheet-action-btn" data-more="punch"><span>↻ Punchier</span><span class="sheet-action-sub">Sharpen hook</span></button><button type="button" class="sheet-action-btn" data-more="redo"><span>↻ Redo Card</span><span class="sheet-action-sub">Swap card</span></button><button type="button" class="sheet-action-btn" data-more="fails"><span>⚠ Where It Fails</span><span class="sheet-action-sub">Counterpoint</span></button><button type="button" class="sheet-action-btn" data-more="practice"><span>🎭 Practice</span><span class="sheet-action-sub">3-choice scenario</span></button><button type="button" class="sheet-action-btn" data-more="bilingual"><span>🌐 EN + Hinglish</span><span class="sheet-action-sub">Split view</span></button><button type="button" class="sheet-action-btn" data-more="highlight"><span>🖍 Highlight</span><span class="sheet-action-sub">Save quote</span></button><button type="button" class="sheet-action-btn" data-more="playlist"><span>+ Playlist</span><span class="sheet-action-sub">Add to queue</span></button><button type="button" class="sheet-action-btn" data-more="script"><span>🎬 Shorts Script</span><span class="sheet-action-sub">35–45s video</span></button><button type="button" class="sheet-action-btn" data-more="carousel"><span>▣ Carousel</span><span class="sheet-action-sub">9:16 slides</span></button></div><button type="button" id="cardMoreCloseBtn" class="pill-btn" style="width:100%;margin-top:12px;justify-content:center;">Close</button></div></div>
@@ -2120,6 +2106,16 @@
     { id:'mono_editorial', name:'Mono Editorial', isDark:false, bg:'#FFFFFF', surface:'#F3F4F6', ink:'#111827', muted:'#6B7280', accent:'#111827' }
   ];
 
+  // Editorial Flat-Vector Poster Cover Palettes
+  var EDITORIAL_COVER_PALETTES = [
+    { bg:'#1459B3', ink:'#FFFFFF', accent:'#FACC15', sub:'#0D1117' },
+    { bg:'#2A3439', ink:'#FFFFFF', accent:'#E9F41D', sub:'#111827' },
+    { bg:'#D83A33', ink:'#FEF08A', accent:'#1E0A0A', sub:'#FFFFFF' },
+    { bg:'#5D6114', ink:'#FFFFFF', accent:'#F4A7B9', sub:'#CBD5E1' },
+    { bg:'#F4F5F7', ink:'#111827', accent:'#2563EB', sub:'#DC2626' },
+    { bg:'#0F6B66', ink:'#FFFFFF', accent:'#F97316', sub:'#FACC15' }
+  ];
+
   var WRITING_VOICES = [
     { id:'mirror', label:'Blunt Mentor — sharp, zero sugarcoating', directive:'Write like a sharp, slightly blunt mentor with dry wit. Cut excuses, expose the real trade-off, and skip polite cheerleading.' },
     { id:'friend', label:'Late-Night Friend — warm, story-first', directive:'Write like a perceptive friend talking late at night: warm, vivid, grounded in relatable human moments before naming the concept.' },
@@ -2208,16 +2204,16 @@
   var GUIDED_TRACKS = build200GuidedTracks();
 
   var TOUR_SLIDES = [
-    { emoji:'🧩', title:'1. Grouped Lab Bento Hub', body:'No more endless scrolling inside Lab. All 12 tools sit in a 2-column Bento Hub with a sticky Switch Tool sheet.' },
-    { emoji:'↔️', title:'2. Swipe Tabs & Recall Cards', body:'Swipe empty space to switch between Discover, Genres, Lab, and Profile. Swipe Memory Checks and Action Lab items to act fast.' },
-    { emoji:'☀️', title:'3. 11 Light + 5 Dark PDF Themes', body:'Filter export palettes by Light or Dark, and enjoy the blurred cover backdrop + play progress ring in Listening Focus.' }
+    { emoji:'🎨', title:'1. Editorial Poster Covers', body:'Switch between bold flat-vector Editorial Poster covers with real SVG titles and Classic Abstract animated covers right inside Profile.' },
+    { emoji:'🧭', title:'2. Goal Carousels & Roadmap', body:'Enable horizontal Goal-Based Carousels on Discover and the 3-Stage Growth Plan Roadmap inside Lab → Tracks.' },
+    { emoji:'🧩', title:'3. Lab Hub & Swipe Tabs', body:'All 12 Lab tools sit in a clean Bento Hub. Swipe empty space to switch main tabs and swipe Memory Checks or Action Lab rows.' }
   ];
 
   var MANUAL_SECTIONS = [
+    { title:'Profile Editorial Switches (v8.7)', body:'Toggle Editorial Poster Covers, Goal-Based Home Carousels, Compact Streak Capsule, and 3-Stage Growth Plan Track Roadmap anytime in Profile.' },
     { title:'Lab Bento Hub', body:'Lab opens onto 4 grouped buckets (Recall, Explore, Debate, Execute). Open any tool and use ← All Lab Tools or Switch ▾ at the top.' },
     { title:'Swipe Navigation & Conflict Guards', body:'Swipe left/right across open space to move between Discover, Genres, Lab, and Profile. Cards, horizontal strips, and sliders are automatically ignored.' },
-    { title:'11 Light + 5 Dark Export Palettes', body:'Use All / Light / Dark pills in Profile or the Export Hub to preview print-safe light themes and true dark themes.' },
-    { title:'Listening Focus Backdrop & Play Ring', body:'Expanded Listening Focus adds a blurred ambient cover backdrop behind the equalizer and a circular SVG progress ring around the play button.' }
+    { title:'11 Light + 5 Dark Export Palettes', body:'Use All / Light / Dark pills in Profile or the Export Hub to preview print-safe light themes and true dark themes.' }
   ];
 
   var MOODS = {
@@ -2366,6 +2362,31 @@
   function hasProxyConfigured() { return Boolean(PROXY_URL && /^https:\/\//i.test(PROXY_URL)); }
   function buildGeminiRequest(model, key) { var p = '/v1beta/models/'+model+':generateContent'; if (key) return { url:'https://generativelanguage.googleapis.com'+p, headers:{'Content-Type':'application/json','x-goog-api-key':key} }; if (hasProxyConfigured()) return { url:PROXY_URL.replace(/\/+$/,'')+p, headers:{'Content-Type':'application/json'} }; return null; }
 
+  // Profile-Switchable UI Preferences (v8.7)
+  function getUiPrefs() {
+    var s = safeParse(safeGet('mindlib_ui_prefs'), null);
+    if (s && typeof s === 'object') return {
+      editorialCovers: s.editorialCovers !== false,
+      goalShelves: s.goalShelves !== false,
+      compactTopPill: s.compactTopPill !== false,
+      roadmapTracks: Boolean(s.roadmapTracks)
+    };
+    return { editorialCovers:true, goalShelves:true, compactTopPill:true, roadmapTracks:false };
+  }
+  function saveUiPrefs(p) { safeSet('mindlib_ui_prefs', JSON.stringify(p)); applyUiPrefs(p); }
+  var uiPrefs = getUiPrefs();
+  function applyUiPrefs(p) {
+    uiPrefs = p || getUiPrefs();
+    document.body.classList.toggle('compact-top-pill', Boolean(uiPrefs.compactTopPill));
+    document.body.classList.toggle('show-goal-shelves', Boolean(uiPrefs.goalShelves));
+    if ($('editorialCoversToggle')) $('editorialCoversToggle').checked = Boolean(uiPrefs.editorialCovers);
+    if ($('goalShelvesToggle')) $('goalShelvesToggle').checked = Boolean(uiPrefs.goalShelves);
+    if ($('compactTopPillToggle')) $('compactTopPillToggle').checked = Boolean(uiPrefs.compactTopPill);
+    if ($('roadmapTracksToggle')) $('roadmapTracksToggle').checked = Boolean(uiPrefs.roadmapTracks);
+    if (typeof renderGoalShelves === 'function') renderGoalShelves();
+    if (typeof syncTrackViewModeUI === 'function') syncTrackViewModeUI();
+  }
+
   var activeMainTab = 'discover', activeLabTab = 'reviews', labInHub = true, currentThemeId = safeGet('mindlib_theme')||'midnight', currentMood = 'locked', currentBook = null, activeDiscoverDepth = 'spark', currentCards = [], activeCardIndex = 0, insightRound = 1, seenTitles = [], profileTab = 'saved', historySpineMode = false, currentLensMap = {}, activeLens = 'original', bilingualMap = {}, activeBilingual = false, counterpointMap = {}, currentCheatData = null;
   var currentCases = [], casesFilterCat = 'all', casesSpoiler = true, casesSort = 'order', casesViewMode = 'timeline';
   var currentMindmap = null, mmLayout = 'radial', mmZoom = 1;
@@ -2376,7 +2397,7 @@
   var currentDebate = null, debateRunning = false, currentCouncil = null, councilRunning = false, graphNodes = [], conZoom = 1;
   var drillState = { running:false, items:[], idx:0, score:0, combo:0, timeLeft:60, timerId:null }, sprintState = { mins:5, secsLeft:300, running:false, timerId:null };
   var askCtx = { book:null, contextText:'', messages:[], busy:false }, pendingPlaylistItem = null, activePlaylistQueue = [], activePlaylistIdx = 0, activePlaylistName = '', tourSlideIdx = 0, activeRec = null;
-  var tracksFilterState = { q:'', domain:'all', mastery:'all', duration:'all', startedOnly:false, sort:'rec', limit:10 }, renderedTracksCount = 0;
+  var tracksFilterState = { q:'', domain:'all', mastery:'all', duration:'all', startedOnly:false, sort:'rec', limit:10 }, renderedTracksCount = 0, activeRoadmapTrackId = '';
   var exportPrefsState = { paletteId: safeGet('mindlib_exp_palette')||'linen_navy', pdfStyle: safeGet('mindlib_pdf_style')||'classic', palFilter:'all', qr: true, scope:'discover' };
   var reducedFx = safeGet('mindlib_reduced_fx') === '1';
   var highContrast = safeGet('mindlib_high_contrast') === '1';
@@ -2401,27 +2422,9 @@
   function applyTimeOfDayGlow() { var hr = new Date().getHours(); document.body.classList.toggle('tod-warm', hr >= 20 || hr < 5); }
   function getDwellCfg() { return DWELL_CONFIG[dwellMode] || DWELL_CONFIG.balanced; }
 
-  function splitIntoSentences(text) {
-    var raw = cleanDisplayText(text || '').replace(/\s+/g, ' ').trim();
-    if (!raw) return [];
-    var parts = raw.match(/[^.!?]+(?:[.!?]+|$)/g) || [raw];
-    return parts.map(function (s) { return s.trim(); }).filter(Boolean);
-  }
-  function buildSentenceRanges(tokens) {
-    if (!tokens || !tokens.length) return [];
-    var ranges = [], start = 0;
-    for (var i = 0; i < tokens.length; i++) {
-      if (tokens[i].isSentEnd || i === tokens.length - 1) {
-        ranges.push({ start: start, end: i, text: tokens.slice(start, i + 1).map(function (t) { return t.word; }).join(' ') });
-        start = i + 1;
-      }
-    }
-    return ranges;
-  }
-  function findSentenceIdx(ranges, wordIdx) {
-    for (var i = 0; i < ranges.length; i++) if (wordIdx >= ranges[i].start && wordIdx <= ranges[i].end) return i;
-    return 0;
-  }
+  function splitIntoSentences(text) { var raw = cleanDisplayText(text || '').replace(/\s+/g, ' ').trim(); if (!raw) return []; var parts = raw.match(/[^.!?]+(?:[.!?]+|$)/g) || [raw]; return parts.map(function (s) { return s.trim(); }).filter(Boolean); }
+  function buildSentenceRanges(tokens) { if (!tokens || !tokens.length) return []; var ranges = [], start = 0; for (var i = 0; i < tokens.length; i++) { if (tokens[i].isSentEnd || i === tokens.length - 1) { ranges.push({ start: start, end: i, text: tokens.slice(start, i + 1).map(function (t) { return t.word; }).join(' ') }); start = i + 1; } } return ranges; }
+  function findSentenceIdx(ranges, wordIdx) { for (var i = 0; i < ranges.length; i++) if (wordIdx >= ranges[i].start && wordIdx <= ranges[i].end) return i; return 0; }
 
   var toastTimer = null;
   function showToast(msg, undoFn) {
@@ -2432,7 +2435,6 @@
     t.classList.add('show'); clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove('show'); activeUndoFn = null; }, activeUndoFn ? 4200 : 2700);
   }
-
   function animateNumber(el, targetVal) {
     if (!el) return; var to = Number(targetVal) || 0;
     if (reducedFx) { el.textContent = String(to); return; }
@@ -2442,7 +2444,6 @@
     function step(now) { var p = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - p, 3); el.textContent = String(Math.round(from + (to - from) * eased)); if (p < 1) requestAnimationFrame(step); }
     requestAnimationFrame(step);
   }
-
   function moveGlider(wrapId, gliderId) {
     var wrap = $(wrapId), glider = $(gliderId); if (!wrap || !glider || wrapId === 'discoverDepthBar') return;
     var active = wrap.querySelector('button.active');
@@ -2521,6 +2522,65 @@
   function pinRuleOfWeek(text) { safeSet('mindlib_rule_week', String(text || '').trim()); renderRuleOfWeek(); showToast('Pinned as Rule of the Week!'); }
   function renderRuleOfWeek() { var el = $('ruleOfWeekLine'); if (!el) return; var pinned = safeGet('mindlib_rule_week') || (getPrinciples()[0] && getPrinciples()[0].text) || ''; if (pinned) { el.textContent = '“' + pinned + '”'; el.style.display = '-webkit-box'; } else el.style.display = 'none'; }
 
+  // --- DUAL-MODE PROCEDURAL COVER SVG (Editorial Poster v2 + Classic Abstract) ---
+  function wrapSvgTitleLines(title, maxChars) {
+    var words = cleanDisplayText(title || 'MindLib').split(/\s+/).filter(Boolean), lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if ((cur + ' ' + w).trim().length > maxChars && cur) { lines.push(cur.trim()); cur = w; if (lines.length >= 3) break; }
+      else cur = (cur + ' ' + w).trim();
+    }
+    if (cur && lines.length < 3) lines.push(cur.trim());
+    return lines.length ? lines : ['MindLib'];
+  }
+  function buildEditorialCoverSvg(title, author, genreId, badgeLabel) {
+    var h = hashStr(String(title||'')+'|'+(author||'')), pal = EDITORIAL_COVER_PALETTES[h % EDITORIAL_COVER_PALETTES.length];
+    var g = genreId ? genreId : '';
+    var lines = wrapSvgTitleLines(title, 12);
+    var titleSvg = lines.map(function (ln, li) {
+      return '<text x="12" y="' + (badgeLabel ? (35 + li * 13) : (26 + li * 13)) + '" fill="' + pal.ink + '" font-size="' + (lines.length > 2 ? 10.5 : 11.8) + '" font-weight="800" font-family="Outfit,Plus Jakarta Sans,sans-serif" letter-spacing="-0.2">' + escapeXml(ln.slice(0, 16)) + '</text>';
+    }).join('');
+    var kicker = badgeLabel ? '<text x="12" y="18" fill="' + pal.accent + '" font-size="6.2" font-weight="800" font-family="Plus Jakarta Sans,sans-serif" letter-spacing="0.9">◆ ' + escapeXml(badgeLabel.toUpperCase()) + '</text>' : '';
+    var art = '';
+    if (g === 'technology' || g === 'mathematics' || g === 'science') {
+      art = '<rect x="34" y="84" width="32" height="32" rx="4" fill="' + pal.sub + '"/><rect x="42" y="92" width="16" height="16" rx="2" fill="none" stroke="' + pal.accent + '" stroke-width="2"/><line x1="22" y1="92" x2="34" y2="92" stroke="' + pal.ink + '" stroke-width="2.5"/><line x1="22" y1="100" x2="34" y2="100" stroke="' + pal.ink + '" stroke-width="2.5"/><line x1="22" y1="108" x2="34" y2="108" stroke="' + pal.ink + '" stroke-width="2.5"/><line x1="66" y1="92" x2="78" y2="92" stroke="' + pal.ink + '" stroke-width="2.5"/><line x1="66" y1="100" x2="78" y2="100" stroke="' + pal.ink + '" stroke-width="2.5"/><line x1="66" y1="108" x2="78" y2="108" stroke="' + pal.ink + '" stroke-width="2.5"/>';
+    } else if (g === 'psychology' || g === 'relationships' || g === 'communication' || g === 'sociology') {
+      art = '<circle cx="38" cy="108" r="24" fill="' + pal.sub + '" opacity="0.88"/><circle cx="52" cy="108" r="24" fill="' + pal.accent + '" opacity="0.92"/><circle cx="66" cy="108" r="24" fill="' + pal.ink + '" opacity="0.95"/>';
+    } else if (g === 'finance' || g === 'investing' || g === 'economics') {
+      art = '<rect x="20" y="92" width="60" height="32" rx="6" fill="' + pal.accent + '"/><circle cx="62" cy="108" r="6" fill="' + pal.bg + '"/><circle cx="34" cy="84" r="6" fill="' + pal.ink + '"/><circle cx="50" cy="80" r="5" fill="' + pal.sub + '"/>';
+    } else if (g === 'leadership' || g === 'business' || g === 'career' || g === 'marketing') {
+      art = '<polygon points="24,122 24,88 42,102 50,82 58,102 76,88 76,122" fill="' + pal.accent + '"/><rect x="24" y="118" width="52" height="5" fill="' + pal.ink + '" opacity="0.4"/>';
+    } else if (g === 'philosophy' || g === 'history' || g === 'spirituality') {
+      art = '<path d="M22 126 V88 A28 28 0 0 1 78 88 V126 Z" fill="' + pal.accent + '" opacity="0.9"/><circle cx="50" cy="96" r="10" fill="' + pal.bg + '"/>';
+    } else if (badgeLabel) {
+      art = '<path d="M10 140 Q52 72 100 66 L100 140 Z" fill="' + pal.accent + '"/><circle cx="68" cy="106" r="14" fill="' + pal.ink + '"/><text x="68" y="110" fill="' + pal.sub + '" font-size="14" font-weight="900" text-anchor="middle">!</text>';
+    } else {
+      art = '<path d="M30 82 L30 106 A20 20 0 0 0 70 106 L70 82" fill="none" stroke="' + pal.accent + '" stroke-width="11" stroke-linecap="round"/><rect x="24.5" y="76" width="11" height="10" fill="' + pal.sub + '"/><rect x="64.5" y="76" width="11" height="10" fill="' + pal.sub + '"/>';
+    }
+    return '<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<rect width="100" height="140" fill="' + pal.bg + '"/>' +
+      kicker + titleSvg + art +
+      '<rect x="0" y="0" width="5" height="140" fill="rgba(255,255,255,0.2)"/>' +
+      '<rect x="5" y="0" width="1.5" height="140" fill="rgba(0,0,0,0.2)"/>' +
+    '</svg>';
+  }
+  function buildProceduralCoverSvg(title, author, accentHex, genreId, badgeLabel) {
+    if (uiPrefs && uiPrefs.editorialCovers) return buildEditorialCoverSvg(title, author, genreId, badgeLabel);
+    var h = hashStr(String(title||'')+'|'+(author||'')), baseHex = accentHex || getThemeObj(currentThemeId).accent || '#38bdf8', rgb = hexToRgb(baseHex), gObj = genreId ? getGenreById(genreId) : null;
+    var motif = (gObj && gObj.motif) || ['bars','orbit','arch','grid','ripple'][h % 5], harmHue = ((h % 2 === 0) ? 145 : 32) + (h % 24), radH = harmHue * Math.PI / 180;
+    var secRgb = [Math.min(255,Math.max(24,Math.round(rgb[0]*0.6+120*Math.cos(radH)))), Math.min(255,Math.max(24,Math.round(rgb[1]*0.6+120*Math.sin(radH)))), Math.min(255,Math.max(32,Math.round(rgb[2]*0.6+95)))];
+    var secHex = 'rgb('+secRgb[0]+','+secRgb[1]+','+secRgb[2]+')', bg1 = 'rgb('+Math.round(rgb[0]*0.12+10)+','+Math.round(rgb[1]*0.12+14)+','+Math.round(rgb[2]*0.12+22)+')', bg2 = 'rgb('+Math.round(secRgb[0]*0.16+8)+','+Math.round(secRgb[1]*0.16+10)+','+Math.round(secRgb[2]*0.16+18)+')';
+    var id = 'cv_'+(h%999999), layer = '';
+    if (motif === 'arch') layer = '<path d="M16 124 V64 A34 34 0 0 1 84 64 V124 Z" fill="rgba('+secRgb[0]+','+secRgb[1]+','+secRgb[2]+',0.22)" stroke="'+baseHex+'" stroke-width="2"/><circle class="anim-arch" cx="50" cy="64" r="17" fill="'+baseHex+'" opacity="0.82"/><line x1="20" y1="124" x2="80" y2="124" stroke="#f8fafc" stroke-opacity="0.5" stroke-width="2"/>';
+    else if (motif === 'orbit') layer = '<circle cx="50" cy="70" r="34" fill="rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+',0.2)"/><ellipse class="anim-orbit" cx="50" cy="70" rx="42" ry="16" fill="none" stroke="'+secHex+'" stroke-width="2"/><circle cx="50" cy="70" r="11" fill="#f8fafc" opacity="0.9"/>';
+    else if (motif === 'grid') layer = '<g class="anim-grid"><rect x="16" y="22" width="32" height="44" rx="4" fill="'+baseHex+'" opacity="0.76"/><rect x="52" y="22" width="32" height="20" rx="4" fill="'+secHex+'" opacity="0.82"/><rect x="52" y="48" width="32" height="44" rx="4" fill="rgba(248,250,252,0.16)" stroke="'+baseHex+'" stroke-width="1.5"/></g><circle cx="32" cy="96" r="18" fill="'+secHex+'" opacity="0.88"/>';
+    else if (motif === 'ripple') layer = '<circle class="anim-ripple-1" cx="50" cy="70" r="40" fill="none" stroke="'+baseHex+'" stroke-opacity="0.38" stroke-width="2"/><circle class="anim-ripple-2" cx="50" cy="70" r="27" fill="none" stroke="'+secHex+'" stroke-opacity="0.68" stroke-width="2.5"/><circle cx="50" cy="70" r="13" fill="'+baseHex+'" opacity="0.9"/>';
+    else layer = '<rect class="anim-bar-1" x="18" y="80" width="14" height="42" rx="4" fill="rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+',0.5)"/><rect class="anim-bar-2" x="38" y="54" width="14" height="68" rx="4" fill="'+secHex+'" opacity="0.84"/><rect class="anim-bar-3" x="58" y="32" width="14" height="90" rx="4" fill="'+baseHex+'" opacity="0.94"/><circle cx="25" cy="36" r="10" fill="#f8fafc" opacity="0.85"/>';
+    var grainDef = reducedFx ? '' : '<filter id="gr_'+id+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.055 0"/></filter>';
+    var grainRect = reducedFx ? '' : '<rect width="100" height="140" filter="url(#gr_'+id+')" opacity="0.85"/>';
+    return '<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+bg1+'"/><stop offset="100%" stop-color="'+bg2+'"/></linearGradient>'+grainDef+'<linearGradient id="sp_'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="rgba(0,0,0,0.48)"/><stop offset="45%" stop-color="rgba(255,255,255,0.14)"/><stop offset="100%" stop-color="rgba(0,0,0,0.12)"/></linearGradient></defs><rect width="100" height="140" fill="url(#'+id+')"/><g>' + layer + '</g>'+grainRect+'<rect x="0" y="0" width="11" height="140" fill="url(#sp_'+id+')"/><rect x="6" y="6" width="88" height="128" rx="5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/></svg>';
+  }
+
   function applyBookBleed(accentHex) { var rgb = hexToRgb(accentHex || getThemeObj(currentThemeId).accent || '#38bdf8'); var isLight = ['daylight','parchment','matcha','eink'].indexOf(currentThemeId) !== -1; document.documentElement.style.setProperty('--book-bleed', 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (isLight ? '0.10' : '0.22') + ')'); }
   function setPinProgress(pct) { var clamped = Math.max(0, Math.min(100, Number(pct) || 0)); var offset = (PIN_RING_PERIM * (1 - clamped / 100)).toFixed(1); ['discPinRing','sumPinRing','folioRingRect'].forEach(function (id) { if ($(id)) $(id).setAttribute('stroke-dashoffset', offset); }); ['discPinBackPct','sumPinBackPct','folioBackPct'].forEach(function (id) { if ($(id)) $(id).textContent = Math.round(clamped) + '%'; }); document.documentElement.style.setProperty('--read-pct', (clamped / 100).toFixed(3)); }
   function syncListenFocusCover(book, accentHex) {
@@ -2545,6 +2605,68 @@
   }
   function showReturnSpot(prevY) { returnScrollY = prevY; var pill = $('returnSpotPill'); if (!pill) return; pill.classList.add('show'); clearTimeout(returnPillTimer); returnPillTimer = setTimeout(function () { pill.classList.remove('show'); }, 8000); }
 
+  function triggerCelebration(targetEl, toastMsg) { haptic([20,45,25]); if(toastMsg)showToast(toastMsg); var w=$('goalRingWrap'); if(w){w.classList.remove('celebrate');void w.offsetWidth;w.classList.add('celebrate');} var layer=$('sparkLayer'); if(!layer||reducedFx)return; var cx=window.innerWidth/2,cy=window.innerHeight*0.25; if(targetEl&&targetEl.getBoundingClientRect){var r=targetEl.getBoundingClientRect();if(r.width>0){cx=r.left+r.width/2;cy=r.top+r.height/2;}} var cols=[getThemeObj(currentThemeId).accent,'#22c55e','#f59e0b','#fb7185','#fff']; for(var i=0;i<18;i++){var d=document.createElement('span');d.className='spark-dot';var ang=(Math.PI*2*i)/18+(Math.random()*0.25),dist=52+Math.random()*88;d.style.left=cx+'px';d.style.top=cy+'px';d.style.background=cols[i%cols.length];d.style.setProperty('--dx',Math.round(Math.cos(ang)*dist)+'px');d.style.setProperty('--dy',Math.round(Math.sin(ang)*dist)+'px');layer.appendChild(d);(function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},950);})(d);} }
+
+  function getReadingStats() { var r=safeParse(safeGet('mindlib_stats'),null); if(!r||typeof r!=='object')r={goal:5,xp:0,freezes:0,lastFreezeAwardStreak:0,lastActiveDate:'',frozenDays:[],days:{},categories:{},seenToday:{date:localDateKey(),keys:[]},ritual:{date:localDateKey(),recall:false,learn:false,commit:false,bonus:false},reviewsDone:0,debatesDone:0,expsDone:0,drillBest:0,sprintsDone:0,pdfBorder:'classic'}; if(!r.goal)r.goal=5; if(!r.xp)r.xp=0; if(!r.days)r.days={}; if(!r.categories)r.categories={}; if(!r.seenToday||r.seenToday.date!==localDateKey())r.seenToday={date:localDateKey(),keys:[]}; if(!r.ritual||r.ritual.date!==localDateKey())r.ritual={date:localDateKey(),recall:false,learn:false,commit:false,bonus:false}; ['reviewsDone','debatesDone','expsDone','drillBest','sprintsDone','freezes'].forEach(function(k){if(typeof r[k]!=='number')r[k]=0;}); if(!Array.isArray(r.frozenDays))r.frozenDays=[]; if(!r.pdfBorder)r.pdfBorder='classic'; return r; }
+  function saveReadingStats(s) { safeSet('mindlib_stats',JSON.stringify(s)); }
+  function awardXp(pts, msg, anchorEl) { var s=getReadingStats(),old=s.xp,p=Math.max(0,pts||0); s.xp+=p; saveReadingStats(s); if(p>0)floatXpPop('+'+p+' XP', anchorEl||$('goalRingWrap')); THEMES.forEach(function(t){if(t.unlockXp>0&&old<t.unlockXp&&s.xp>=t.unlockXp)triggerCelebration($('goalRingWrap'),'Unlocked Theme: '+t.name+'!');}); updateElevateStatsUI(); if(msg)showToast(msg); }
+  function setDailyGoal(n) { var s=getReadingStats();s.goal=Math.max(1,parseInt(n,10)||5);saveReadingStats(s);updateElevateStatsUI();showToast('Daily goal: '+s.goal+'/day'); }
+  function computeStreak(sObj) { var s=sObj||getReadingStats(),d=new Date(),days=s.days||{},frz=s.frozenDays||[],hit=function(k){return(Number(days[k])>0)||(frz.indexOf(k)!==-1);}; if(!hit(localDateKey(d)))d.setDate(d.getDate()-1); var st=0; for(var i=0;i<365;i++){if(hit(localDateKey(d))){st++;d.setDate(d.getDate()-1);}else break;} return st; }
+  function markRitualStep(k) { var s=getReadingStats();if(s.ritual[k])return;s.ritual[k]=true;var b=false;if(s.ritual.recall&&s.ritual.learn&&s.ritual.commit&&!s.ritual.bonus){s.ritual.bonus=true;s.xp+=50;b=true;}saveReadingStats(s);updateElevateStatsUI();if(b)triggerCelebration($('ritualShell'),'Daily Ritual complete! +50 XP'); }
+  function recordReadingActivity(uk, cat) { var s=getReadingStats(),tk=localDateKey(),ck=String(uk||'').trim().toLowerCase(); if(!ck||s.seenToday.keys.indexOf(ck)!==-1)return; if(s.lastActiveDate&&s.lastActiveDate!==tk&&diffDaysLocal(s.lastActiveDate,tk)===2&&s.freezes>0){var yd=new Date();yd.setDate(yd.getDate()-1);var yk=localDateKey(yd);if(s.frozenDays.indexOf(yk)===-1){s.frozenDays.push(yk);s.freezes--;showToast('Streak Freeze used ❄');}} s.lastActiveDate=tk;var prev=Number(s.days[tk])||0;s.seenToday.keys.push(ck);s.days[tk]=prev+1;var c=String(cat||'General').trim();s.categories[c]=(Number(s.categories[c])||0)+1;s.xp+=10;var st=computeStreak(s);if(st>0&&st%7===0&&s.lastFreezeAwardStreak!==st){s.lastFreezeAwardStreak=st;s.freezes=Math.min(3,s.freezes+1);showToast('+1 Streak Freeze ❄');} saveReadingStats(s);markRitualStep('learn');if(prev<s.goal&&s.days[tk]>=s.goal)triggerCelebration($('goalRingWrap'),'Daily goal closed!');updateElevateStatsUI(); }
+  function getArchetypeData(s) { var cm=s.categories||{},map={Strategist:['Locked In','Business & Startups','Leadership & Strategy','Personal Finance','Investing & Markets','Economics & Policy','Marketing & Sales','Career & Work'],Stoic:['Seeking Calm','Philosophy & Stoicism','Spirituality & Peace','Relationships & Family'],Systems:['Rabbit Hole','Science & Cosmos','Neuroscience & Brain','Tech, AI & Computing','Math, Logic & Data','History & Civilizations'],Behavior:['Need a Shift','Self-Help & Growth','Productivity & Focus','Psychology & Behavior','Communication & Speech','Learning & Mastery'],Vitalist:['Health & Longevity','Medicine & Nutrition','Sports & Performance']}; return Object.keys(map).map(function(a){var pts=0;map[a].forEach(function(k){pts+=Number(cm[k])||0;});return{arch:a,pts:pts,lv:Math.floor(pts/5)+1,prog:pts?Math.max(10,Math.round(((pts%5)/5)*100)):0};}); }
+  function renderBlindSpotRadar() { var svg=$('radarSvg'),nudge=$('balanceNudgeBox');if(!svg)return; var data=getArchetypeData(getReadingStats()),maxP=Math.max(4,Math.max.apply(null,data.map(function(d){return d.pts;}))),cx=110,cy=105,R=68,n=data.length,acc=getThemeObj(currentThemeId).accent; var pt=function(i,r){var a=(Math.PI*2*i)/n-Math.PI/2;return[+(cx+r*Math.cos(a)).toFixed(1),+(cy+r*Math.sin(a)).toFixed(1)];}; svg.innerHTML=[0.33,0.66,1].map(function(f){return'<polygon points="'+data.map(function(_,i){return pt(i,R*f).join(',');}).join(' ')+'" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>';}).join('')+data.map(function(_,i){var p=pt(i,R);return'<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>';}).join('')+'<polygon points="'+data.map(function(d,i){return pt(i,Math.max(8,(d.pts/maxP)*R)).join(',');}).join(' ')+'" fill="'+acc+'" fill-opacity="0.28" stroke="'+acc+'" stroke-width="2.2"/>'+data.map(function(d,i){var p=pt(i,R+22);return'<text x="'+p[0]+'" y="'+p[1]+'" fill="var(--text)" font-size="9.5" font-weight="700" text-anchor="middle" dominant-baseline="central">'+escapeHtml(d.arch)+'</text>';}).join(''); if(nudge){var low=data.slice().sort(function(a,b){return a.pts-b.pts;})[0],recMap={Strategist:{t:'The Psychology of Money',a:'Morgan Housel'},Stoic:{t:'Meditations',a:'Marcus Aurelius'},Systems:{t:'Sapiens',a:'Yuval Noah Harari'},Behavior:{t:'Atomic Habits',a:'James Clear'},Vitalist:{t:'Outlive',a:'Peter Attia'}},pick=recMap[low.arch]||recMap.Vitalist;nudge.innerHTML='<div style="font-size:0.65rem;font-weight:800;color:var(--accent);text-transform:uppercase;">Blind-Spot Nudge</div><div>Lowest: <strong>'+escapeHtml(low.arch)+'</strong>. Try <strong>'+escapeHtml(pick.t)+'</strong>.</div><button type="button" class="wave-chip accent" id="nudgeOpenBtn" style="margin-top:6px;">Open →</button>';if($('nudgeOpenBtn'))$('nudgeOpenBtn').addEventListener('click',function(){switchMainTab('discover');openDiscoverBook({key:'',title:pick.t,author:pick.a,sourceUrl:''});});} }
+  function getRpgTitle(xp){return xp>=600?'Grand Polymath':xp>=350?'Master Synthesizer':xp>=180?'Dedicated Scholar':xp>=70?'Curious Explorer':'Apprentice Mind';}
+  function getBadgesData(s,p){var st=computeStreak(s),dc=Object.keys(s.categories||{}).length,ec=p.history.filter(function(h){return h.hasExhaustive||h.type==='summary';}).length;return[{emoji:'⚡',name:'First Spark',req:'10 XP',earned:s.xp>=10},{emoji:'🔥',name:'7-Day Chain',req:'7d streak',earned:st>=7},{emoji:'📚',name:'Deep Diver',req:'1 Exhaustive',earned:ec>=1},{emoji:'🧭',name:'Polymath',req:'3+ domains',earned:dc>=3},{emoji:'🧠',name:'Recall Pro',req:'5+ checks',earned:s.reviewsDone>=5},{emoji:'🎙️',name:'Debate Host',req:'1 Debate',earned:s.debatesDone>=1},{emoji:'⏱️',name:'Deep Focus',req:'1 Sprint',earned:s.sprintsDone>=1},{emoji:'🏛️',name:'Vault Builder',req:'10+ saved',earned:p.saved.length>=10}];}
+  function getPdfBorderStyle(){return getReadingStats().pdfBorder||'classic';}
+  function setPdfBorderStyle(st){var s=getReadingStats();if(st==='double'&&s.xp<100){showToast('Need 100 XP');$('pdfBorderSelect').value=s.pdfBorder;return;}if(st==='corners'&&s.xp<250){showToast('Need 250 XP');$('pdfBorderSelect').value=s.pdfBorder;return;}s.pdfBorder=st;saveReadingStats(s);}
+  function renderHeatmap(){var g=$('heatmapGrid');if(!g)return;var s=getReadingStats(),t=new Date(),cells=[];for(var i=83;i>=0;i--){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=localDateKey(d),c=Number(s.days[k])||0,cls='hm-cell';if(c>=8)cls+=' l4';else if(c>=5)cls+=' l3';else if(c>=2)cls+=' l2';else if(c>=1)cls+=' l1';cells.push('<span class="'+cls+'" title="'+k+': '+c+'"></span>');}g.innerHTML=cells.join('');}
+  function renderSkillBars(){var b=$('skillBars');if(!b)return;var cols=['#38bdf8','#22c55e','#f59e0b','#fb7185','#a78bfa'];b.innerHTML=getArchetypeData(getReadingStats()).sort(function(x,y){return y.pts-x.pts;}).map(function(it,i){return'<div class="skill-row"><span class="skill-name">'+escapeHtml(it.arch)+'</span><div class="skill-track"><div class="skill-fill" style="width:'+it.prog+'%;background:'+cols[i%5]+';"></div></div><span class="skill-val">Lv.'+it.lv+'</span></div>';}).join('');}
+  function renderBadges(){var g=$('badgeGrid');if(!g)return;g.innerHTML=getBadgesData(getReadingStats(),getProfile()).map(function(b){return'<div class="badge-tile'+(b.earned?' earned':'')+'"><div class="badge-emoji">'+b.emoji+'</div><div class="badge-name">'+escapeHtml(b.name)+'</div><div class="badge-req">'+(b.earned?'Unlocked ✓':escapeHtml(b.req))+'</div></div>';}).join('');}
+  function getSrsList(){var a=safeParse(safeGet('mindlib_srs'),[]);return Array.isArray(a)?a:[];}
+  function saveSrsList(a){safeSet('mindlib_srs',JSON.stringify(a.slice(0,120)));updateDueCountsUI();}
+  function scheduleSrsCard(bt,tag,body,m){var list=getSrsList(),id=slugKey(bt+'_'+tag).slice(0,48);if(list.some(function(x){return x.id===id;}))return;list.unshift({id:id,book:bt,tag:tag,body:String(body||'').slice(0,700),mood:m||currentMood,stage:0,dueAt:Date.now()+86400000});saveSrsList(list);}
+  function getDueSrsCards(){var now=Date.now();return getSrsList().filter(function(x){return(Number(x.dueAt)||0)<=now;});}
+  function reviewSrsCard(id,ok){var list=getSrsList(),it=list.find(function(x){return x.id===id;});if(!it)return;it.stage=ok?Math.min(3,(it.stage||0)+1):0;var days=SRS_INTERVALS[it.stage]||1;it.dueAt=Date.now()+days*86400000;saveSrsList(list);var s=getReadingStats();s.reviewsDone++;saveReadingStats(s);markRitualStep('recall');awardXp(ok?15:8,'Next in '+days+'d');}
+  function updateDueCountsUI(){var n=getDueSrsCards().length;['sideDueNum','labDueCount','hubDueCount','homeDueCount'].forEach(function(id){if($(id))$(id).textContent=String(n);});}
+  function getExperiments(){var a=safeParse(safeGet('mindlib_exps'),[]);return Array.isArray(a)?a:[];}
+  function saveExperiments(a){safeSet('mindlib_exps',JSON.stringify(a.slice(0,60)));renderActiveExperimentsStrip();}
+  function addExperiment(t,b,w){var c=cleanDisplayText(t||'');if(!c)return;var list=getExperiments();if(list.some(function(x){return x.text.toLowerCase()===c.toLowerCase();}))return;list.unshift({id:'exp_'+Date.now()+'_'+Math.floor(Math.random()*999),text:c,book:b||'Personal',window:w||'24h',done:false,note:''});saveExperiments(list);markRitualStep('commit');awardXp(10,'Pinned to Action Lab (+10 XP)');}
+  function toggleExperimentDone(id){var prev=getExperiments(),list=getExperiments(),it=list.find(function(x){return x.id===id;});if(!it)return;it.done=!it.done;if(it.done){var s=getReadingStats();s.expsDone++;saveReadingStats(s);awardXp(20,'Completed! (+20 XP)');}saveExperiments(list);showToast(it.done?'Marked complete':'Reopened',function(){saveExperiments(prev);if(typeof renderLabExperiments==='function')renderLabExperiments();});}
+  function setExperimentNote(id,n){var list=getExperiments(),it=list.find(function(x){return x.id===id;});if(!it)return;it.note=String(n||'').trim();saveExperiments(list);showToast('Note saved');}
+  function removeExperiment(id){var prev=getExperiments();saveExperiments(prev.filter(function(x){return x.id!==id;}));showToast('Experiment removed',function(){saveExperiments(prev);if(typeof renderLabExperiments==='function')renderLabExperiments();});}
+  function renderActiveExperimentsStrip(){var sh=$('activeExpShell'),box=$('activeExpList');if(!sh||!box)return;var open=getExperiments().filter(function(x){return!x.done;}).slice(0,2);if(!open.length){sh.classList.remove('show');return;}sh.classList.add('show');box.innerHTML=open.map(function(it){return'<div class="exp-row"><button type="button" class="exp-check" data-exptoggle="'+escapeAttr(it.id)+'"></button><div class="exp-text"><div>'+escapeHtml(it.text)+'</div><div class="exp-meta">'+escapeHtml(it.book)+' • '+escapeHtml(it.window)+'</div></div></div>';}).join('');}
+  function updateElevateStatsUI(){
+    var s=getReadingStats(),p=getProfile(),tc=Number(s.days[localDateKey()])||0,goal=Math.max(1,Number(s.goal)||5),pct=Math.min(1,tc/goal),st=computeStreak(s),hr=new Date().getHours(),base=hr<12?'Good morning':(hr<17?'Good afternoon':'Good evening');
+    if($('todayGreeting'))$('todayGreeting').textContent=base+(p.name&&p.name!=='Reader'?', '+p.name:'');
+    animateNumber($('topStreakNum'), st); animateNumber($('profileStreakNum'), st);
+    if($('mobCapStreakNum'))$('mobCapStreakNum').textContent=String(st);
+    if($('sideStreakNum'))$('sideStreakNum').textContent=st+'d streak';
+    ['topTodayNum','sideTodayCount','profileTodayNum'].forEach(function(id){if($(id))$(id).textContent=String(tc);});
+    if($('sideGoalTarget'))$('sideGoalTarget').textContent=String(goal);
+    if($('topXpBadge'))$('topXpBadge').textContent=s.xp+' XP';
+    if($('sideXpText'))$('sideXpText').textContent=s.xp+' XP';
+    animateNumber($('profileXpNum'), s.xp);
+    if($('profileRpgTitle'))$('profileRpgTitle').textContent=getRpgTitle(s.xp);
+    if($('topFreezeBadge'))$('topFreezeBadge').textContent='❄ '+s.freezes;
+    if($('profileFreezeNum'))$('profileFreezeNum').textContent=String(s.freezes);
+    if($('goalRingText'))$('goalRingText').textContent=tc+'/'+goal;
+    if($('goalRingProgress'))$('goalRingProgress').style.strokeDashoffset=(RING_CIRC*(1-pct)).toFixed(2);
+    if($('sideGoalFill'))$('sideGoalFill').style.width=Math.round(pct*100)+'%';
+    ['topSavedNum','sideSavedNum','vaultCount'].forEach(function(id){if($(id))$(id).textContent=String(p.saved.length);});
+    if($('topBooksNum'))$('topBooksNum').textContent=String(p.history.length);
+    if($('profileGoalSelect'))$('profileGoalSelect').value=String(goal);
+    if($('pdfBorderSelect'))$('pdfBorderSelect').value=s.pdfBorder;
+    animateNumber($('drillBestNum'), s.drillBest);
+    if($('sprintCountNum'))$('sprintCountNum').textContent=String(s.sprintsDone);
+    var lp = $('lastOpenedPill'); if (lp) { if (p.history.length) { lp.style.display = 'inline-flex'; lp.textContent = '↩ ' + p.history[0].title.slice(0, 18); } else lp.style.display = 'none'; }
+    var qBan = $('streakQuestBanner'); if (qBan) { var daysSince = s.lastActiveDate ? diffDaysLocal(s.lastActiveDate, localDateKey()) : 0; qBan.classList.toggle('show', st === 0 && daysSince >= 2 && s.xp >= 20); }
+    var r=s.ritual,dn=(r.recall?1:0)+(r.learn?1:0)+(r.commit?1:0);
+    if($('ritualStatusBadge'))$('ritualStatusBadge').textContent=dn===3?'3 / 3 Done ✓ (+50 XP)':(dn+' / 3 (+50 XP Bonus)');
+    [['Recall',r.recall],['Learn',r.learn],['Commit',r.commit]].forEach(function(pair){var b=$('ritual'+pair[0]+'Btn'),d=$('ritual'+pair[0]+'Dot');if(b)b.classList.toggle('done',Boolean(pair[1]));if(d)d.textContent=pair[1]?'✓':'○';});
+    renderRuleOfWeek(); updateBackupNudge(); updateDueCountsUI();
+  }
+
   var idbPromise = null;
   function idbOpen() { if (idbPromise) return idbPromise; idbPromise = new Promise(function (resolve) { if (!('indexedDB' in window)) { resolve(null); return; } try { var req = indexedDB.open('mindlib_db', 3); req.onupgradeneeded = function (e) { var db = e.target.result; ['summaries','debates','audio','cheatsheets','cases'].forEach(function (n) { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {keyPath:'id'}); }); }; req.onsuccess = function (e) { if ($('idbStatusLabel')) $('idbStatusLabel').textContent = 'Offline DB ✓'; resolve(e.target.result); }; req.onerror = function () { resolve(null); }; } catch (err) { resolve(null); } }); return idbPromise; }
   function idbPut(s, rec) { return idbOpen().then(function (db) { if (!db) return false; return new Promise(function (res) { try { var tx = db.transaction(s,'readwrite'); tx.objectStore(s).put(rec); tx.oncomplete = function () { res(true); }; tx.onerror = function () { res(false); }; } catch (e) { res(false); } }); }); }
@@ -2555,7 +2677,6 @@
   async function loadAudioEntryCached(k) { if (audioCache.has(k)) return audioCache.get(k); var r = await idbGet('audio', k); if (r && r.blob) { var e = { url:URL.createObjectURL(r.blob), wavBlob:r.blob, timeline:null, energyBins:null, duration:r.duration||0 }; audioCache.set(k, e); return e; } return null; }
 
   function startDictation(targetId, btn) { var SR = window.SpeechRecognition||window.webkitSpeechRecognition; if (!SR) { showToast('Dictation unavailable'); return; } if (activeRec && btn && btn.classList.contains('recording')) { try { activeRec.stop(); } catch (e) {} return; } try { var rec = new SR(); rec.lang='en-IN'; rec.interimResults=false; activeRec=rec; if(btn)btn.classList.add('recording'); showToast('Listening...'); rec.onresult=function(ev){var t=(ev.results&&ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript)||'';var el=$(targetId);if(el&&t){el.value=(el.value?(el.value.trim()+' '):'')+t;el.dispatchEvent(new Event('input'));}}; rec.onend=function(){if(btn)btn.classList.remove('recording');activeRec=null;}; rec.start(); } catch (e) { if(btn)btn.classList.remove('recording'); } }
-
   function getWriterPrefs() { var s = safeParse(safeGet('mindlib_writer_prefs'), null); return (s && typeof s==='object') ? { voice:s.voice||'mirror', role:s.role||'general', pains:Array.isArray(s.pains)?s.pains:[] } : { voice:'mirror', role:'general', pains:[] }; }
   function saveWriterPrefs(p) { safeSet('mindlib_writer_prefs', JSON.stringify(p)); syncWriterPrefsUI(); }
   function syncWriterPrefsUI() { var wp = getWriterPrefs(), vOpts = WRITING_VOICES.map(function (v) { return '<option value="'+v.id+'">'+escapeHtml(v.label)+'</option>'; }).join(''); ['discWriteVoiceSelect','profileWriteVoiceSelect'].forEach(function (id) { if ($(id)) { $(id).innerHTML = vOpts; $(id).value = wp.voice; } }); if ($('snapRoleSelect')) { $('snapRoleSelect').innerHTML = LIFE_ROLES.map(function (r) { return '<option value="'+r.id+'">'+escapeHtml(r.label)+'</option>'; }).join(''); $('snapRoleSelect').value = wp.role; } if ($('snapSelectedCount')) $('snapSelectedCount').textContent = wp.pains.length + ' / 5 selected'; var box = $('snapPainsContainer'); if (box) box.innerHTML = FOCUS_PAINS_GROUPS.map(function (grp) { return '<div class="pain-group-lbl">'+escapeHtml(grp.label)+'</div><div class="pain-grid">'+grp.items.map(function (pain) { return '<button type="button" class="pain-chip'+(wp.pains.indexOf(pain)!==-1?' active':'')+'" data-pain="'+escapeAttr(pain)+'">'+escapeHtml(pain)+'</button>'; }).join('')+'</div>'; }).join(''); }
@@ -2600,83 +2721,6 @@
   function getTrackProgress() { var o=safeParse(safeGet('mindlib_tracks'),{}); return (o&&typeof o==='object')?o:{}; }
   function saveTrackProgress(o) { safeSet('mindlib_tracks',JSON.stringify(o)); }
 
-  function buildProceduralCoverSvg(title, author, accentHex, genreId) {
-    var h = hashStr(String(title||'')+'|'+(author||'')), baseHex = accentHex || getThemeObj(currentThemeId).accent || '#38bdf8', rgb = hexToRgb(baseHex), gObj = genreId ? getGenreById(genreId) : null;
-    var motif = (gObj && gObj.motif) || ['bars','orbit','arch','grid','ripple'][h % 5], harmHue = ((h % 2 === 0) ? 145 : 32) + (h % 24), radH = harmHue * Math.PI / 180;
-    var secRgb = [Math.min(255,Math.max(24,Math.round(rgb[0]*0.6+120*Math.cos(radH)))), Math.min(255,Math.max(24,Math.round(rgb[1]*0.6+120*Math.sin(radH)))), Math.min(255,Math.max(32,Math.round(rgb[2]*0.6+95)))];
-    var secHex = 'rgb('+secRgb[0]+','+secRgb[1]+','+secRgb[2]+')', bg1 = 'rgb('+Math.round(rgb[0]*0.12+10)+','+Math.round(rgb[1]*0.12+14)+','+Math.round(rgb[2]*0.12+22)+')', bg2 = 'rgb('+Math.round(secRgb[0]*0.16+8)+','+Math.round(secRgb[1]*0.16+10)+','+Math.round(secRgb[2]*0.16+18)+')';
-    var id = 'cv_'+(h%999999), layer = '';
-    if (motif === 'arch') layer = '<path d="M16 124 V64 A34 34 0 0 1 84 64 V124 Z" fill="rgba('+secRgb[0]+','+secRgb[1]+','+secRgb[2]+',0.22)" stroke="'+baseHex+'" stroke-width="2"/><circle class="anim-arch" cx="50" cy="64" r="17" fill="'+baseHex+'" opacity="0.82"/><line x1="20" y1="124" x2="80" y2="124" stroke="#f8fafc" stroke-opacity="0.5" stroke-width="2"/>';
-    else if (motif === 'orbit') layer = '<circle cx="50" cy="70" r="34" fill="rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+',0.2)"/><ellipse class="anim-orbit" cx="50" cy="70" rx="42" ry="16" fill="none" stroke="'+secHex+'" stroke-width="2"/><circle cx="50" cy="70" r="11" fill="#f8fafc" opacity="0.9"/>';
-    else if (motif === 'grid') layer = '<g class="anim-grid"><rect x="16" y="22" width="32" height="44" rx="4" fill="'+baseHex+'" opacity="0.76"/><rect x="52" y="22" width="32" height="20" rx="4" fill="'+secHex+'" opacity="0.82"/><rect x="52" y="48" width="32" height="44" rx="4" fill="rgba(248,250,252,0.16)" stroke="'+baseHex+'" stroke-width="1.5"/></g><circle cx="32" cy="96" r="18" fill="'+secHex+'" opacity="0.88"/>';
-    else if (motif === 'ripple') layer = '<circle class="anim-ripple-1" cx="50" cy="70" r="40" fill="none" stroke="'+baseHex+'" stroke-opacity="0.38" stroke-width="2"/><circle class="anim-ripple-2" cx="50" cy="70" r="27" fill="none" stroke="'+secHex+'" stroke-opacity="0.68" stroke-width="2.5"/><circle cx="50" cy="70" r="13" fill="'+baseHex+'" opacity="0.9"/>';
-    else layer = '<rect class="anim-bar-1" x="18" y="80" width="14" height="42" rx="4" fill="rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+',0.5)"/><rect class="anim-bar-2" x="38" y="54" width="14" height="68" rx="4" fill="'+secHex+'" opacity="0.84"/><rect class="anim-bar-3" x="58" y="32" width="14" height="90" rx="4" fill="'+baseHex+'" opacity="0.94"/><circle cx="25" cy="36" r="10" fill="#f8fafc" opacity="0.85"/>';
-    var grainDef = reducedFx ? '' : '<filter id="gr_'+id+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.055 0"/></filter>';
-    var grainRect = reducedFx ? '' : '<rect width="100" height="140" filter="url(#gr_'+id+')" opacity="0.85"/>';
-    return '<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+bg1+'"/><stop offset="100%" stop-color="'+bg2+'"/></linearGradient>'+grainDef+'<linearGradient id="sp_'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="rgba(0,0,0,0.48)"/><stop offset="45%" stop-color="rgba(255,255,255,0.14)"/><stop offset="100%" stop-color="rgba(0,0,0,0.12)"/></linearGradient></defs><rect width="100" height="140" fill="url(#'+id+')"/><g>' + layer + '</g>'+grainRect+'<rect x="0" y="0" width="11" height="140" fill="url(#sp_'+id+')"/><rect x="6" y="6" width="88" height="128" rx="5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/></svg>';
-  }
-
-  function triggerCelebration(targetEl, toastMsg) { haptic([20,45,25]); if(toastMsg)showToast(toastMsg); var w=$('goalRingWrap'); if(w){w.classList.remove('celebrate');void w.offsetWidth;w.classList.add('celebrate');} var layer=$('sparkLayer'); if(!layer||reducedFx)return; var cx=window.innerWidth/2,cy=window.innerHeight*0.25; if(targetEl&&targetEl.getBoundingClientRect){var r=targetEl.getBoundingClientRect();if(r.width>0){cx=r.left+r.width/2;cy=r.top+r.height/2;}} var cols=[getThemeObj(currentThemeId).accent,'#22c55e','#f59e0b','#fb7185','#fff']; for(var i=0;i<18;i++){var d=document.createElement('span');d.className='spark-dot';var ang=(Math.PI*2*i)/18+(Math.random()*0.25),dist=52+Math.random()*88;d.style.left=cx+'px';d.style.top=cy+'px';d.style.background=cols[i%cols.length];d.style.setProperty('--dx',Math.round(Math.cos(ang)*dist)+'px');d.style.setProperty('--dy',Math.round(Math.sin(ang)*dist)+'px');layer.appendChild(d);(function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},950);})(d);} }
-
-  function getReadingStats() { var r=safeParse(safeGet('mindlib_stats'),null); if(!r||typeof r!=='object')r={goal:5,xp:0,freezes:0,lastFreezeAwardStreak:0,lastActiveDate:'',frozenDays:[],days:{},categories:{},seenToday:{date:localDateKey(),keys:[]},ritual:{date:localDateKey(),recall:false,learn:false,commit:false,bonus:false},reviewsDone:0,debatesDone:0,expsDone:0,drillBest:0,sprintsDone:0,pdfBorder:'classic'}; if(!r.goal)r.goal=5; if(!r.xp)r.xp=0; if(!r.days)r.days={}; if(!r.categories)r.categories={}; if(!r.seenToday||r.seenToday.date!==localDateKey())r.seenToday={date:localDateKey(),keys:[]}; if(!r.ritual||r.ritual.date!==localDateKey())r.ritual={date:localDateKey(),recall:false,learn:false,commit:false,bonus:false}; ['reviewsDone','debatesDone','expsDone','drillBest','sprintsDone','freezes'].forEach(function(k){if(typeof r[k]!=='number')r[k]=0;}); if(!Array.isArray(r.frozenDays))r.frozenDays=[]; if(!r.pdfBorder)r.pdfBorder='classic'; return r; }
-  function saveReadingStats(s) { safeSet('mindlib_stats',JSON.stringify(s)); }
-  function awardXp(pts, msg, anchorEl) { var s=getReadingStats(),old=s.xp,p=Math.max(0,pts||0); s.xp+=p; saveReadingStats(s); if(p>0)floatXpPop('+'+p+' XP', anchorEl||$('goalRingWrap')); THEMES.forEach(function(t){if(t.unlockXp>0&&old<t.unlockXp&&s.xp>=t.unlockXp)triggerCelebration($('goalRingWrap'),'Unlocked Theme: '+t.name+'!');}); updateElevateStatsUI(); if(msg)showToast(msg); }
-  function setDailyGoal(n) { var s=getReadingStats();s.goal=Math.max(1,parseInt(n,10)||5);saveReadingStats(s);updateElevateStatsUI();showToast('Daily goal: '+s.goal+'/day'); }
-  function computeStreak(sObj) { var s=sObj||getReadingStats(),d=new Date(),days=s.days||{},frz=s.frozenDays||[],hit=function(k){return(Number(days[k])>0)||(frz.indexOf(k)!==-1);}; if(!hit(localDateKey(d)))d.setDate(d.getDate()-1); var st=0; for(var i=0;i<365;i++){if(hit(localDateKey(d))){st++;d.setDate(d.getDate()-1);}else break;} return st; }
-  function markRitualStep(k) { var s=getReadingStats();if(s.ritual[k])return;s.ritual[k]=true;var b=false;if(s.ritual.recall&&s.ritual.learn&&s.ritual.commit&&!s.ritual.bonus){s.ritual.bonus=true;s.xp+=50;b=true;}saveReadingStats(s);updateElevateStatsUI();if(b)triggerCelebration($('ritualShell'),'Daily Ritual complete! +50 XP'); }
-  function recordReadingActivity(uk, cat) { var s=getReadingStats(),tk=localDateKey(),ck=String(uk||'').trim().toLowerCase(); if(!ck||s.seenToday.keys.indexOf(ck)!==-1)return; if(s.lastActiveDate&&s.lastActiveDate!==tk&&diffDaysLocal(s.lastActiveDate,tk)===2&&s.freezes>0){var yd=new Date();yd.setDate(yd.getDate()-1);var yk=localDateKey(yd);if(s.frozenDays.indexOf(yk)===-1){s.frozenDays.push(yk);s.freezes--;showToast('Streak Freeze used ❄');}} s.lastActiveDate=tk;var prev=Number(s.days[tk])||0;s.seenToday.keys.push(ck);s.days[tk]=prev+1;var c=String(cat||'General').trim();s.categories[c]=(Number(s.categories[c])||0)+1;s.xp+=10;var st=computeStreak(s);if(st>0&&st%7===0&&s.lastFreezeAwardStreak!==st){s.lastFreezeAwardStreak=st;s.freezes=Math.min(3,s.freezes+1);showToast('+1 Streak Freeze ❄');} saveReadingStats(s);markRitualStep('learn');if(prev<s.goal&&s.days[tk]>=s.goal)triggerCelebration($('goalRingWrap'),'Daily goal closed!');updateElevateStatsUI(); }
-  function getArchetypeData(s) { var cm=s.categories||{},map={Strategist:['Locked In','Business & Startups','Leadership & Strategy','Personal Finance','Investing & Markets','Economics & Policy','Marketing & Sales','Career & Work'],Stoic:['Seeking Calm','Philosophy & Stoicism','Spirituality & Peace','Relationships & Family'],Systems:['Rabbit Hole','Science & Cosmos','Neuroscience & Brain','Tech, AI & Computing','Math, Logic & Data','History & Civilizations'],Behavior:['Need a Shift','Self-Help & Growth','Productivity & Focus','Psychology & Behavior','Communication & Speech','Learning & Mastery'],Vitalist:['Health & Longevity','Medicine & Nutrition','Sports & Performance']}; return Object.keys(map).map(function(a){var pts=0;map[a].forEach(function(k){pts+=Number(cm[k])||0;});return{arch:a,pts:pts,lv:Math.floor(pts/5)+1,prog:pts?Math.max(10,Math.round(((pts%5)/5)*100)):0};}); }
-  function renderBlindSpotRadar() { var svg=$('radarSvg'),nudge=$('balanceNudgeBox');if(!svg)return; var data=getArchetypeData(getReadingStats()),maxP=Math.max(4,Math.max.apply(null,data.map(function(d){return d.pts;}))),cx=110,cy=105,R=68,n=data.length,acc=getThemeObj(currentThemeId).accent; var pt=function(i,r){var a=(Math.PI*2*i)/n-Math.PI/2;return[+(cx+r*Math.cos(a)).toFixed(1),+(cy+r*Math.sin(a)).toFixed(1)];}; svg.innerHTML=[0.33,0.66,1].map(function(f){return'<polygon points="'+data.map(function(_,i){return pt(i,R*f).join(',');}).join(' ')+'" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>';}).join('')+data.map(function(_,i){var p=pt(i,R);return'<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>';}).join('')+'<polygon points="'+data.map(function(d,i){return pt(i,Math.max(8,(d.pts/maxP)*R)).join(',');}).join(' ')+'" fill="'+acc+'" fill-opacity="0.28" stroke="'+acc+'" stroke-width="2.2"/>'+data.map(function(d,i){var p=pt(i,R+22);return'<text x="'+p[0]+'" y="'+p[1]+'" fill="var(--text)" font-size="9.5" font-weight="700" text-anchor="middle" dominant-baseline="central">'+escapeHtml(d.arch)+'</text>';}).join(''); if(nudge){var low=data.slice().sort(function(a,b){return a.pts-b.pts;})[0],recMap={Strategist:{t:'The Psychology of Money',a:'Morgan Housel'},Stoic:{t:'Meditations',a:'Marcus Aurelius'},Systems:{t:'Sapiens',a:'Yuval Noah Harari'},Behavior:{t:'Atomic Habits',a:'James Clear'},Vitalist:{t:'Outlive',a:'Peter Attia'}},pick=recMap[low.arch]||recMap.Vitalist;nudge.innerHTML='<div style="font-size:0.65rem;font-weight:800;color:var(--accent);text-transform:uppercase;">Blind-Spot Nudge</div><div>Lowest: <strong>'+escapeHtml(low.arch)+'</strong>. Try <strong>'+escapeHtml(pick.t)+'</strong>.</div><button type="button" class="wave-chip accent" id="nudgeOpenBtn" style="margin-top:6px;">Open →</button>';if($('nudgeOpenBtn'))$('nudgeOpenBtn').addEventListener('click',function(){switchMainTab('discover');openDiscoverBook({key:'',title:pick.t,author:pick.a,sourceUrl:''});});} }
-  function getRpgTitle(xp){return xp>=600?'Grand Polymath':xp>=350?'Master Synthesizer':xp>=180?'Dedicated Scholar':xp>=70?'Curious Explorer':'Apprentice Mind';}
-  function getBadgesData(s,p){var st=computeStreak(s),dc=Object.keys(s.categories||{}).length,ec=p.history.filter(function(h){return h.hasExhaustive||h.type==='summary';}).length;return[{emoji:'⚡',name:'First Spark',req:'10 XP',earned:s.xp>=10},{emoji:'🔥',name:'7-Day Chain',req:'7d streak',earned:st>=7},{emoji:'📚',name:'Deep Diver',req:'1 Exhaustive',earned:ec>=1},{emoji:'🧭',name:'Polymath',req:'3+ domains',earned:dc>=3},{emoji:'🧠',name:'Recall Pro',req:'5+ checks',earned:s.reviewsDone>=5},{emoji:'🎙️',name:'Debate Host',req:'1 Debate',earned:s.debatesDone>=1},{emoji:'⏱️',name:'Deep Focus',req:'1 Sprint',earned:s.sprintsDone>=1},{emoji:'🏛️',name:'Vault Builder',req:'10+ saved',earned:p.saved.length>=10}];}
-  function getPdfBorderStyle(){return getReadingStats().pdfBorder||'classic';}
-  function setPdfBorderStyle(st){var s=getReadingStats();if(st==='double'&&s.xp<100){showToast('Need 100 XP');$('pdfBorderSelect').value=s.pdfBorder;return;}if(st==='corners'&&s.xp<250){showToast('Need 250 XP');$('pdfBorderSelect').value=s.pdfBorder;return;}s.pdfBorder=st;saveReadingStats(s);}
-  function renderHeatmap(){var g=$('heatmapGrid');if(!g)return;var s=getReadingStats(),t=new Date(),cells=[];for(var i=83;i>=0;i--){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=localDateKey(d),c=Number(s.days[k])||0,cls='hm-cell';if(c>=8)cls+=' l4';else if(c>=5)cls+=' l3';else if(c>=2)cls+=' l2';else if(c>=1)cls+=' l1';cells.push('<span class="'+cls+'" title="'+k+': '+c+'"></span>');}g.innerHTML=cells.join('');}
-  function renderSkillBars(){var b=$('skillBars');if(!b)return;var cols=['#38bdf8','#22c55e','#f59e0b','#fb7185','#a78bfa'];b.innerHTML=getArchetypeData(getReadingStats()).sort(function(x,y){return y.pts-x.pts;}).map(function(it,i){return'<div class="skill-row"><span class="skill-name">'+escapeHtml(it.arch)+'</span><div class="skill-track"><div class="skill-fill" style="width:'+it.prog+'%;background:'+cols[i%5]+';"></div></div><span class="skill-val">Lv.'+it.lv+'</span></div>';}).join('');}
-  function renderBadges(){var g=$('badgeGrid');if(!g)return;g.innerHTML=getBadgesData(getReadingStats(),getProfile()).map(function(b){return'<div class="badge-tile'+(b.earned?' earned':'')+'"><div class="badge-emoji">'+b.emoji+'</div><div class="badge-name">'+escapeHtml(b.name)+'</div><div class="badge-req">'+(b.earned?'Unlocked ✓':escapeHtml(b.req))+'</div></div>';}).join('');}
-  function getSrsList(){var a=safeParse(safeGet('mindlib_srs'),[]);return Array.isArray(a)?a:[];}
-  function saveSrsList(a){safeSet('mindlib_srs',JSON.stringify(a.slice(0,120)));updateDueCountsUI();}
-  function scheduleSrsCard(bt,tag,body,m){var list=getSrsList(),id=slugKey(bt+'_'+tag).slice(0,48);if(list.some(function(x){return x.id===id;}))return;list.unshift({id:id,book:bt,tag:tag,body:String(body||'').slice(0,700),mood:m||currentMood,stage:0,dueAt:Date.now()+86400000});saveSrsList(list);}
-  function getDueSrsCards(){var now=Date.now();return getSrsList().filter(function(x){return(Number(x.dueAt)||0)<=now;});}
-  function reviewSrsCard(id,ok){var list=getSrsList(),it=list.find(function(x){return x.id===id;});if(!it)return;it.stage=ok?Math.min(3,(it.stage||0)+1):0;var days=SRS_INTERVALS[it.stage]||1;it.dueAt=Date.now()+days*86400000;saveSrsList(list);var s=getReadingStats();s.reviewsDone++;saveReadingStats(s);markRitualStep('recall');awardXp(ok?15:8,'Next in '+days+'d');}
-  function updateDueCountsUI(){var n=getDueSrsCards().length;['sideDueNum','labDueCount','hubDueCount','homeDueCount'].forEach(function(id){if($(id))$(id).textContent=String(n);});}
-  function getExperiments(){var a=safeParse(safeGet('mindlib_exps'),[]);return Array.isArray(a)?a:[];}
-  function saveExperiments(a){safeSet('mindlib_exps',JSON.stringify(a.slice(0,60)));renderActiveExperimentsStrip();}
-  function addExperiment(t,b,w){var c=cleanDisplayText(t||'');if(!c)return;var list=getExperiments();if(list.some(function(x){return x.text.toLowerCase()===c.toLowerCase();}))return;list.unshift({id:'exp_'+Date.now()+'_'+Math.floor(Math.random()*999),text:c,book:b||'Personal',window:w||'24h',done:false,note:''});saveExperiments(list);markRitualStep('commit');awardXp(10,'Pinned to Action Lab (+10 XP)');}
-  function toggleExperimentDone(id){var prev=getExperiments(),list=getExperiments(),it=list.find(function(x){return x.id===id;});if(!it)return;it.done=!it.done;if(it.done){var s=getReadingStats();s.expsDone++;saveReadingStats(s);awardXp(20,'Completed! (+20 XP)');}saveExperiments(list);showToast(it.done?'Marked complete':'Reopened',function(){saveExperiments(prev);if(typeof renderLabExperiments==='function')renderLabExperiments();});}
-  function setExperimentNote(id,n){var list=getExperiments(),it=list.find(function(x){return x.id===id;});if(!it)return;it.note=String(n||'').trim();saveExperiments(list);showToast('Note saved');}
-  function removeExperiment(id){var prev=getExperiments();saveExperiments(prev.filter(function(x){return x.id!==id;}));showToast('Experiment removed',function(){saveExperiments(prev);if(typeof renderLabExperiments==='function')renderLabExperiments();});}
-  function renderActiveExperimentsStrip(){var sh=$('activeExpShell'),box=$('activeExpList');if(!sh||!box)return;var open=getExperiments().filter(function(x){return!x.done;}).slice(0,2);if(!open.length){sh.classList.remove('show');return;}sh.classList.add('show');box.innerHTML=open.map(function(it){return'<div class="exp-row"><button type="button" class="exp-check" data-exptoggle="'+escapeAttr(it.id)+'"></button><div class="exp-text"><div>'+escapeHtml(it.text)+'</div><div class="exp-meta">'+escapeHtml(it.book)+' • '+escapeHtml(it.window)+'</div></div></div>';}).join('');}
-  function updateElevateStatsUI(){
-    var s=getReadingStats(),p=getProfile(),tc=Number(s.days[localDateKey()])||0,goal=Math.max(1,Number(s.goal)||5),pct=Math.min(1,tc/goal),st=computeStreak(s),hr=new Date().getHours(),base=hr<12?'Good morning':(hr<17?'Good afternoon':'Good evening');
-    if($('todayGreeting'))$('todayGreeting').textContent=base+(p.name&&p.name!=='Reader'?', '+p.name:'');
-    animateNumber($('topStreakNum'), st); animateNumber($('profileStreakNum'), st);
-    if($('sideStreakNum'))$('sideStreakNum').textContent=st+'d streak';
-    ['topTodayNum','sideTodayCount','profileTodayNum'].forEach(function(id){if($(id))$(id).textContent=String(tc);});
-    if($('sideGoalTarget'))$('sideGoalTarget').textContent=String(goal);
-    if($('topXpBadge'))$('topXpBadge').textContent=s.xp+' XP';
-    if($('sideXpText'))$('sideXpText').textContent=s.xp+' XP';
-    animateNumber($('profileXpNum'), s.xp);
-    if($('profileRpgTitle'))$('profileRpgTitle').textContent=getRpgTitle(s.xp);
-    if($('topFreezeBadge'))$('topFreezeBadge').textContent='❄ '+s.freezes;
-    if($('profileFreezeNum'))$('profileFreezeNum').textContent=String(s.freezes);
-    if($('goalRingText'))$('goalRingText').textContent=tc+'/'+goal;
-    if($('goalRingProgress'))$('goalRingProgress').style.strokeDashoffset=(RING_CIRC*(1-pct)).toFixed(2);
-    if($('sideGoalFill'))$('sideGoalFill').style.width=Math.round(pct*100)+'%';
-    ['topSavedNum','sideSavedNum','vaultCount'].forEach(function(id){if($(id))$(id).textContent=String(p.saved.length);});
-    if($('topBooksNum'))$('topBooksNum').textContent=String(p.history.length);
-    if($('profileGoalSelect'))$('profileGoalSelect').value=String(goal);
-    if($('pdfBorderSelect'))$('pdfBorderSelect').value=s.pdfBorder;
-    animateNumber($('drillBestNum'), s.drillBest);
-    if($('sprintCountNum'))$('sprintCountNum').textContent=String(s.sprintsDone);
-    var lp = $('lastOpenedPill'); if (lp) { if (p.history.length) { lp.style.display = 'inline-flex'; lp.textContent = '↩ ' + p.history[0].title.slice(0, 18); } else lp.style.display = 'none'; }
-    var qBan = $('streakQuestBanner'); if (qBan) { var daysSince = s.lastActiveDate ? diffDaysLocal(s.lastActiveDate, localDateKey()) : 0; qBan.classList.toggle('show', st === 0 && daysSince >= 2 && s.xp >= 20); }
-    var r=s.ritual,dn=(r.recall?1:0)+(r.learn?1:0)+(r.commit?1:0);
-    if($('ritualStatusBadge'))$('ritualStatusBadge').textContent=dn===3?'3 / 3 Done ✓ (+50 XP)':(dn+' / 3 (+50 XP Bonus)');
-    [['Recall',r.recall],['Learn',r.learn],['Commit',r.commit]].forEach(function(pair){var b=$('ritual'+pair[0]+'Btn'),d=$('ritual'+pair[0]+'Dot');if(b)b.classList.toggle('done',Boolean(pair[1]));if(d)d.textContent=pair[1]?'✓':'○';});
-    renderRuleOfWeek(); updateBackupNudge(); updateDueCountsUI();
-  }
-
   // ===== END OF PART 3 OF 5 (Reply "Part 4" to continue) =====
   // --- Theme Picker (16 Mini-Cards), Export Palettes (11 Light + 5 Dark + Filter), Origin Banner & Tabs ---
   function clearAccentOverrides() {
@@ -2693,6 +2737,7 @@
     if ($('activeThemeLabel')) $('activeThemeLabel').textContent = obj.name;
     document.querySelectorAll('#themePickerGrid .theme-swatch-card').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-theme-id') === obj.id); });
     if (activeMainTab === 'genres') applyGenreTheme(currentGenre); else clearAccentOverrides();
+    if (currentBook) applyBookBleed(currentBook.genreId ? getGenreById(currentBook.genreId).accent : obj.accent);
     if (!silent) showToast('Theme: ' + obj.name);
   }
   function renderThemePicker() {
@@ -2742,6 +2787,37 @@
     ['profilePdfStyleSelect', 'hubPdfStyleSelect'].forEach(function (id) { if ($(id)) $(id).value = exportPrefsState.pdfStyle; });
   }
 
+  // --- v8.7 Goal-Based Horizontal Carousels (Switchable in Profile) ---
+  function renderGoalShelves() {
+    var wrap = $('goalShelvesWrap'); if (!wrap) return;
+    if (!uiPrefs || !uiPrefs.goalShelves) { wrap.innerHTML = ''; return; }
+    var hist = getProfile().history || [];
+    var latestRow = [];
+    hist.slice(0, 4).forEach(function (h) { latestRow.push({ title:h.title, author:h.author||'Unknown', genre:h.genreId||'self-help', badge:h.hasExhaustive?'':'SUMMARY' }); });
+    SITUATION_PACKS.slice(0, 2).forEach(function (sp) { latestRow.push({ sitId:sp.id, title:sp.title, author:'5-Min Sprint', genre:'productivity', badge:'SPRINT' }); });
+    if (latestRow.length < 5) CLASSIC_BOOKS.slice(0, 5 - latestRow.length).forEach(function (b) { latestRow.push({ title:b.title, author:b.author, genre:b.genre, badge:'' }); });
+
+    var shelves = [
+      { title:'Latest & Sprints', sub:'Pick up where you left off or run a 5-min sprint', items:latestRow },
+      { title:'More to sharpen focus & habits', sub:'You might like these summaries for this goal', items:CLASSIC_BOOKS.filter(function (b) { return b.genre === 'productivity' || b.genre === 'education' || b.genre === 'career'; }).slice(0, 6) },
+      { title:'More to create wealth & strategy', sub:'Compounding, leverage & sharp judgment', items:CLASSIC_BOOKS.filter(function (b) { return b.genre === 'finance' || b.genre === 'investing' || b.genre === 'business' || b.genre === 'leadership' || b.genre === 'economics'; }).slice(0, 6) },
+      { title:'More to stay calm & clear', sub:'Timeless philosophy & human nature', items:CLASSIC_BOOKS.filter(function (b) { return b.genre === 'philosophy' || b.genre === 'psychology' || b.genre === 'health'; }).slice(0, 6) }
+    ];
+
+    wrap.innerHTML = shelves.map(function (sh) {
+      var cards = sh.items.map(function (it) {
+        var acc = getGenreById(it.genre || 'self-help').accent;
+        var svg = buildProceduralCoverSvg(it.title, it.author, acc, it.genre || 'self-help', it.badge || '');
+        var attr = it.sitId ? ('data-gssit="' + escapeAttr(it.sitId) + '"') : ('data-gstitle="' + escapeAttr(it.title) + '" data-gsauth="' + escapeAttr(it.author || 'Unknown') + '" data-gsgenre="' + escapeAttr(it.genre || '') + '"');
+        return '<button type="button" class="goal-book-card" ' + attr + '>' +
+          '<div class="goal-book-cover">' + svg + '</div>' +
+          '<div class="goal-book-author">' + escapeHtml(it.author || it.title) + '</div>' +
+        '</button>';
+      }).join('');
+      return '<div><div class="goal-shelf-head"><div class="goal-shelf-title">' + escapeHtml(sh.title) + '</div><div class="goal-shelf-sub">' + escapeHtml(sh.sub) + '</div></div><div class="goal-shelf-row">' + cards + '</div></div>';
+    }).join('');
+  }
+
   function renderOriginBanner() {
     var banner = $('originAlert'), modalNote = $('originHelpNote'); if (!banner) return;
     var personalKey = safeGet('gemini_api_key') || '', blocked = hasProxyConfigured() && !personalKey && !isProxyOriginAllowed();
@@ -2777,7 +2853,7 @@
     if (target === 'genres') { applyGenreTheme(currentGenre); if (!genreBooks.length && !genreLoading && typeof loadGenreInitial === 'function') loadGenreInitial(currentGenre, currentGenreSort, false); }
     else if (target === 'profile') { clearAccentOverrides(); if (typeof refreshProfileView === 'function') refreshProfileView(); }
     else if (target === 'lab') { clearAccentOverrides(); if (typeof syncLabHubUI === 'function') syncLabHubUI(); }
-    else { clearAccentOverrides(); applyMoodTheme(currentMood); if (typeof renderTodayFeed === 'function') renderTodayFeed(); requestAnimationFrame(function () { moveGlider('dashTabsBar', 'dashGlider'); }); }
+    else { clearAccentOverrides(); applyMoodTheme(currentMood); if (typeof renderTodayFeed === 'function') renderTodayFeed(); if (typeof renderGoalShelves === 'function') renderGoalShelves(); requestAnimationFrame(function () { moveGlider('dashTabsBar', 'dashGlider'); }); }
     updateStickyChapterBar(); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function switchDashTab(dashId) {
@@ -3391,7 +3467,6 @@
 
   function renderPdfSectionStyled(doc, margin, y, idx, label, title, content, accentHex) {
     var pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight(), maxW = pageW - margin * 2, pStyle = exportPrefsState.pdfStyle || 'classic', c = getPdfColors(accentHex);
-    // Orphan-heading guard so titles never sit alone at the bottom of a page
     if (y > pageH - 165) y = addStyledPdfPage(doc, c);
     if (pStyle === 'swiss') {
       doc.setFont('helvetica','bold'); doc.setFontSize(32); doc.setTextColor(c.border[0], c.border[1], c.border[2]); doc.text(String(idx + 1).padStart(2, '0'), margin, y + 6);
@@ -3691,7 +3766,7 @@
   function openHistoryBook(historyIdx, depthMode, wavePos) { haptic(); stopAudio(false); var entry = getProfile().history[historyIdx]; if (!entry) return; var b = { key:entry.key||entry.bookKey||'', title:entry.title, author:entry.author||'Unknown', sourceUrl:safeHttpUrl(entry.sourceUrl), genreId:entry.genreId||'' }; if (depthMode === 'exhaustive') { if (entry.type === 'summary') { switchMainTab('genres'); openBookSummary(b, false); } else { switchMainTab('discover'); currentBook = b; switchDiscoverDepth('exhaustive', false); } return; } switchMainTab('discover'); openDiscoverCardsWave(b, depthMode||'spark', wavePos); }
 
   // ===== END OF PART 4 OF 5 (Reply "Part 5" to finish through </html> + sw.js) =====
-  // --- Lab Bento Hub Controller (Replaces Endless Scrolling) ---
+  // --- Lab Bento Hub Controller ---
   function syncLabHubUI() {
     var hub = $('labHubView'), bar = $('labToolBar'), ttl = $('labActiveToolTitle');
     if (hub) hub.style.display = labInHub ? 'flex' : 'none';
@@ -3718,6 +3793,71 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function switchLabTab(sub) { openLabTool(sub); }
+
+  // --- v8.7: 3-Stage Growth Plan Roadmap for Guided Tracks ---
+  function syncTrackViewModeUI() {
+    var btn = $('tracksViewModeBtn'), listCtrl = $('tracksListControls'), listBox = $('tracksList'), rmBox = $('gpRoadmapWrap'), moreBtn = $('tracksLoadMoreBtn');
+    var isRoadmap = Boolean(uiPrefs && uiPrefs.roadmapTracks);
+    if (btn) btn.textContent = isRoadmap ? '☰ List View' : '🗺 Roadmap View';
+    if (listCtrl) listCtrl.style.display = isRoadmap ? 'none' : 'block';
+    if (listBox) listBox.style.display = isRoadmap ? 'none' : 'block';
+    if (rmBox) rmBox.style.display = isRoadmap ? 'block' : 'none';
+    if (moreBtn && isRoadmap) moreBtn.style.display = 'none';
+    if (isRoadmap) renderTrackRoadmap(activeRoadmapTrackId || (GUIDED_TRACKS[0] && GUIDED_TRACKS[0].id));
+  }
+  function renderTrackRoadmap(trackId) {
+    var box = $('gpRoadmapWrap'); if (!box) return;
+    var tr = GUIDED_TRACKS.find(function (x) { return x.id === trackId; }) || GUIDED_TRACKS[0];
+    if (!tr) return;
+    activeRoadmapTrackId = tr.id;
+    var prog = getTrackProgress(), doneDays = Array.isArray(prog[tr.id]) ? prog[tr.id] : [];
+    var pickerHtml = '<select id="gpTrackPicker" class="clean-select" style="margin-bottom:10px;padding:8px 10px;font-size:0.8rem;">' +
+      GUIDED_TRACKS.slice(0, 60).map(function (t) { return '<option value="' + escapeAttr(t.id) + '"' + (t.id === tr.id ? ' selected' : '') + '>' + escapeHtml(t.title) + '</option>'; }).join('') +
+      '</select>';
+    var stageNames = ['Build your base', 'Expand your knowledge', 'Become an expert'];
+    var totalSteps = Math.min(tr.days.length, 6), perStage = Math.max(1, Math.ceil(totalSteps / 3));
+    var stagesHtml = '';
+    for (var s = 0; s < 3; s++) {
+      var slice = tr.days.slice(s * perStage, Math.min(totalSteps, (s + 1) * perStage));
+      if (!slice.length) continue;
+      stagesHtml += '<div class="gp-stage-head">' + stageNames[s] + '</div>';
+      slice.forEach(function (d) {
+        var idx = tr.days.indexOf(d), isDone = doneDays.indexOf(d.day) !== -1;
+        var prevDone = idx === 0 || doneDays.indexOf(tr.days[idx - 1].day) !== -1 || isDone;
+        var gMatch = TRACK_DOMAINS.find(function (dm) { return dm.id === tr.domainId; });
+        var coverSvg = buildProceduralCoverSvg(d.book, d.author, gMatch ? gMatch.accent : tr.accent, tr.domainId === 'stoicism' ? 'philosophy' : tr.domainId);
+        stagesHtml += '<div class="gp-dot' + (prevDone ? '' : ' locked') + '"></div>' +
+          '<div class="gp-node' + (isDone ? ' done' : '') + '">' +
+            '<div class="gp-node-meta">Day ' + d.day + ' · Summary · ~12 min' + (isDone ? ' ✓' : '') + '</div>' +
+            '<div class="gp-node-cover">' + coverSvg + '</div>' +
+            '<div style="font-family:var(--display-font);font-size:0.95rem;font-weight:800;color:var(--text);">' + escapeHtml(d.book) + '</div>' +
+            '<div style="font-size:0.72rem;color:var(--muted);">' + escapeHtml(d.author) + '</div>' +
+            '<div class="gp-node-btns">' +
+              '<button type="button" class="pill-btn" style="justify-content:center;" data-rmread="' + escapeAttr(d.book) + '" data-rmauth="' + escapeAttr(d.author) + '">Read</button>' +
+              '<button type="button" class="primary-btn" style="padding:8px 10px;font-size:0.76rem;" data-rmlisten="' + escapeAttr(d.book) + '" data-rmauth="' + escapeAttr(d.author) + '">▶ Listen</button>' +
+            '</div>' +
+            '<button type="button" class="wave-chip' + (isDone ? ' active' : ' accent') + '" data-rmdone="' + escapeAttr(tr.id) + '" data-rmday="' + d.day + '">' + (isDone ? 'Completed ✓' : 'Mark Complete') + '</button>' +
+          '</div>' +
+          '<div class="gp-practice-card' + (isDone ? ' unlocked' : '') + '">' +
+            '<div style="font-size:1.1rem;">' + (isDone ? '⚡' : '🔒') + '</div>' +
+            '<div style="font-size:0.78rem;font-weight:800;color:var(--text);">Practice the ideas</div>' +
+            '<div style="font-size:0.68rem;color:var(--muted);">' + (isDone ? 'Test yourself with a 3-choice scenario.' : 'Complete the previous step to unlock.') + '</div>' +
+            (isDone ? '<button type="button" class="wave-chip accent" data-rmprac="' + escapeAttr(d.book) + '">Open Practice →</button>' : '') +
+          '</div>';
+      });
+    }
+    box.innerHTML = pickerHtml +
+      '<div class="gp-plan-card">' +
+        '<div class="gp-kicker">Growth Plan · ' + totalSteps + ' Steps</div>' +
+        '<div class="gp-title">' + escapeHtml(tr.title) + '</div>' +
+        '<div class="gp-badges"><span class="gp-badge">' + escapeHtml(tr.mastery) + '</span><span class="gp-badge">' + doneDays.length + ' / ' + tr.daysCount + ' done</span><span class="gp-badge">' + escapeHtml(tr.domainLabel) + '</span></div>' +
+        '<div style="font-size:0.74rem;font-weight:800;color:var(--accent);margin-bottom:3px;">You\'ll master</div>' +
+        '<div class="gp-master-list"><div>✓ Core mental models from ' + escapeHtml(tr.domainLabel) + '</div><div>✓ Practical daily habits &amp; trade-offs</div><div>✓ Scenario practice after each book</div></div>' +
+      '</div>' +
+      '<div class="gp-roadmap">' + stagesHtml + '</div>';
+    var sel = $('gpTrackPicker');
+    if (sel) sel.addEventListener('change', function () { renderTrackRoadmap(sel.value); });
+  }
 
   // --- IntersectionObserver Viewport Reveals ---
   function observeScrollReveals(rootEl) {
@@ -3939,7 +4079,7 @@
   function populateDebateBookDropdowns() { var cat = getCombinedBookCatalog($('debateGenreFilter')?$('debateGenreFilter').value:'all'), opts = '<option value="">Choose a book...</option>' + cat.map(function (b) { return '<option value="'+escapeAttr(b.title)+'">'+(b.fromHistory?'★ ':'')+escapeHtml(b.title+' — '+b.author+(b.rating?' ['+b.rating+'★]':''))+'</option>'; }).join(''); ['debateSelectA','debateSelectB'].forEach(function (id) { if ($(id)) $(id).innerHTML = opts; }); }
   function populateCouncilSeatDropdowns() { var opts = '<option value="">Pick author / book...</option>' + getCombinedBookCatalog('all').map(function (b) { var v = b.author+' — '+b.title; return '<option value="'+escapeAttr(v)+'">'+(b.fromHistory?'★ ':'')+escapeHtml(v)+'</option>'; }).join(''); ['councilSeatSel1','councilSeatSel2','councilSeatSel3'].forEach(function (id) { if ($(id)) $(id).innerHTML = opts; }); }
   function applyCouncilPreset(pid) { if (pid === 'custom') return; var picks = []; if (pid === 'history') { getCombinedBookCatalog('all').filter(function (b) { return b.fromHistory; }).slice(0,3).forEach(function (b) { picks.push(b.author+' — '+b.title); }); var fb = ['Marcus Aurelius — Meditations','Robert Greene — The 48 Laws of Power','Daniel Kahneman — Thinking, Fast and Slow']; while (picks.length < 3) picks.push(fb[picks.length]); } else if (pid === 'wealth') picks = ['Morgan Housel — The Psychology of Money','James Clear — Atomic Habits','Seneca — Letters from a Stoic']; else if (pid === 'influence') picks = ['Chris Voss — Never Split the Difference','Robert B. Cialdini — Influence','Aristotle — Nicomachean Ethics']; else if (pid === 'health') picks = ['Peter Attia — Outlive','Matthew Walker — Why We Sleep','Cal Newport — Deep Work']; else picks = ['Marcus Aurelius — Meditations','Robert Greene — The 48 Laws of Power','Daniel Kahneman — Thinking, Fast and Slow']; ['councilSeatIn1','councilSeatIn2','councilSeatIn3'].forEach(function (id, i) { if ($(id)) $(id).value = picks[i] || ''; }); }
-  function renderLabTab(sub) { if (sub === 'reviews') renderSrsLab(); else if (sub === 'knowledge') renderKnowledgeCentre(); else if (sub === 'drill') { if ($('drillBestNum')) $('drillBestNum').textContent = String(getReadingStats().drillBest || 0); } else if (sub === 'tracks') renderTracksLab(false); else if (sub === 'debate') loadSavedDebates(); else if (sub === 'graph') { renderCustomConChips(); renderConstellations(false); } else if (sub === 'actions') renderLabExperiments(); else if (sub === 'sprint') updateSprintClock(); else if (sub === 'playlists') renderPlaylistsLab(); }
+  function renderLabTab(sub) { if (sub === 'reviews') renderSrsLab(); else if (sub === 'knowledge') renderKnowledgeCentre(); else if (sub === 'drill') { if ($('drillBestNum')) $('drillBestNum').textContent = String(getReadingStats().drillBest || 0); } else if (sub === 'tracks') { syncTrackViewModeUI(); if (!uiPrefs.roadmapTracks) renderTracksLab(false); } else if (sub === 'debate') loadSavedDebates(); else if (sub === 'graph') { renderCustomConChips(); renderConstellations(false); } else if (sub === 'actions') renderLabExperiments(); else if (sub === 'sprint') updateSprintClock(); else if (sub === 'playlists') renderPlaylistsLab(); }
 
   function renderKnowledgeCentre() { renderKcPrinciples(); renderKcClusters(); renderKcSearchResults(); }
   async function renderKcSearchResults() { var box = $('kcSearchResults'); if (!box) return; var q = String(($('kcSearchInput') && $('kcSearchInput').value) || '').trim().toLowerCase(), hits = []; if (kcFilter === 'all' || kcFilter === 'quotes') getHighlights().forEach(function (h) { if (!q || (h.book + ' ' + h.text + ' ' + (h.section||'')).toLowerCase().indexOf(q) !== -1) hits.push({ type:'Quote', book:h.book, text:'"' + h.text + '"' }); }); if (kcFilter === 'all' || kcFilter === 'saved') getProfile().saved.forEach(function (s) { if (!q || (s.book + ' ' + s.tag + ' ' + s.body).toLowerCase().indexOf(q) !== -1) hits.push({ type:'Saved Card', book:s.book, text:s.tag + ' — ' + s.body.slice(0, 180) }); }); if (kcFilter === 'all' || kcFilter === 'notes') { var notesObj = getAllBookNotes(); Object.keys(notesObj).forEach(function (k) { var val = String(notesObj[k] || ''); if (val && (!q || (k + ' ' + val).toLowerCase().indexOf(q) !== -1)) hits.push({ type:'Note', book:k.replace(/_/g,' '), text:val.slice(0, 200) }); }); } if (q.length >= 2 && (kcFilter === 'all' || kcFilter === 'cases')) { (await idbGetAll('cases')).forEach(function (rec) { (rec.data || []).forEach(function (c) { if ((c.title + ' ' + c.setup + ' ' + c.outcome + ' ' + c.moral).toLowerCase().indexOf(q) !== -1) hits.push({ type:'Case · ' + (c.category||'story'), book:rec.id.replace('mindlib_cases_','').replace(/_/g,' '), text:c.title + ' — ' + c.moral }); }); }); } if (q.length >= 2 && (kcFilter === 'all' || kcFilter === 'chapters')) { (await idbGetAll('summaries')).forEach(function (rec) { var d = rec.data; if (!d || !d.book) return; (d.chapters || []).forEach(function (ch) { if (ch.content && (ch.title + ' ' + ch.content).toLowerCase().indexOf(q) !== -1) hits.push({ type:'Ch ' + ch.num, book:d.book.title, text:ch.title + ' — ' + cleanDisplayText(ch.content).slice(0, 160) + '…' }); }); }); } box.innerHTML = hits.length ? hits.slice(0, 20).map(function (h) { return '<div class="kc-result-card stagger-item"><div class="kc-result-type">' + escapeHtml(h.type) + ' • ' + escapeHtml(h.book) + '</div><div class="kc-result-text">' + escapeHtml(h.text) + '</div></div>'; }).join('') : '<div class="empty-state"><div class="empty-state-title">No matches found</div></div>'; }
@@ -3951,7 +4091,7 @@
     var doneDays = Array.isArray(prog[tr.id]) ? prog[tr.id] : [], delay = Math.min(deltaIdx, 5) * 24;
     var cls = 'track-card stagger-item' + (deltaIdx === 0 && renderedTracksCount > 0 ? ' fresh-card-flash' : '');
     var rows = tr.days.slice(0, 4).map(function (d, i) { var isDone = doneDays.indexOf(d.day) !== -1, unlocked = i === 0 || doneDays.indexOf(tr.days[i-1].day) !== -1 || isDone; return '<div class="track-day-row'+(isDone?' done':(!unlocked?' locked':''))+'"><div style="min-width:0;flex:1;"><div style="font-size:0.78rem;font-weight:800;">Day '+d.day+': '+escapeHtml(d.book)+'</div><div style="font-size:0.65rem;color:var(--muted);">'+escapeHtml(d.author)+' · '+escapeHtml(d.focus)+'</div></div><div style="display:flex;gap:5px;">'+(unlocked?('<button type="button" class="wave-chip accent" data-trread="'+escapeAttr(d.book)+'" data-trauth="'+escapeAttr(d.author)+'">Read</button><button type="button" class="wave-chip" data-trdone="'+tr.id+'" data-trday="'+d.day+'">'+(isDone?'✓':'Done')+'</button>'):'<span style="font-size:0.65rem;color:var(--muted);">🔒</span>')+'</div></div>'; }).join('');
-    return '<div class="'+cls+'" style="border-top:3px solid '+tr.accent+';animation-delay:'+delay+'ms"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;"><strong style="font-size:0.92rem;line-height:1.25;">'+escapeHtml(tr.title)+'</strong><span class="cached-pill">'+doneDays.length+'/'+tr.daysCount+'</span></div><div class="track-badges"><span class="track-badge mastery">'+escapeHtml(tr.mastery)+'</span><span class="track-badge">'+tr.daysCount+' days</span><span class="track-badge unique">'+(tr.uniqueCount||tr.daysCount)+' unique books</span><span class="track-badge">'+escapeHtml(tr.domainLabel)+'</span></div>'+rows+'</div>';
+    return '<div class="'+cls+'" style="border-top:3px solid '+tr.accent+';animation-delay:'+delay+'ms"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;"><strong style="font-size:0.92rem;line-height:1.25;">'+escapeHtml(tr.title)+'</strong><button type="button" class="wave-chip accent" data-trroadmap="'+escapeAttr(tr.id)+'">🗺 Map</button></div><div class="track-badges"><span class="track-badge mastery">'+escapeHtml(tr.mastery)+'</span><span class="track-badge">'+tr.daysCount+' days</span><span class="track-badge unique">'+(tr.uniqueCount||tr.daysCount)+' unique books</span><span class="cached-pill">'+doneDays.length+'/'+tr.daysCount+'</span></div>'+rows+'</div>';
   }
   function renderTracksLab(appendOnly) {
     var box = $('tracksList'); if (!box) return;
@@ -3962,7 +4102,7 @@
     if ($('tracksCountLabel')) $('tracksCountLabel').textContent = 'Showing ' + visible.length + ' of ' + filtered.length + ' matching (' + GUIDED_TRACKS.length + ' total)';
     var tags = []; if (f.domain !== 'all') tags.push(f.domain); if (f.mastery !== 'all') tags.push(f.mastery); if (f.duration !== 'all') tags.push(f.duration + 'd'); if (f.startedOnly) tags.push('started');
     if ($('tracksActiveFilters')) $('tracksActiveFilters').textContent = tags.length ? ('Filters: ' + tags.join(' · ')) : '';
-    if ($('tracksLoadMoreBtn')) $('tracksLoadMoreBtn').style.display = filtered.length > f.limit ? 'block' : 'none';
+    if ($('tracksLoadMoreBtn')) $('tracksLoadMoreBtn').style.display = (!uiPrefs.roadmapTracks && filtered.length > f.limit) ? 'block' : 'none';
     if (!visible.length) { box.innerHTML = '<div class="empty-state"><div class="empty-state-title">No tracks match</div></div>'; renderedTracksCount = 0; return; }
     if (appendOnly && renderedTracksCount > 0 && renderedTracksCount < visible.length) {
       var slice = visible.slice(renderedTracksCount);
@@ -4104,13 +4244,13 @@
   function openSettings() { stopAudio(false); $('keyModalInfo').textContent = hasProxyConfigured() ? 'Built-in free access is active on GitHub Pages — no API key needed.' : 'Paste a personal Gemini key below.'; var ex = safeGet('gemini_api_key')||''; $('apiKeyInput').value = ex; $('clearKeyBtn').style.display = ex?'block':'none'; renderOriginBanner(); $('settingsModal').style.display = 'flex'; }
   function closeModals() { ['settingsModal','audioExportModal','practiceModal','carouselModal','askBookModal','shortsScriptModal','digestModal','playlistPickModal','cmdModal','cardMoreModal','teachBackModal','glossaryModal','masterPlaybookModal','tourModal','manualModal','exportHubModal','labSwitchModal'].forEach(function (id) { if ($(id)) $(id).style.display = 'none'; }); closeListenFocus(); }
 
-  document.addEventListener('pointerdown', function (e) { if (reducedFx) return; var target = e.target.closest('button, .mood-card, .wave-chip, .depth-action-btn, .bnav-btn, .side-nav-btn, .sheet-action-btn, .case-filter-chip, .pal-swatch, .theme-swatch-card, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn'); if (!target || target.disabled) return; var rect = target.getBoundingClientRect(); if (rect.width < 12 || rect.height < 12) return; var size = Math.max(rect.width, rect.height) * 0.8, rip = document.createElement('span'); rip.className = 'ripple-ink'; rip.style.width = size + 'px'; rip.style.height = size + 'px'; rip.style.left = (e.clientX - rect.left - size / 2) + 'px'; rip.style.top = (e.clientY - rect.top - size / 2) + 'px'; target.appendChild(rip); setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580); }, { passive:true });
+  document.addEventListener('pointerdown', function (e) { if (reducedFx) return; var target = e.target.closest('button, .mood-card, .wave-chip, .depth-action-btn, .bnav-btn, .side-nav-btn, .sheet-action-btn, .case-filter-chip, .pal-swatch, .theme-swatch-card, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn, .goal-book-card'); if (!target || target.disabled) return; var rect = target.getBoundingClientRect(); if (rect.width < 12 || rect.height < 12) return; var size = Math.max(rect.width, rect.height) * 0.8, rip = document.createElement('span'); rip.className = 'ripple-ink'; rip.style.width = size + 'px'; rip.style.height = size + 'px'; rip.style.left = (e.clientX - rect.left - size / 2) + 'px'; rip.style.top = (e.clientY - rect.top - size / 2) + 'px'; target.appendChild(rip); setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580); }, { passive:true });
 
   // --- Guarded Horizontal Swipe Between Main Tabs ---
   (function setupMainTabSwipe() {
     var root = $('mainSwipeRoot'); if (!root) return;
     var sx = 0, sy = 0, tracking = false;
-    var SKIP_SEL = 'input,textarea,select,.card-stage,.insight-card,.situation-strip,.toc-strip,.lens-strip,.spine-shelf,.constellation-box,.mm-canvas-box,.cmp-table-wrap,.case-filter-row,.sketchbook-grid,.srs-swipe-card,.exp-swipe-row,.read-next-dock,.lab-pinned-row,.kc-filter-row';
+    var SKIP_SEL = 'input,textarea,select,.card-stage,.insight-card,.situation-strip,.toc-strip,.lens-strip,.spine-shelf,.constellation-box,.mm-canvas-box,.cmp-table-wrap,.case-filter-row,.sketchbook-grid,.srs-swipe-card,.exp-swipe-row,.read-next-dock,.lab-pinned-row,.kc-filter-row,.goal-shelf-row';
     root.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1 || e.target.closest(SKIP_SEL)) { tracking = false; return; }
       if (document.body.classList.contains('zen-mode')) { tracking = false; return; }
@@ -4126,6 +4266,43 @@
       else if (dx > 0 && idx > 0) switchMainTab(MAIN_TAB_ORDER[idx - 1], 'left');
     }, { passive:true });
   })();
+
+  // --- v8.7 Profile Editorial Switch Listeners ---
+  if ($('editorialCoversToggle')) $('editorialCoversToggle').addEventListener('change', function () {
+    var p = getUiPrefs(); p.editorialCovers = $('editorialCoversToggle').checked; saveUiPrefs(p);
+    if (currentBook) syncPinnedCoverUI(currentBook, activeDiscoverDepth);
+    if (activeMainTab === 'genres') renderGenreBooks(false);
+    if ($('resultsSection').style.display === 'block') renderDiscoverResults(false);
+    renderTodayFeed();
+    showToast(p.editorialCovers ? 'Editorial Poster Covers ON' : 'Classic Abstract Covers ON');
+  });
+  if ($('goalShelvesToggle')) $('goalShelvesToggle').addEventListener('change', function () {
+    var p = getUiPrefs(); p.goalShelves = $('goalShelvesToggle').checked; saveUiPrefs(p);
+    showToast(p.goalShelves ? 'Goal-Based Carousels ON' : 'Goal-Based Carousels OFF');
+  });
+  if ($('compactTopPillToggle')) $('compactTopPillToggle').addEventListener('change', function () {
+    var p = getUiPrefs(); p.compactTopPill = $('compactTopPillToggle').checked; saveUiPrefs(p);
+    showToast(p.compactTopPill ? 'Compact Streak Capsule ON' : 'Standard Profile Button ON');
+  });
+  if ($('roadmapTracksToggle')) $('roadmapTracksToggle').addEventListener('change', function () {
+    var p = getUiPrefs(); p.roadmapTracks = $('roadmapTracksToggle').checked; saveUiPrefs(p);
+    if (activeLabTab === 'tracks' && !labInHub && !p.roadmapTracks) renderTracksLab(false);
+    showToast(p.roadmapTracks ? '3-Stage Roadmap ON' : 'Track List View ON');
+  });
+  if ($('tracksViewModeBtn')) $('tracksViewModeBtn').addEventListener('click', function () {
+    var p = getUiPrefs(); p.roadmapTracks = !p.roadmapTracks; saveUiPrefs(p);
+    if (!p.roadmapTracks) renderTracksLab(false);
+  });
+  if ($('goalShelvesWrap')) $('goalShelvesWrap').addEventListener('click', function (e) {
+    var sp = e.target.closest('[data-gssit]'); if (sp) { runSituationPack(sp.getAttribute('data-gssit')); return; }
+    var bk = e.target.closest('[data-gstitle]'); if (bk) { openDiscoverBook({ key:'', title:bk.getAttribute('data-gstitle'), author:bk.getAttribute('data-gsauth')||'Unknown', genreId:bk.getAttribute('data-gsgenre')||'', sourceUrl:'' }); }
+  });
+  if ($('gpRoadmapWrap')) $('gpRoadmapWrap').addEventListener('click', function (e) {
+    var rd = e.target.closest('[data-rmread]'); if (rd) { switchMainTab('discover'); openDiscoverBook({ key:'', title:rd.getAttribute('data-rmread'), author:rd.getAttribute('data-rmauth'), sourceUrl:'' }); return; }
+    var ls = e.target.closest('[data-rmlisten]'); if (ls) { switchMainTab('discover'); openDiscoverBook({ key:'', title:ls.getAttribute('data-rmlisten'), author:ls.getAttribute('data-rmauth'), sourceUrl:'' }); setTimeout(function () { if (currentCards.length) startDiscoverAudio(); }, 900); return; }
+    var dn = e.target.closest('[data-rmdone]'); if (dn) { var tid = dn.getAttribute('data-rmdone'), day = Number(dn.getAttribute('data-rmday')), p = getTrackProgress(); if (!Array.isArray(p[tid])) p[tid] = []; if (p[tid].indexOf(day) === -1) { p[tid].push(day); saveTrackProgress(p); awardXp(25, 'Track Day ' + day + ' done (+25 XP)', dn); } renderTrackRoadmap(tid); return; }
+    var pr = e.target.closest('[data-rmprac]'); if (pr) { openPracticeScenario(pr.getAttribute('data-rmprac'), 'Key Concept', 'Real-world application of core principles.'); }
+  });
 
   // --- Listening Focus Controls + Swipe-Down to Collapse ---
   if ($('mpOpenFocusBtn')) $('mpOpenFocusBtn').addEventListener('click', openListenFocus);
@@ -4295,7 +4472,11 @@
   document.querySelectorAll('.modal').forEach(function (m) { m.addEventListener('click', function (e) { if (e.target === m) { if (m.id === 'audioExportModal') closeAudioExportModal(); else m.style.display = 'none'; } }); });
 
   $('drillStartBtn').addEventListener('click', startSpeedDrill);
-  $('tracksList').addEventListener('click', function (e) { var rd = e.target.closest('[data-trread]'); if (rd) { switchMainTab('discover'); openDiscoverBook({ key:'', title:rd.getAttribute('data-trread'), author:rd.getAttribute('data-trauth'), sourceUrl:'' }); return; } var dn = e.target.closest('[data-trdone]'); if (dn) { var tid = dn.getAttribute('data-trdone'), day = Number(dn.getAttribute('data-trday')), p = getTrackProgress(); if (!Array.isArray(p[tid])) p[tid] = []; if (p[tid].indexOf(day)===-1) { p[tid].push(day); saveTrackProgress(p); awardXp(25, 'Track Day '+day+' done (+25 XP)', dn); } renderTracksLab(false); } });
+  $('tracksList').addEventListener('click', function (e) {
+    var mp = e.target.closest('[data-trroadmap]'); if (mp) { activeRoadmapTrackId = mp.getAttribute('data-trroadmap'); var p = getUiPrefs(); p.roadmapTracks = true; saveUiPrefs(p); return; }
+    var rd = e.target.closest('[data-trread]'); if (rd) { switchMainTab('discover'); openDiscoverBook({ key:'', title:rd.getAttribute('data-trread'), author:rd.getAttribute('data-trauth'), sourceUrl:'' }); return; }
+    var dn = e.target.closest('[data-trdone]'); if (dn) { var tid = dn.getAttribute('data-trdone'), day = Number(dn.getAttribute('data-trday')), p2 = getTrackProgress(); if (!Array.isArray(p2[tid])) p2[tid] = []; if (p2[tid].indexOf(day)===-1) { p2[tid].push(day); saveTrackProgress(p2); awardXp(25, 'Track Day '+day+' done (+25 XP)', dn); } renderTracksLab(false); }
+  });
   ['A','B','C'].forEach(function (L) { $('cmpSelect'+L).addEventListener('change', function () { if ($('cmpSelect'+L).value) $('cmpBook'+L).value = $('cmpSelect'+L).value; }); });
   $('cmpRunBtn').addEventListener('click', runBookComparison);
   $('sprintDurRow').addEventListener('click', function (e) { var b = e.target.closest('[data-sprintm]'); if (!b) return; sprintState.mins = parseInt(b.getAttribute('data-sprintm'),10); document.querySelectorAll('#sprintDurRow .wave-chip').forEach(function(x){x.classList.toggle('active',x===b);}); resetSprintTimer(); });
@@ -4414,8 +4595,8 @@
   $('profileTabRow').addEventListener('click', function (e) { var b = e.target.closest('.tab-btn'); if (b) { profileTab = b.getAttribute('data-tab'); document.querySelectorAll('#profileTabRow .tab-btn').forEach(function(t){t.classList.toggle('active',t===b);}); renderProfileList(); } });
   $('profileList').addEventListener('click', function (e) { var hld=e.target.closest('[data-hldel]');if(hld){removeHighlight(hld.getAttribute('data-hldel'));renderProfileList();return;} var ho=e.target.closest('[data-hopen]');if(ho){openHistoryBook(parseInt(ho.getAttribute('data-hopen'),10),ho.getAttribute('data-hdepth'));return;} var vs=e.target.closest('[data-vsave]');if(vs){var it=getProfile().viewed[parseInt(vs.getAttribute('data-vsave'),10)];if(it&&saveCardObject(it.book,it.tag,it.body,it.mood,vs))refreshProfileView();return;} var vo=e.target.closest('[data-vopen]');if(vo){var v=getProfile().viewed[parseInt(vo.getAttribute('data-vopen'),10)];if(v){switchMainTab('discover');currentBook={key:v.key||'',title:v.book,author:v.author||'Unknown'};activeDiscoverDepth=v.depth||'spark';currentCards=[{hook_tag:v.hook_tag||'',title:v.tag,content:v.body,voice_style:v.voice_style||''}];activeCardIndex=0;$('deckBookTitle').textContent=v.book;$('deckSection').style.display='block';syncPinnedCoverUI(currentBook,activeDiscoverDepth);renderActiveCard(false);}} });
   $('importPackBtn').addEventListener('click', function () { $('importPackFile').click(); }); $('importPackFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function (ev) { try { importSinglePackObject(JSON.parse(ev.target.result)); } catch (err) { alert('Invalid pack.'); } }; r.readAsText(f); });
-  $('exportJsonBtn').addEventListener('click', function () { var p = getProfile(); p.theme=currentThemeId; p.stats=getReadingStats(); p.srs=getSrsList(); p.exps=getExperiments(); p.notes=getAllBookNotes(); p.customNodes=getCustomConstellationNodes(); p.highlights=getHighlights(); p.principles=getPrinciples(); p.sprintsDoneIds=getCompletedSprints(); p.readMarks=getReadMarksMap(); p.confMap=getConfidenceMap(); p.eqStyle=eqStyle; p.dwellMode=dwellMode; p.shelf=getShelfMap(); p.customShelves=getCustomShelves(); p.playlists=getPlaylists(); p.writer=getWriterPrefs(); p.comfort=getComfortPrefs(); p.tracks=getTrackProgress(); p.expPalette=exportPrefsState.paletteId; p.pdfStyle=exportPrefsState.pdfStyle; p.reducedFx=reducedFx; p.highContrast=highContrast; safeSet('mindlib_last_backup', String(Date.now())); updateBackupNudge(); triggerBlobDownload(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}), 'mindlib_full_backup.json'); });
-  $('importJsonBtn').addEventListener('click', function () { $('importFile').click(); }); $('importFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function (ev) { try { var d = JSON.parse(ev.target.result); if (d.kind === 'mindlib_pack_v1') { importSinglePackObject(d); return; } if (d.saved || d.history) { if(d.theme)applyTheme(d.theme,true); if(d.stats)saveReadingStats(d.stats); if(d.srs)saveSrsList(d.srs); if(d.exps)saveExperiments(d.exps); if(d.notes)safeSet('mindlib_notes',JSON.stringify(d.notes)); if(d.customNodes)saveCustomConstellationNodes(d.customNodes); if(d.highlights)saveHighlights(d.highlights); if(d.principles)savePrinciples(d.principles); if(d.sprintsDoneIds)safeSet('mindlib_sprints_done',JSON.stringify(d.sprintsDoneIds)); if(d.readMarks)safeSet('mindlib_read_marks',JSON.stringify(d.readMarks)); if(d.confMap)safeSet('mindlib_conf_map',JSON.stringify(d.confMap)); if(d.eqStyle)setEqStyle(d.eqStyle); if(d.dwellMode)setDwellMode(d.dwellMode); if(d.shelf)safeSet('mindlib_shelf',JSON.stringify(d.shelf)); if(d.customShelves)saveCustomShelves(d.customShelves); if(d.playlists)savePlaylists(d.playlists); if(d.writer)saveWriterPrefs(d.writer); if(d.comfort)applyComfortSettings(d.comfort); if(d.tracks)saveTrackProgress(d.tracks); if(d.expPalette)setExportPalette(d.expPalette); if(d.pdfStyle)setPdfStyle(d.pdfStyle); if(typeof d.reducedFx==='boolean'){reducedFx=d.reducedFx;safeSet('mindlib_reduced_fx',reducedFx?'1':'0');} if(typeof d.highContrast==='boolean'){highContrast=d.highContrast;safeSet('mindlib_high_contrast',highContrast?'1':'0');} saveProfile({name:d.name||'Reader',saved:d.saved||[],viewed:d.viewed||[],history:d.history||[]}); populateLabDropdowns(); renderSituationPacks(); refreshProfileView(); renderTodayFeed(); showToast('Backup restored!'); } } catch (err) { alert('Invalid JSON.'); } }; r.readAsText(f); });
+  $('exportJsonBtn').addEventListener('click', function () { var p = getProfile(); p.theme=currentThemeId; p.uiPrefs=getUiPrefs(); p.stats=getReadingStats(); p.srs=getSrsList(); p.exps=getExperiments(); p.notes=getAllBookNotes(); p.customNodes=getCustomConstellationNodes(); p.highlights=getHighlights(); p.principles=getPrinciples(); p.sprintsDoneIds=getCompletedSprints(); p.readMarks=getReadMarksMap(); p.confMap=getConfidenceMap(); p.eqStyle=eqStyle; p.dwellMode=dwellMode; p.shelf=getShelfMap(); p.customShelves=getCustomShelves(); p.playlists=getPlaylists(); p.writer=getWriterPrefs(); p.comfort=getComfortPrefs(); p.tracks=getTrackProgress(); p.expPalette=exportPrefsState.paletteId; p.pdfStyle=exportPrefsState.pdfStyle; p.reducedFx=reducedFx; p.highContrast=highContrast; safeSet('mindlib_last_backup', String(Date.now())); updateBackupNudge(); triggerBlobDownload(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}), 'mindlib_full_backup.json'); });
+  $('importJsonBtn').addEventListener('click', function () { $('importFile').click(); }); $('importFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function (ev) { try { var d = JSON.parse(ev.target.result); if (d.kind === 'mindlib_pack_v1') { importSinglePackObject(d); return; } if (d.saved || d.history) { if(d.theme)applyTheme(d.theme,true); if(d.uiPrefs)saveUiPrefs(d.uiPrefs); if(d.stats)saveReadingStats(d.stats); if(d.srs)saveSrsList(d.srs); if(d.exps)saveExperiments(d.exps); if(d.notes)safeSet('mindlib_notes',JSON.stringify(d.notes)); if(d.customNodes)saveCustomConstellationNodes(d.customNodes); if(d.highlights)saveHighlights(d.highlights); if(d.principles)savePrinciples(d.principles); if(d.sprintsDoneIds)safeSet('mindlib_sprints_done',JSON.stringify(d.sprintsDoneIds)); if(d.readMarks)safeSet('mindlib_read_marks',JSON.stringify(d.readMarks)); if(d.confMap)safeSet('mindlib_conf_map',JSON.stringify(d.confMap)); if(d.eqStyle)setEqStyle(d.eqStyle); if(d.dwellMode)setDwellMode(d.dwellMode); if(d.shelf)safeSet('mindlib_shelf',JSON.stringify(d.shelf)); if(d.customShelves)saveCustomShelves(d.customShelves); if(d.playlists)savePlaylists(d.playlists); if(d.writer)saveWriterPrefs(d.writer); if(d.comfort)applyComfortSettings(d.comfort); if(d.tracks)saveTrackProgress(d.tracks); if(d.expPalette)setExportPalette(d.expPalette); if(d.pdfStyle)setPdfStyle(d.pdfStyle); if(typeof d.reducedFx==='boolean'){reducedFx=d.reducedFx;safeSet('mindlib_reduced_fx',reducedFx?'1':'0');} if(typeof d.highContrast==='boolean'){highContrast=d.highContrast;safeSet('mindlib_high_contrast',highContrast?'1':'0');} saveProfile({name:d.name||'Reader',saved:d.saved||[],viewed:d.viewed||[],history:d.history||[]}); populateLabDropdowns(); renderSituationPacks(); refreshProfileView(); renderTodayFeed(); showToast('Backup restored!'); } } catch (err) { alert('Invalid JSON.'); } }; r.readAsText(f); });
 
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); openCommandPalette(); return; }
@@ -4438,6 +4619,7 @@
   idbOpen(); syncOnlineStatus(); applyTimeOfDayGlow();
   var savedQuiz = getQuizCache(); if (savedQuiz && Array.isArray(savedQuiz.results)) { quizAnswers = savedQuiz.answers||{}; quizNote = savedQuiz.note||''; quizResults = savedQuiz.results; quizIsFallback = Boolean(savedQuiz.isFallback); }
   applyComfortSettings(getComfortPrefs());
+  applyUiPrefs(getUiPrefs());
   renderThemePicker(); renderExportPaletteGrids(); applyTheme(currentThemeId, true); renderOriginBanner();
   renderSituationPacks(); renderGenreGrid(''); renderCustomShelvesUI(); populateLabDropdowns();
   syncVoiceUI(); applyMoodTheme(currentMood); updateElevateStatsUI(); renderTodayFeed(); updateQuizHeaderSummary();
