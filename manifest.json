@@ -1,16 +1,23 @@
 {
-  "name": "MindLib — Book Insight Agent",
+  "name": "MindLib — SUAESTHETIC",
   "short_name": "MindLib",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#050507",
-  "theme_color": "#050507",
+  "background_color": "#0b101a",
+  "theme_color": "#0b101a",
   "icons": [
     {
       "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "text": "text",
+      "url": "shared"
+    }
+  }
 }
