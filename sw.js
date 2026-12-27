@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mindlib-shell-v16';
+const CACHE_NAME = 'mindlib-shell-v17';
 const APP_ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 const BYPASS_HOSTS = [
   'mindlib-proxy.sabbystar007.workers.dev',
