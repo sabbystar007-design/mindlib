@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MindLib v8.9 — Dynamic Sketchbook, Live Orbs, Editorial Covers &amp; 200 Tracks</title>
+  <title>MindLib v8.10 — Launch Animation, Tab Swipes, Dynamic Sketchbook &amp; 200 Tracks</title>
   <meta name="theme-color" content="#0b101a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -87,7 +87,45 @@
     ::-webkit-scrollbar-track { background:transparent; }
     ::-webkit-scrollbar-thumb { background:rgba(148,163,184,0.3); border-radius:99px; }
 
-    /* ===== v8.9 LIVE AMBIENT MOOD-TINTED ORBS ===== */
+    /* ===== v8.10 APP OPENING / LAUNCH SPLASH ANIMATION ===== */
+    .app-splash {
+      position:fixed; inset:0; z-index:9995;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+      background:radial-gradient(circle at 50% 42%, var(--glow), var(--bg) 68%), var(--bg);
+      transition:opacity 0.42s ease, transform 0.42s cubic-bezier(0.22,1,0.36,1), visibility 0.42s ease;
+    }
+    .app-splash.hide { opacity:0; transform:scale(1.04); visibility:hidden; pointer-events:none; }
+    .splash-mark {
+      width:68px; height:68px; border-radius:20px;
+      background:linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color:var(--on-accent); display:flex; align-items:center; justify-content:center;
+      box-shadow:0 18px 42px -8px var(--glow), 0 0 0 1px rgba(255,255,255,0.22);
+    }
+    .splash-word { font-family:var(--display-font); font-size:2rem; font-weight:800; letter-spacing:-0.03em; color:var(--text); }
+    .splash-tag { font-size:0.68rem; font-weight:800; letter-spacing:0.24em; text-transform:uppercase; color:var(--accent); }
+    .splash-bar { width:124px; height:3px; border-radius:99px; background:var(--border-strong); overflow:hidden; margin-top:4px; }
+    .splash-bar-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--accent-dark),var(--accent)); border-radius:99px; }
+
+    @keyframes spPopIn { 0%{opacity:0; transform:scale(0.6) translateY(18px);} 60%{opacity:1; transform:scale(1.06) translateY(-4px);} 100%{opacity:1; transform:scale(1) translateY(0);} }
+    @keyframes spWordRise { from{opacity:0; transform:translateY(14px); letter-spacing:0.06em;} to{opacity:1; transform:translateY(0); letter-spacing:-0.03em;} }
+    @keyframes spBarFill { from{width:0%;} to{width:100%;} }
+    @keyframes spInkReveal { from{clip-path:inset(0 100% 0 0); opacity:0.3;} to{clip-path:inset(0 0 0 0); opacity:1;} }
+
+    .app-splash[data-launch="cinematic"] .splash-mark { animation:spPopIn 0.65s var(--spring) both; }
+    .app-splash[data-launch="cinematic"] .splash-word { animation:spWordRise 0.6s 0.14s cubic-bezier(0.22,1,0.36,1) both; }
+    .app-splash[data-launch="cinematic"] .splash-tag { animation:fadeInUp 0.5s 0.28s ease both; }
+    .app-splash[data-launch="cinematic"] .splash-bar-fill { animation:spBarFill 1.1s 0.18s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    .app-splash[data-launch="ink"] .splash-mark { animation:fadeInUp 0.4s ease both; }
+    .app-splash[data-launch="ink"] .splash-word { animation:spInkReveal 0.85s 0.1s cubic-bezier(0.22,1,0.36,1) both; }
+    .app-splash[data-launch="ink"] .splash-tag { animation:spInkReveal 0.6s 0.35s ease both; }
+    .app-splash[data-launch="ink"] .splash-bar-fill { animation:spBarFill 0.95s 0.15s ease forwards; }
+
+    .app-splash[data-launch="minimal"] .splash-mark { animation:fadeInUp 0.3s ease both; }
+    .app-splash[data-launch="minimal"] .splash-word, .app-splash[data-launch="minimal"] .splash-tag { animation:fadeInUp 0.3s 0.08s ease both; }
+    .app-splash[data-launch="minimal"] .splash-bar { display:none; }
+
+    /* ===== LIVE AMBIENT MOOD-TINTED ORBS ===== */
     .ambient-orbs { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; display:none; }
     body.show-ambient-orbs .ambient-orbs { display:block; }
     body.reduced-fx .ambient-orbs { display:none !important; }
@@ -102,7 +140,6 @@
     .ptr-pill.show { opacity:1; }
     .ptr-spin { display:inline-block; animation:spin 0.8s linear infinite; }
 
-    /* Flame Flicker & Milestone Glow */
     @keyframes flameFlicker { 0%,100%{transform:scale(1) rotate(-1deg);} 50%{transform:scale(1.12) rotate(2deg);} }
     .flame-live { display:inline-block; animation:flameFlicker 2.2s ease-in-out infinite; transform-origin:bottom center; }
 
@@ -114,12 +151,52 @@
     .xp-float-pop { position:fixed; z-index:290; pointer-events:none; font-family:var(--display-font); font-size:0.78rem; font-weight:800; color:var(--accent); background:var(--surface-hi); border:1px solid var(--accent); padding:3px 9px; border-radius:999px; box-shadow:var(--elev-2); animation:xpFloatUp 0.78s cubic-bezier(0.22,1,0.36,1) forwards; white-space:nowrap; }
     @keyframes xpFloatUp { 0%{opacity:0; transform:translate(-50%, 6px) scale(0.85);} 22%{opacity:1; transform:translate(-50%, -6px) scale(1.06);} 100%{opacity:0; transform:translate(-50%, -38px) scale(0.95);} }
 
+    /* ===== 8 TAB-SWIPE TRANSITION PRESETS (Profile-Switchable) ===== */
+    #mainSwipeRoot { perspective:1200px; will-change:transform; }
+    .tab-panel.active.tab-anim-drag { transition:none !important; }
     @keyframes depthSlideIn { from{opacity:0; transform:translateX(14px);} to{opacity:1; transform:translateX(0);} }
-    @keyframes tabSlideFromRight { from{opacity:0; transform:translateX(24px);} to{opacity:1; transform:translateX(0);} }
-    @keyframes tabSlideFromLeft { from{opacity:0; transform:translateX(-24px);} to{opacity:1; transform:translateX(0);} }
+    @keyframes tabSlideR { from { opacity:0.25; transform:translateX(38px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes tabSlideL { from { opacity:0.25; transform:translateX(-38px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes tabZoomR { from { opacity:0; transform:scale(0.93) translateX(22px); } to { opacity:1; transform:scale(1) translateX(0); } }
+    @keyframes tabZoomL { from { opacity:0; transform:scale(0.93) translateX(-22px); } to { opacity:1; transform:scale(1) translateX(0); } }
+    @keyframes tabFlipR { from { opacity:0; transform:rotateY(-18deg) translateX(28px); } to { opacity:1; transform:rotateY(0) translateX(0); } }
+    @keyframes tabFlipL { from { opacity:0; transform:rotateY(18deg) translateX(-28px); } to { opacity:1; transform:rotateY(0) translateX(0); } }
+    @keyframes tabCubeR { from { opacity:0.2; transform:translateX(46%) rotateY(-28deg) scale(0.94); } to { opacity:1; transform:translateX(0) rotateY(0) scale(1); } }
+    @keyframes tabCubeL { from { opacity:0.2; transform:translateX(-46%) rotateY(28deg) scale(0.94); } to { opacity:1; transform:translateX(0) rotateY(0) scale(1); } }
+    @keyframes tabStackR { from { opacity:0.4; transform:translateX(100%) scale(0.98); } to { opacity:1; transform:translateX(0) scale(1); } }
+    @keyframes tabStackL { from { opacity:0.4; transform:translateX(-100%) scale(0.98); } to { opacity:1; transform:translateX(0) scale(1); } }
+    @keyframes tabSpringR { 0%{opacity:0.35; transform:translateX(48px) scale(0.97);} 65%{opacity:1; transform:translateX(-8px) scale(1.01);} 100%{opacity:1; transform:translateX(0) scale(1);} }
+    @keyframes tabSpringL { 0%{opacity:0.35; transform:translateX(-48px) scale(0.97);} 65%{opacity:1; transform:translateX(8px) scale(1.01);} 100%{opacity:1; transform:translateX(0) scale(1);} }
+    @keyframes tabCurtain { from { opacity:0; transform:translateY(18px); clip-path:inset(0 0 18% 0); } to { opacity:1; transform:translateY(0); clip-path:inset(0 0 0 0); } }
     .depth-enter { animation:depthSlideIn 0.24s cubic-bezier(0.22,1,0.36,1); }
-    .tab-panel.active.slide-right { animation:tabSlideFromRight 0.24s cubic-bezier(0.22,1,0.36,1); }
-    .tab-panel.active.slide-left { animation:tabSlideFromLeft 0.24s cubic-bezier(0.22,1,0.36,1); }
+    body[data-tabanim="slide"] .tab-panel.active.slide-right { animation:tabSlideR 0.28s cubic-bezier(0.22,1,0.36,1); }
+    body[data-tabanim="slide"] .tab-panel.active.slide-left  { animation:tabSlideL 0.28s cubic-bezier(0.22,1,0.36,1); }
+    body[data-tabanim="zoom"] .tab-panel.active.slide-right { animation:tabZoomR 0.28s cubic-bezier(0.22,1,0.36,1); }
+    body[data-tabanim="zoom"] .tab-panel.active.slide-left  { animation:tabZoomL 0.28s cubic-bezier(0.22,1,0.36,1); }
+    body[data-tabanim="flip"] .tab-panel.active.slide-right { animation:tabFlipR 0.34s var(--spring); transform-origin:center center; }
+    body[data-tabanim="flip"] .tab-panel.active.slide-left  { animation:tabFlipL 0.34s var(--spring); transform-origin:center center; }
+    body[data-tabanim="cube"] .tab-panel.active.slide-right { animation:tabCubeR 0.34s cubic-bezier(0.22,1,0.36,1); transform-origin:left center; }
+    body[data-tabanim="cube"] .tab-panel.active.slide-left  { animation:tabCubeL 0.34s cubic-bezier(0.22,1,0.36,1); transform-origin:right center; }
+    body[data-tabanim="stack"] .tab-panel.active.slide-right { animation:tabStackR 0.3s cubic-bezier(0.22,1,0.36,1); }
+    body[data-tabanim="stack"] .tab-panel.active.slide-left  { animation:tabStackL 0.3s cubic-bezier(0.22,1,0.36,1); }
+    body[data-tabanim="spring"] .tab-panel.active.slide-right,
+    body:not([data-tabanim]) .tab-panel.active.slide-right { animation:tabSpringR 0.38s ease-out; }
+    body[data-tabanim="spring"] .tab-panel.active.slide-left,
+    body:not([data-tabanim]) .tab-panel.active.slide-left  { animation:tabSpringL 0.38s ease-out; }
+    body[data-tabanim="curtain"] .tab-panel.active.slide-right,
+    body[data-tabanim="curtain"] .tab-panel.active.slide-left { animation:tabCurtain 0.3s cubic-bezier(0.22,1,0.36,1); }
+    body[data-tabanim="instant"] .tab-panel.active.slide-right,
+    body[data-tabanim="instant"] .tab-panel.active.slide-left { animation:none; }
+
+    /* Edge Peek Indicators During Horizontal Tab Swipe */
+    .tab-swipe-edge { position:fixed; top:50%; width:36px; height:76px; border-radius:999px; background:var(--glow); border:1px solid var(--accent); transform:translateY(-50%) scale(0.7); opacity:0; pointer-events:none; z-index:90; transition:opacity 0.16s ease, transform 0.16s ease; display:flex; align-items:center; justify-content:center; color:var(--accent); font-weight:900; font-size:1.15rem; }
+    .tab-swipe-edge.left { left:-10px; }
+    .tab-swipe-edge.right { right:-10px; }
+    .tab-swipe-edge.show { opacity:0.95; transform:translateY(-50%) scale(1); }
+
+    /* Press-and-Hold Book Quick Peek Tooltip */
+    .quick-peek-pop { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%) translateY(10px) scale(0.95); z-index:240; width:min(90vw,360px); background:var(--surface-hi); border:1.5px solid var(--accent); border-radius:18px; padding:12px 14px; box-shadow:var(--elev-3); opacity:0; pointer-events:none; transition:opacity 0.2s ease, transform 0.24s var(--spring); display:flex; flex-direction:column; gap:6px; }
+    .quick-peek-pop.show { opacity:1; transform:translateX(-50%) translateY(0) scale(1); pointer-events:auto; }
 
     .tab-glider-wrap { position:relative; }
     .tab-glider-pill { position:absolute; top:0; left:0; border-radius:10px; background:var(--accent); pointer-events:none; z-index:0; transition:transform 0.28s var(--spring), width 0.26s ease, height 0.26s ease, opacity 0.2s ease; opacity:0; box-shadow:0 4px 12px -4px var(--glow); }
@@ -173,7 +250,6 @@
     .goal-book-cover svg { width:100%; height:100%; display:block; }
     .goal-book-author { font-size:0.71rem; color:var(--muted); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px; }
 
-    /* Growth Plan Roadmap with Animated Solid Progress Line */
     .gp-toolbar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
     .gp-plan-card { background:var(--surface); border:1px solid var(--border-strong); border-top:3px solid var(--accent); border-radius:18px; padding:15px; margin-bottom:12px; box-shadow:var(--elev-1); }
     .gp-kicker { font-size:0.62rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
@@ -196,7 +272,6 @@
     .gp-practice-card { position:relative; z-index:1; width:100%; max-width:340px; background:var(--surface-inset); border:1px dashed var(--border-strong); border-radius:16px; padding:13px; margin-bottom:10px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:5px; }
     .gp-practice-card.unlocked { border-style:solid; border-color:var(--accent); background:var(--surface-hi); }
 
-    /* Compact 2-Column Profile Quick Switch Grid (v8.9) */
     .pf-switch-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .pf-switch-tile { background:var(--surface-inset); border:1.5px solid var(--border-strong); border-radius:14px; padding:10px 11px; display:flex; flex-direction:column; gap:5px; text-align:left; cursor:pointer; }
     .pf-switch-tile.on { border-color:var(--accent); background:var(--surface-hi); box-shadow:0 0 0 1px var(--accent); }
@@ -207,7 +282,7 @@
     .pf-sw-sub { font-size:0.62rem; color:var(--muted); line-height:1.3; }
     .pf-switch-tile input[type="checkbox"] { position:absolute; opacity:0; pointer-events:none; }
 
-    /* ===== FULLSCREEN LISTENING FOCUS + FULL UNCLIPPED SENTENCE ===== */
+    /* ===== FULLSCREEN LISTENING FOCUS + MORPHING PLAY BUTTON ===== */
     .listen-focus-overlay { position:fixed; inset:0; z-index:160; display:none; flex-direction:column; align-items:center; justify-content:space-between; padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px)); background:radial-gradient(ellipse 80% 55% at 50% 34%, var(--book-bleed), var(--bg) 72%), var(--bg); backdrop-filter:blur(18px); overflow-y:auto; }
     .listen-focus-overlay.show { display:flex; animation:fadeInUp 0.24s ease; }
     .lf-bg-backdrop { position:absolute; inset:-40px; pointer-events:none; z-index:0; opacity:0.2; filter:blur(42px) saturate(1.4); transform:scale(1.25); overflow:hidden; }
@@ -221,7 +296,6 @@
     .lf-meta { text-align:center; width:100%; max-width:560px; padding:0 8px; }
     .lf-book { font-family:var(--display-font); font-size:1.1rem; font-weight:800; color:var(--text); }
     .lf-sub { font-size:0.72rem; color:var(--accent); font-weight:700; margin-top:2px; }
-
     .lf-teleprompter { margin-top:10px; padding:12px 15px; border-radius:16px; background:rgba(13,19,32,0.64); border:1px solid var(--border-strong); display:flex; flex-direction:column; gap:7px; text-align:center; min-height:132px; max-height:36vh; overflow-y:auto; justify-content:flex-start; box-shadow:var(--elev-1); -webkit-overflow-scrolling:touch; }
     html[data-theme="daylight"] .lf-teleprompter, html[data-theme="parchment"] .lf-teleprompter, html[data-theme="matcha"] .lf-teleprompter, html[data-theme="eink"] .lf-teleprompter { background:rgba(255,255,255,0.82); }
     .lf-line-prev, .lf-line-next { font-size:0.77rem; line-height:1.4; color:var(--muted); opacity:0.48; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0; transition:opacity 0.35s ease; }
@@ -234,7 +308,8 @@
     .lf-play-ring circle { fill:none; stroke-width:3; }
     .lf-play-ring .ring-bg { stroke:var(--border-strong); }
     .lf-play-ring .ring-fg { stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset 0.14s linear; }
-    .lf-big-btn { width:58px; height:58px; border-radius:50%; background:var(--accent); color:var(--on-accent); border:none; font-size:1.2rem; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 26px -6px var(--glow); z-index:2; }
+    .lf-big-btn { width:58px; height:58px; border-radius:50%; background:var(--accent); color:var(--on-accent); border:none; font-size:1.2rem; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 26px -6px var(--glow); z-index:2; transition:border-radius 0.28s var(--spring), transform 0.2s ease; }
+    .lf-big-btn.is-playing { border-radius:18px; }
     .lf-sm-btn { width:44px; height:44px; border-radius:50%; background:var(--surface); border:1px solid var(--border-strong); color:var(--text); font-size:0.82rem; font-weight:800; display:flex; align-items:center; justify-content:center; }
     .eq-picker-row { display:flex; gap:5px; flex-wrap:wrap; justify-content:center; max-width:480px; }
     .eq-style-chip { background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--muted); padding:5px 10px; border-radius:999px; font-size:0.65rem; font-weight:800; }
@@ -693,7 +768,7 @@
     .depth-action-btn.has-cache .depth-cached-dot { display:inline-block; }
     .depth-hint-line { font-size:0.64rem; color:var(--muted); text-align:center; margin-bottom:7px; }
 
-    /* ===== CASES, DYNAMIC SKETCHBOOK & 7 ANIMATION PRESETS (v8.9) ===== */
+    /* ===== CASES, DYNAMIC SKETCHBOOK & ALL 7 FIXED ANIMATIONS (v8.10) ===== */
     .case-toolbar { display:flex; flex-direction:column; gap:7px; margin-bottom:11px; background:var(--surface); border:1px solid var(--border-strong); border-radius:14px; padding:10px 12px; }
     .case-filter-row { display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; align-items:center; }
     .case-filter-row::-webkit-scrollbar { display:none; }
@@ -735,23 +810,53 @@
     .sketch-panel-foot { margin-top:auto; padding-top:8px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
     .sketch-moral { font-family:var(--serif-font); font-style:italic; font-size:0.8rem; color:var(--accent); flex:1; min-width:130px; }
 
-    /* Sketchbook Animation Presets */
-    @keyframes skStrokeDraw { from{stroke-dashoffset:240;} to{stroke-dashoffset:0;} }
     @keyframes skDashMarch { to{stroke-dashoffset:-24;} }
-    @keyframes skFloatGentle { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-3.5px);} }
-    @keyframes skFlipIn { from{transform:rotateX(-82deg); opacity:0;} to{transform:rotateX(0); opacity:1;} }
+    @keyframes skScanX { 0%{transform:translateX(-100%); opacity:0;} 15%,85%{opacity:0.55;} 100%{transform:translateX(480%); opacity:0;} }
+    @keyframes skGridBreath { 0%,100%{opacity:0.45;} 50%{opacity:0.95;} }
+    @keyframes skNodeBlink { 0%,100%{transform:scale(1); filter:brightness(1);} 50%{transform:scale(1.14); filter:brightness(1.35);} }
+    @keyframes skDrawLong { from{stroke-dasharray:520; stroke-dashoffset:520; opacity:0.25;} to{stroke-dasharray:520; stroke-dashoffset:0; opacity:1;} }
+    @keyframes skFloatAlt { 0%,100%{transform:translateY(0) rotate(0deg);} 50%{transform:translateY(-4px) rotate(1.2deg);} }
+    @keyframes skFlipCard { from{transform:rotateY(-18deg) rotateX(8deg) scale(0.94); opacity:0;} to{transform:rotateY(0) rotateX(0) scale(1); opacity:1;} }
     @keyframes skStoryBeat { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
-    .sketchbook-grid[data-skanim="ink"] .sk-draw { stroke-dasharray:240; stroke-dashoffset:240; animation:skStrokeDraw 1.05s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    /* Ink Draw: draws ALL strokes */
+    .sketchbook-grid[data-skanim="ink"] .sk-draw,
+    .sketchbook-grid[data-skanim="ink"] path,
+    .sketchbook-grid[data-skanim="ink"] line,
+    .sketchbook-grid[data-skanim="ink"] circle,
+    .sketchbook-grid[data-skanim="ink"] polygon,
+    .sketchbook-grid[data-skanim="ink"] rect:not([fill^="url("]) { animation:skDrawLong 1.1s cubic-bezier(0.22,1,0.36,1) backwards; }
+
+    /* Storyboard Reveal */
     .sketchbook-grid[data-skanim="storyboard"] .sketch-art-wrap { animation:skStoryBeat 0.35s ease backwards; }
     .sketchbook-grid[data-skanim="storyboard"] .sketch-panel-title { animation:skStoryBeat 0.35s 0.12s ease backwards; }
     .sketchbook-grid[data-skanim="storyboard"] .sk-beat-1 { animation:skStoryBeat 0.35s 0.22s ease backwards; }
     .sketchbook-grid[data-skanim="storyboard"] .sk-beat-2 { animation:skStoryBeat 0.35s 0.32s ease backwards; }
     .sketchbook-grid[data-skanim="storyboard"] .sketch-moral { animation:skStoryBeat 0.4s 0.42s ease backwards; }
-    .sketchbook-grid[data-skanim="blueprint"] .sk-dash { stroke-dasharray:6 5; animation:skDashMarch 1.4s linear infinite; }
-    .sketchbook-grid[data-skanim="blueprint"] .sk-pulse { transform-box:fill-box; transform-origin:center; animation:coverRipple 2.8s ease-in-out infinite; }
-    .sketchbook-grid[data-skanim="float"] .sk-float { animation:skFloatGentle 3.6s ease-in-out infinite; }
-    .sketchbook-grid[data-skanim="flip"] .sk-flip-reveal { transform-origin:top center; animation:skFlipIn 0.45s var(--spring) forwards; }
-    .sketchbook-grid[data-skanim="parallax"] .sketch-art-svg { transition:transform 0.15s ease-out; }
+
+    /* Blueprint Pulse: scanline + breathing grid + marching dashes + blinking nodes + float */
+    .sketchbook-grid[data-skanim="blueprint"] .sketch-art-wrap::after { content:""; position:absolute; top:0; left:0; bottom:0; width:22%; background:linear-gradient(90deg, transparent, rgba(56,189,248,0.26), transparent); pointer-events:none; animation:skScanX 2.8s cubic-bezier(0.4,0,0.6,1) infinite; }
+    .sketchbook-grid[data-skanim="blueprint"] .sketch-art-svg rect[fill^="url(#skg"] { animation:skGridBreath 3.2s ease-in-out infinite; }
+    .sketchbook-grid[data-skanim="blueprint"] .sk-dash,
+    .sketchbook-grid[data-skanim="blueprint"] .sk-draw { stroke-dasharray:7 5; animation:skDashMarch 1.2s linear infinite; }
+    .sketchbook-grid[data-skanim="blueprint"] .sk-pulse,
+    .sketchbook-grid[data-skanim="blueprint"] circle,
+    .sketchbook-grid[data-skanim="blueprint"] polygon { transform-box:fill-box; transform-origin:center; animation:skNodeBlink 2.2s ease-in-out infinite; }
+    .sketchbook-grid[data-skanim="blueprint"] .sk-float { transform-box:fill-box; transform-origin:center; animation:skFloatAlt 3.4s ease-in-out infinite; }
+
+    /* Ambient Float */
+    .sketchbook-grid[data-skanim="float"] .sk-float,
+    .sketchbook-grid[data-skanim="float"] .sk-pulse,
+    .sketchbook-grid[data-skanim="float"] polygon,
+    .sketchbook-grid[data-skanim="float"] path { transform-box:fill-box; transform-origin:center; animation:skFloatAlt 3.2s ease-in-out infinite; }
+    .sketchbook-grid[data-skanim="float"] .sk-pulse { animation-delay:0.6s; }
+    .sketchbook-grid[data-skanim="float"] polygon { animation-delay:1.1s; }
+
+    /* Comic Flip: whole panel animates regardless of spoiler state */
+    .sketchbook-grid[data-skanim="flip"] .sketch-panel { transform-style:preserve-3d; animation:skFlipCard 0.48s var(--spring) backwards; }
+
+    /* Parallax Depth */
+    .sketchbook-grid[data-skanim="parallax"] .sketch-art-svg { will-change:transform; transition:transform 0.14s ease-out; }
     .sketchbook-grid[data-skanim="still"] * { animation:none !important; transition:none !important; }
 
     .monograph-divider { display:flex; align-items:center; gap:10px; margin:16px 0 10px; color:var(--muted); font-size:0.63rem; font-weight:800; text-transform:uppercase; letter-spacing:0.14em; }
@@ -825,7 +930,7 @@
     .ghost-card { position:absolute; top:0; left:0; right:0; height:clamp(430px,65vh,610px); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); pointer-events:none; transition:transform 0.28s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease; }
     .ghost-card.ghost-1 { z-index:1; transform:translateY(11px) scale(0.965); opacity:0.62; }
     .ghost-card.ghost-2 { z-index:0; transform:translateY(21px) scale(0.93); opacity:0.34; }
-    .insight-card { position:relative; z-index:3; width:100%; height:clamp(430px,65vh,610px); background:var(--surface); border:1px solid var(--border-strong); border-top:2.5px solid var(--accent); border-radius:var(--radius-lg); padding:15px 17px 12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:var(--elev-3); transition:transform 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease, border-color 0.2s ease; transform-style:preserve-3d; }
+    .insight-card { position:relative; z-index:3; width:100%; height:clamp(430px,65vh,610px); background:var(--surface); border:1px solid var(--border-strong); border-top:2.5px solid var(--accent); border-radius:var(--radius-lg); padding:15px 17px 12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:var(--elev-3); transition:transform 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease; transform-style:preserve-3d; }
     .tts-running { border-color:var(--accent); box-shadow:var(--elev-3), 0 0 calc(16px + (var(--tts-energy) * 20px)) -6px var(--glow); }
     .tts-progress-line { position:absolute; top:0; left:0; height:3px; width:var(--tts-progress); background:linear-gradient(90deg,var(--accent-dark),var(--accent),#fff,var(--accent)); background-size:200% 100%; opacity:0; pointer-events:none; z-index:4; }
     .tts-running .tts-progress-line { opacity:1; animation:beamShimmer 1.8s linear infinite; }
@@ -1087,10 +1192,12 @@
     .manual-sec h5 { font-family:var(--display-font); font-size:0.88rem; color:var(--accent); margin-bottom:5px; }
     .manual-sec p, .manual-sec li { font-size:0.79rem; color:var(--text-body); line-height:1.55; }
 
-    /* Mobile Bottom Nav with Animated Active Dot */
+    /* Mobile Bottom Nav with Springy Icon Hop & Active Dot */
+    @keyframes navIconHop { 0%{transform:translateY(0) scale(1);} 45%{transform:translateY(-4px) scale(1.14);} 100%{transform:translateY(0) scale(1);} }
     .bottom-nav { position:fixed; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom,0px)); z-index:70; display:flex; align-items:stretch; justify-content:space-around; background:var(--nav-bg); backdrop-filter:blur(16px); border:1px solid var(--border-strong); border-radius:22px; padding:5px 6px; box-shadow:var(--elev-2); }
     .bnav-btn { flex:1; background:transparent; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:7px 4px; border-radius:16px; font-size:0.64rem; font-weight:700; }
     .bnav-btn.active { color:var(--accent); background:var(--glow); }
+    .bnav-btn.active svg { animation:navIconHop 0.34s var(--spring); }
     .bnav-btn.active::after { content:""; width:5px; height:5px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent); margin-top:1px; animation:checkPop 0.25s var(--spring); }
 
     .mini-player { position:fixed; left:8px; right:8px; bottom:calc(74px + env(safe-area-inset-bottom,0px)); z-index:80; display:none; flex-direction:column; gap:5px; background:var(--nav-bg); backdrop-filter:blur(12px); border:1px solid var(--accent); border-radius:16px; padding:9px 11px; box-shadow:var(--elev-2); }
@@ -1166,6 +1273,16 @@
 <body>
 
   <!-- ===== END OF PART 1 OF 5 (Reply "Part 2" to continue) ===== -->
+<!-- App Opening / Launch Splash Animation (Switchable in Profile) -->
+<div id="appSplashOverlay" class="app-splash" data-launch="cinematic" aria-hidden="true">
+  <div class="splash-mark">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </div>
+  <div class="splash-word">MindLib</div>
+  <div class="splash-tag">SUAESTHETIC</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
 <!-- Live Ambient Mood Orbs (Switchable in Profile) -->
 <div id="ambientOrbs" class="ambient-orbs" aria-hidden="true">
   <span class="amb-orb orb-a"></span>
@@ -1173,6 +1290,25 @@
 </div>
 <!-- Pull-to-Shuffle Indicator -->
 <div id="ptrPill" class="ptr-pill" aria-hidden="true"><span class="ptr-spin">↻</span><span id="ptrText">Pull to shuffle</span></div>
+<!-- Horizontal Tab-Swipe Edge Peek Indicators -->
+<div id="tabEdgeLeft" class="tab-swipe-edge left" aria-hidden="true">‹</div>
+<div id="tabEdgeRight" class="tab-swipe-edge right" aria-hidden="true">›</div>
+<!-- Press-and-Hold Book Quick Peek Tooltip -->
+<div id="quickPeekPop" class="quick-peek-pop" role="dialog" aria-label="Book Quick Peek">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+    <div style="min-width:0;flex:1;">
+      <div id="qpKicker" style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);">Quick Peek</div>
+      <div id="qpTitle" style="font-family:var(--display-font);font-size:0.96rem;font-weight:800;color:var(--text);line-height:1.25;">Book Title</div>
+      <div id="qpAuthor" style="font-size:0.72rem;color:var(--muted);">Author</div>
+    </div>
+    <button type="button" id="qpCloseBtn" class="wave-chip" style="padding:2px 7px;">×</button>
+  </div>
+  <div id="qpBadges" style="display:flex;gap:5px;flex-wrap:wrap;font-size:0.62rem;"></div>
+  <div style="display:flex;gap:6px;margin-top:2px;">
+    <button type="button" id="qpOpenBtn" class="primary-btn" style="flex:1;padding:7px 10px;font-size:0.76rem;">Open Book</button>
+    <button type="button" id="qpExhBtn" class="secondary-btn" style="flex:1;padding:7px 10px;font-size:0.76rem;">Exhaustive</button>
+  </div>
+</div>
 
 <div id="nightDimmerOverlay" class="night-dimmer-overlay" aria-hidden="true"></div>
 <div id="readProgressThread" class="read-progress-thread" aria-hidden="true"></div>
@@ -1595,7 +1731,7 @@
 
           <div id="discoverCheatWrap" style="display:none;"><div id="discCheatContent"></div></div>
 
-          <!-- Cases & Dynamic Sketchbook with 7 Animation Presets + Unlimited Export Sheet -->
+          <!-- Cases & Dynamic Sketchbook with 7 Fixed Animation Presets + Unlimited Export Sheet -->
           <div id="discoverCasesWrap" style="display:none;">
             <div class="case-toolbar">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -2011,7 +2147,7 @@
       <section id="profileView" class="tab-panel">
         <div class="profile-header-bar"><div class="profile-page-title">Profile &amp; Mastery</div><div style="display:flex;gap:5px;"><button type="button" id="profileManualBtn" class="pill-btn">? Manual</button><button type="button" id="profileWeeklyDigestBtn" class="pill-btn">📊 Digest</button><button type="button" id="profileHomeBtn" class="pill-btn home-pill">⌂ Home</button></div></div>
 
-        <!-- Compact 2-Column Quick Switch Grid (v8.9) -->
+        <!-- Compact 2-Column Quick Switch Grid (v8.10: includes Tab Swipe & Launch Animation) -->
         <div class="profile-card">
           <h4><span>Quick Display &amp; Dynamic UI Switches</span><span style="font-size:0.65rem;color:var(--accent);">Switchable</span></h4>
           <div class="pf-switch-grid">
@@ -2056,6 +2192,30 @@
                 <option value="flip">Comic Flip</option>
                 <option value="float">Ambient Float</option>
                 <option value="still">Still / Paper</option>
+              </select>
+            </div>
+            <div class="pf-switch-tile on" style="cursor:default;">
+              <div class="pf-sw-top"><span>↔️</span><span class="pf-sw-badge">SWIPE</span></div>
+              <div class="pf-sw-title">Tab Swipe Transition</div>
+              <select id="profileTabAnimSelect" class="clean-select" style="padding:4px 7px;font-size:0.68rem;margin-top:2px;">
+                <option value="spring">Elastic Spring</option>
+                <option value="slide">Slide + Fade</option>
+                <option value="zoom">Zoom Crossfade</option>
+                <option value="cube">3D Cube Turn</option>
+                <option value="flip">3D Card Flip</option>
+                <option value="stack">Stack Push</option>
+                <option value="curtain">Vertical Curtain</option>
+                <option value="instant">Instant / Crisp</option>
+              </select>
+            </div>
+            <div class="pf-switch-tile on" style="cursor:default;">
+              <div class="pf-sw-top"><span>🚀</span><span class="pf-sw-badge">LAUNCH</span></div>
+              <div class="pf-sw-title">App Opening Motion</div>
+              <select id="profileLaunchAnimSelect" class="clean-select" style="padding:4px 7px;font-size:0.68rem;margin-top:2px;">
+                <option value="cinematic">Cinematic Rise</option>
+                <option value="ink">Ink Wordmark</option>
+                <option value="minimal">Minimal Fade</option>
+                <option value="off">Off (Instant)</option>
               </select>
             </div>
           </div>
@@ -2123,7 +2283,7 @@
   </div>
 </div>
 
-<!-- Sketchbook Unlimited Export Modal (4 Formats, v8.9) -->
+<!-- Sketchbook Unlimited Export Modal (4 Formats) -->
 <div id="sketchExportModal" class="modal">
   <div class="modal-box">
     <h3>▣ Export Sketchbook (All Panels)</h3>
@@ -2340,16 +2500,16 @@
   var GUIDED_TRACKS = build200GuidedTracks();
 
   var TOUR_SLIDES = [
-    { emoji:'🖊️', title:'1. Dynamic Sketchbook & 7 Animations', body:'Every panel gets a unique keyword-mapped vector metaphor and surprise meter. Switch between 7 motion presets and export ALL panels in JPG, multi-page sheets, PDF, or 9:16 cards.' },
-    { emoji:'✨', title:'2. Live Orbs, Waveform Seek & Polish', body:'Toggle drifting ambient mood orbs in Profile, tap anywhere on the mini-player waveform to seek, and pull down at the top of Discover to shuffle picks.' },
+    { emoji:'🚀', title:'1. Launch, Tab Swipes & Feel', body:'Choose from 4 App Opening animations and 8 Tab-Swipe transitions (Elastic Spring, 3D Cube, Flip, Curtain & more) in Profile with live edge-peek dragging.' },
+    { emoji:'🖊️', title:'2. Fixed Dynamic Sketchbook', body:'All 7 motion presets (including Blueprint scanlines, full Ink Draw, Comic Flip & touch Parallax) now animate every vector layer—plus unlimited 4-format export.' },
     { emoji:'🗺️', title:'3. Full-Length Tracks & Exclusive Reader', body:'Open all 3–30 days in either Roadmap or List view. Tapping any track book opens page 1 right inside Tracks with ← Back to Track.' }
   ];
 
   var MANUAL_SECTIONS = [
-    { title:'Dynamic Sketchbook & Unlimited Export (v8.9)', body:'Cases → Sketchbook generates keyword-mapped micro-comic vector sketches with surprise-score meters. Choose among 7 animation presets (Ink Draw, Storyboard, Parallax, Blueprint, Comic Flip, Float, Still) and export ALL panels via Full JPG, Multi-Page 4/sheet JPGs, PDF, or single 9:16 share card.' },
-    { title:'Quick Display Switches (Profile)', body:'Tap any tile in Profile\'s 2-column grid to toggle Editorial Poster Covers, Goal-Based Home Carousels, Compact Streak Capsule, 3-Stage Track Roadmap, Live Ambient Mood Orbs, and Sketchbook Motion preset.' },
-    { title:'Exclusive Track Reader & Toggleable Progress', body:'Opening a book inside Lab → Tracks keeps you inside Tracks with a ← Back to Track bar. Tap Mark Complete / Completed ✓ again to unmark any day.' },
-    { title:'Interactive Audio & Unclipped Teleprompter', body:'Tap anywhere on the mini-player equalizer waveform to seek. Expanded Listening Focus displays the full sentence without cutting off after 3 lines.' }
+    { title:'App Opening & Tab-Swipe Animations (v8.10)', body:'In Profile → Quick Display Switches, choose an App Opening Motion (Cinematic Rise, Ink Wordmark, Minimal Fade, Off) and a Tab Swipe Transition (Elastic Spring, Slide + Fade, Zoom, 3D Cube, 3D Flip, Stack, Curtain, Instant).' },
+    { title:'All 7 Sketchbook Animations Fixed', body:'Cases → Sketchbook supports Ink Draw, Storyboard, Parallax (mouse + touch), Blueprint Pulse (scanline + breathing grid + blinking nodes + marching dashes), Comic Flip, Ambient Float, and Still.' },
+    { title:'Press-and-Hold Book Quick Peek', body:'Hold down on any book card in Discover or Genres for ~400ms to preview cached depths and jump directly to Read or Exhaustive.' },
+    { title:'Exclusive Track Reader & Toggleable Progress', body:'Opening a book inside Lab → Tracks keeps you inside Tracks with a ← Back to Track bar. Tap Mark Complete / Completed ✓ again to unmark any day.' }
   ];
 
   var MOODS = {
@@ -2498,7 +2658,7 @@
   function hasProxyConfigured() { return Boolean(PROXY_URL && /^https:\/\//i.test(PROXY_URL)); }
   function buildGeminiRequest(model, key) { var p = '/v1beta/models/'+model+':generateContent'; if (key) return { url:'https://generativelanguage.googleapis.com'+p, headers:{'Content-Type':'application/json','x-goog-api-key':key} }; if (hasProxyConfigured()) return { url:PROXY_URL.replace(/\/+$/,'')+p, headers:{'Content-Type':'application/json'} }; return null; }
 
-  // Profile-Switchable UI Preferences (v8.9: includes ambientOrbs + sketchAnim)
+  // Profile-Switchable UI Preferences (v8.10: tabAnim + launchAnim)
   function getUiPrefs() {
     var s = safeParse(safeGet('mindlib_ui_prefs'), null);
     if (s && typeof s === 'object') return {
@@ -2507,9 +2667,11 @@
       compactTopPill: s.compactTopPill !== false,
       roadmapTracks: Boolean(s.roadmapTracks),
       ambientOrbs: s.ambientOrbs !== false,
-      sketchAnim: s.sketchAnim || 'ink'
+      sketchAnim: s.sketchAnim || 'ink',
+      tabAnim: s.tabAnim || 'spring',
+      launchAnim: s.launchAnim || 'cinematic'
     };
-    return { editorialCovers:true, goalShelves:true, compactTopPill:true, roadmapTracks:false, ambientOrbs:true, sketchAnim:'ink' };
+    return { editorialCovers:true, goalShelves:true, compactTopPill:true, roadmapTracks:false, ambientOrbs:true, sketchAnim:'ink', tabAnim:'spring', launchAnim:'cinematic' };
   }
   function saveUiPrefs(p) { safeSet('mindlib_ui_prefs', JSON.stringify(p)); applyUiPrefs(p); }
   var uiPrefs = getUiPrefs();
@@ -2523,12 +2685,16 @@
     document.body.classList.toggle('compact-top-pill', Boolean(uiPrefs.compactTopPill));
     document.body.classList.toggle('show-goal-shelves', Boolean(uiPrefs.goalShelves));
     document.body.classList.toggle('show-ambient-orbs', Boolean(uiPrefs.ambientOrbs));
+    document.body.setAttribute('data-tabanim', uiPrefs.tabAnim || 'spring');
+    if ($('appSplashOverlay')) $('appSplashOverlay').setAttribute('data-launch', uiPrefs.launchAnim || 'cinematic');
     syncSwitchTile('tileEditorialCovers', 'badgeEditorialCovers', 'editorialCoversToggle', uiPrefs.editorialCovers);
     syncSwitchTile('tileGoalShelves', 'badgeGoalShelves', 'goalShelvesToggle', uiPrefs.goalShelves);
     syncSwitchTile('tileCompactTopPill', 'badgeCompactTopPill', 'compactTopPillToggle', uiPrefs.compactTopPill);
     syncSwitchTile('tileRoadmapTracks', 'badgeRoadmapTracks', 'roadmapTracksToggle', uiPrefs.roadmapTracks);
     syncSwitchTile('tileAmbientOrbs', 'badgeAmbientOrbs', 'ambientOrbsToggle', uiPrefs.ambientOrbs);
     if ($('profileSkAnimSelect')) $('profileSkAnimSelect').value = uiPrefs.sketchAnim || 'ink';
+    if ($('profileTabAnimSelect')) $('profileTabAnimSelect').value = uiPrefs.tabAnim || 'spring';
+    if ($('profileLaunchAnimSelect')) $('profileLaunchAnimSelect').value = uiPrefs.launchAnim || 'cinematic';
     if ($('discSketchbookGrid')) $('discSketchbookGrid').setAttribute('data-skanim', uiPrefs.sketchAnim || 'ink');
     document.querySelectorAll('#skAnimBar .sk-anim-chip').forEach(function (ch) { ch.classList.toggle('active', ch.getAttribute('data-skanim') === (uiPrefs.sketchAnim || 'ink')); });
     if (typeof renderGoalShelves === 'function') renderGoalShelves();
@@ -3029,7 +3195,8 @@
     document.querySelectorAll('.js-nav-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === target); });
     ['discover', 'genres', 'lab', 'profile'].forEach(function (id) {
       var p = $(id + 'View'); if (!p) return;
-      p.classList.remove('slide-left', 'slide-right');
+      p.classList.remove('slide-left', 'slide-right', 'tab-anim-drag');
+      p.style.transform = '';
       var isActive = id === target; p.classList.toggle('active', isActive);
       if (isActive && dir && !reducedFx) { void p.offsetWidth; p.classList.add(dir === 'right' ? 'slide-right' : 'slide-left'); }
     });
@@ -3143,12 +3310,15 @@
   }
   function stopVizLoop() { if (vizRafId) { cancelAnimationFrame(vizRafId); vizRafId = null; } }
 
-  // --- Full Unclipped Sentence-Locked 3-Slot Teleprompter ---
+  // --- Full Unclipped Sentence-Locked 3-Slot Teleprompter + Morphing Play Button ---
   function syncListenFocusMeta(forceSwap) {
     var bTitle = $('miniPlayerTitle') ? $('miniPlayerTitle').textContent : 'MindLib', kick = $('miniPlayerKicker') ? $('miniPlayerKicker').textContent : '';
     if ($('lfBookTitle')) $('lfBookTitle').textContent = (currentBook && currentBook.title) || bTitle;
     if ($('lfSub')) $('lfSub').textContent = kick || (ttsState === 'playing' ? 'Playing' : 'Paused');
-    if ($('lfPlayBtn')) $('lfPlayBtn').textContent = ttsState === 'playing' ? '■' : '▶';
+    if ($('lfPlayBtn')) {
+      $('lfPlayBtn').textContent = ttsState === 'playing' ? '■' : '▶';
+      $('lfPlayBtn').classList.toggle('is-playing', ttsState === 'playing');
+    }
     if (!activeSentences.length) {
       if (activeTokens.length) activeSentences = buildSentenceRanges(activeTokens);
       else if (activeVerbatim) {
@@ -3563,7 +3733,7 @@
   }
   async function exportMindmapPng() { if (!currentMindmap) { showToast('Open a Mindmap first'); return; } var dUrl = await renderMindmapToPngDataUrl(currentMindmap, mmLayout); if (!dUrl) return; var a = document.createElement('a'); a.href = dUrl; a.download = slugKey((currentBook && currentBook.title) || 'mindlib') + '_mindmap.png'; document.body.appendChild(a); a.click(); setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1000); showToast('Mindmap PNG downloaded!'); }
 
-  // --- DYNAMIC KEYWORD-MAPPED SKETCHBOOK ENGINE (v8.9) ---
+  // --- DYNAMIC KEYWORD-MAPPED SKETCHBOOK ENGINE ---
   function detectSketchMetaphor(item) {
     var txt = ((item.title||'') + ' ' + (item.setup||'') + ' ' + (item.turning_point||'') + ' ' + (item.moral||'')).toLowerCase();
     if (/money|dollar|market|compound|invest|debt|wealth|price|bank|profit|risk/.test(txt)) return 'money';
@@ -3578,7 +3748,6 @@
     var col = accentHex || getCaseColor(item.category), meta = detectSketchMetaphor(item), h = hashStr(item.title || ''), shift = (h % 14) - 7;
     var w = 480, ht = 112, score = Math.max(1, Math.min(10, Number(item.surprise_score) || 6));
     var grid = '<defs><pattern id="skg_'+(h%9999)+'" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(148,163,184,0.09)" stroke-width="1"/></pattern></defs><rect width="'+w+'" height="'+ht+'" fill="url(#skg_'+(h%9999)+')"/>';
-    // 3-frame micro-comic dividers: Before | Shift | Outcome
     var frames = '<line x1="160" y1="12" x2="160" y2="100" stroke="'+col+'" stroke-opacity="0.28" stroke-dasharray="4 4"/><line x1="320" y1="12" x2="320" y2="100" stroke="'+col+'" stroke-opacity="0.28" stroke-dasharray="4 4"/>' +
       '<text x="80" y="102" fill="var(--muted)" font-size="7.5" font-weight="800" text-anchor="middle" letter-spacing="1">BEFORE</text>' +
       '<text x="240" y="102" fill="'+col+'" font-size="7.5" font-weight="800" text-anchor="middle" letter-spacing="1">SHIFT</text>' +
@@ -3613,7 +3782,6 @@
         '<circle class="sk-pulse" cx="240" cy="54" r="'+(18+(h%6))+'" fill="'+col+'" fill-opacity="0.18" stroke="'+col+'" stroke-width="2.4"/><line class="sk-draw sk-dash" x1="184" y1="54" x2="296" y2="54" stroke="'+col+'" stroke-width="2"/>' +
         '<rect x="372" y="34" width="56" height="40" rx="8" fill="'+col+'" fill-opacity="0.22" stroke="'+col+'" stroke-width="2"/><text x="400" y="59" fill="'+col+'" font-size="16" font-weight="900" text-anchor="middle">✓</text>';
     }
-    // Surprise score tiny signal bars top-right
     var meter = '<g transform="translate(432,8)">';
     for (var m = 0; m < 5; m++) meter += '<rect x="'+(m*7)+'" y="'+(10-m*1.8)+'" width="4.5" height="'+(4+m*1.8)+'" rx="1" fill="'+col+'" opacity="'+(m < Math.ceil(score/2) ? '0.9' : '0.2')+'"/>';
     meter += '</g>';
@@ -3627,7 +3795,7 @@
     box.innerHTML = rows.map(function (c, i) {
       var cat = String(c.category||'modern').toLowerCase(), col = getCaseColor(cat), outTxt = casesSpoiler ? 'Outcome hidden (toggle Predict off to reveal)' : c.outcome;
       var surp = Number(c.surprise_score) ? ('<span class="sketch-surprise-badge">⚡ ' + c.surprise_score + '/10</span>') : '';
-      return '<article class="sketch-panel stagger-item" style="border-top:3px solid '+col+';">' +
+      return '<article class="sketch-panel stagger-item" style="border-top:3px solid '+col+';animation-delay:'+Math.min(i*35,280)+'ms">' +
         '<div class="sketch-art-wrap">' + buildDynamicSketchSvg(c, col) + '</div>' +
         '<div class="sketch-panel-body">' +
           '<div class="sketch-panel-num"><span>Panel '+(i+1)+' · '+escapeHtml(cat)+'</span><span style="display:flex;gap:5px;align-items:center;">'+surp+(c.chapter_ref?escapeHtml(c.chapter_ref):'')+'</span></div>' +
@@ -3638,7 +3806,6 @@
           '<div class="sketch-panel-foot"><span class="sketch-moral">“'+escapeHtml(c.moral)+'”</span><button type="button" class="wave-chip accent js-sk-save" data-sk-i="'+i+'">Save</button></div>' +
         '</div></article>';
     }).join('');
-    // Parallax pointer tilt on desktop for Parallax preset
     if ((uiPrefs && uiPrefs.sketchAnim) === 'parallax' && !reducedFx) {
       box.querySelectorAll('.sketch-panel').forEach(function (card) {
         var svg = card.querySelector('.sketch-art-svg');
@@ -4078,8 +4245,24 @@
       if (Date.now() < suppressWordClickUntil) return; var wEl = e.target.closest('.tts-word'); if (wEl && ttsMode === 'discover') { var wi = parseInt(wEl.getAttribute('data-widx'),10); if (!isNaN(wi)) seekToWord(wi); }
     });
     var sx = 0, sy = 0, cx = 0, axis = null, tracking = false;
-    function applyDragVisual(dx) { var pr = Math.min(1, Math.abs(dx)/100); el.style.transform = 'translateX('+dx+'px) rotate('+(dx*0.028)+'deg)'; if (g1) { g1.style.transition = 'none'; g1.style.transform = 'translateY('+(11*(1-pr)).toFixed(1)+'px) scale('+(0.965+0.035*pr).toFixed(3)+')'; } if (dx > 28) { saveBadge.style.opacity = String(pr); nextBadge.style.opacity = '0'; } else if (dx < -28) { nextBadge.style.opacity = String(pr); saveBadge.style.opacity = '0'; } else { saveBadge.style.opacity = '0'; nextBadge.style.opacity = '0'; } }
-    function finishDrag() { saveBadge.style.opacity = '0'; nextBadge.style.opacity = '0'; el.classList.remove('is-dragging'); el.style.transition = 'transform 0.22s ease, opacity 0.2s ease'; if (cx > 90) { el.style.transform = 'translateX(120%) rotate(10deg)'; el.style.opacity = '0'; setTimeout(swipeRightSave, 160); } else if (cx < -90) { el.style.transform = 'translateX(-120%) rotate(-10deg)'; el.style.opacity = '0'; setTimeout(nextCard, 160); } else { el.style.transform = 'translateX(0) rotate(0)'; if (g1) g1.style.transform = 'translateY(11px) scale(0.965)'; } }
+    // 3D Shadow Shift while dragging horizontally
+    function applyDragVisual(dx) {
+      var pr = Math.min(1, Math.abs(dx)/100), shX = Math.max(-28, Math.min(28, Math.round(-dx * 0.22)));
+      el.style.transform = 'translateX('+dx+'px) rotate('+(dx*0.028)+'deg)';
+      el.style.boxShadow = shX + 'px 24px 52px -12px rgba(0,0,0,0.66)';
+      if (g1) { g1.style.transition = 'none'; g1.style.transform = 'translateY('+(11*(1-pr)).toFixed(1)+'px) scale('+(0.965+0.035*pr).toFixed(3)+')'; }
+      if (dx > 28) { saveBadge.style.opacity = String(pr); nextBadge.style.opacity = '0'; }
+      else if (dx < -28) { nextBadge.style.opacity = String(pr); saveBadge.style.opacity = '0'; }
+      else { saveBadge.style.opacity = '0'; nextBadge.style.opacity = '0'; }
+    }
+    function finishDrag() {
+      saveBadge.style.opacity = '0'; nextBadge.style.opacity = '0'; el.classList.remove('is-dragging');
+      el.style.transition = 'transform 0.22s ease, opacity 0.2s ease, box-shadow 0.22s ease';
+      el.style.boxShadow = '';
+      if (cx > 90) { el.style.transform = 'translateX(120%) rotate(10deg)'; el.style.opacity = '0'; setTimeout(swipeRightSave, 160); }
+      else if (cx < -90) { el.style.transform = 'translateX(-120%) rotate(-10deg)'; el.style.opacity = '0'; setTimeout(nextCard, 160); }
+      else { el.style.transform = 'translateX(0) rotate(0)'; if (g1) g1.style.transform = 'translateY(11px) scale(0.965)'; }
+    }
     el.addEventListener('touchstart', function (e) { if (e.target.closest('button')||e.target.closest('.lens-strip')) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; cx = 0; axis = null; tracking = true; el.style.transition = 'none'; }, { passive:true });
     el.addEventListener('touchmove', function (e) { if (!tracking) return; var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy; if (!axis) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; if (Math.abs(dy) >= Math.abs(dx)*0.9) { axis = 'vertical'; return; } if (Math.abs(dx) > Math.abs(dy)*1.25) { axis = 'horizontal'; suppressWordClickUntil = Date.now() + 300; } else return; } if (axis === 'vertical') return; e.preventDefault(); cx = dx; applyDragVisual(dx); }, { passive:false });
     function endTouch() { if (!tracking) return; tracking = false; if (axis === 'horizontal') finishDrag(); else if (Math.abs(cx) < 6) { var r = el.getBoundingClientRect(); if (sx < r.left + r.width * 0.16) prevCard(); else if (sx > r.right - r.width * 0.16) nextCard(); } axis = null; }
@@ -4138,6 +4321,49 @@
   function openHistoryBook(historyIdx, depthMode, wavePos) { haptic(); stopAudio(false); if (deckInTrack) unmountDeckFromTrack(); var entry = getProfile().history[historyIdx]; if (!entry) return; var b = { key:entry.key||entry.bookKey||'', title:entry.title, author:entry.author||'Unknown', sourceUrl:safeHttpUrl(entry.sourceUrl), genreId:entry.genreId||'' }; if (depthMode === 'exhaustive') { if (entry.type === 'summary') { switchMainTab('genres'); openBookSummary(b, false); } else { switchMainTab('discover'); currentBook = b; switchDiscoverDepth('exhaustive', false); } return; } switchMainTab('discover'); openDiscoverCardsWave(b, depthMode||'spark', wavePos); }
 
   // ===== END OF PART 4 OF 5 (Reply "Part 5" to finish through </html> + sw.js) =====
+  // --- App Opening / Launch Splash Controller (v8.10) ---
+  function playLaunchSplash(modeOverride, isPreview) {
+    var el = $('appSplashOverlay'); if (!el) return;
+    var mode = modeOverride || (uiPrefs && uiPrefs.launchAnim) || 'cinematic';
+    if (mode === 'off' || (reducedFx && !isPreview)) {
+      el.classList.add('hide');
+      return;
+    }
+    el.setAttribute('data-launch', mode);
+    el.classList.remove('hide');
+    // Restart CSS animations cleanly
+    var cloneMark = el.querySelector('.splash-mark'), cloneWord = el.querySelector('.splash-word'), cloneTag = el.querySelector('.splash-tag'), cloneFill = el.querySelector('.splash-bar-fill');
+    [cloneMark, cloneWord, cloneTag, cloneFill].forEach(function (node) {
+      if (!node) return;
+      node.style.animation = 'none';
+      void node.offsetWidth;
+      node.style.animation = '';
+    });
+    var dur = mode === 'minimal' ? 580 : (mode === 'ink' ? 1150 : 1380);
+    setTimeout(function () { el.classList.add('hide'); }, dur);
+  }
+
+  // --- Press-and-Hold Book Quick Peek Tooltip (v8.10) ---
+  var qpBook = null, qpSource = 'discover';
+  function openQuickPeek(book, sourceTab) {
+    if (!book || !book.title || !$('quickPeekPop')) return;
+    haptic(14);
+    qpBook = book; qpSource = sourceTab || 'discover';
+    $('qpKicker').textContent = qpSource === 'genres' ? 'Genre Quick Peek' : 'Discover Quick Peek';
+    $('qpTitle').textContent = book.title;
+    $('qpAuthor').textContent = 'By ' + (book.author || 'Unknown');
+    var p = getProfile(), badges = [];
+    if (getBookDepthWaves(p, book, 'spark').length) badges.push('<span class="cached-pill">Spark Ready</span>');
+    if (getBookDepthWaves(p, book, 'blueprint').length) badges.push('<span class="cached-pill">Blueprint Ready</span>');
+    if (hasCachedSummary(book)) badges.push('<span class="cached-pill">Exhaustive Cached</span>');
+    if (hasCachedCases(book)) badges.push('<span class="cached-pill">Cases Cached</span>');
+    if (hasCachedMindmap(book)) badges.push('<span class="cached-pill">Mindmap Cached</span>');
+    if (!badges.length) badges.push('<span style="color:var(--muted);">Tap below to generate summary</span>');
+    $('qpBadges').innerHTML = badges.join('');
+    $('quickPeekPop').classList.add('show');
+  }
+  function closeQuickPeek() { if ($('quickPeekPop')) $('quickPeekPop').classList.remove('show'); qpBook = null; }
+
   // --- Lab Bento Hub Controller ---
   function syncLabHubUI() {
     var hub = $('labHubView'), bar = $('labToolBar'), ttl = $('labActiveToolTitle');
@@ -4496,7 +4722,7 @@
     var rows = daysToShow.map(function (d, i) {
       var isDone = doneDays.indexOf(d.day) !== -1;
       var unlocked = i === 0 || doneDays.indexOf(tr.days[i-1].day) !== -1 || isDone;
-      return '<div class="track-day-row'+(isDone?' done':(!unlocked?' locked':''))+'">' +
+      return '<div class="track-day-row'+(isDone?' done':(!unlocked?' locked':''))+' stagger-item" style="animation-delay:'+Math.min(i*20,240)+'ms">' +
         '<div style="min-width:0;flex:1;"><div style="font-size:0.78rem;font-weight:800;">Day '+d.day+': '+escapeHtml(d.book)+'</div><div style="font-size:0.65rem;color:var(--muted);">'+escapeHtml(d.author)+' · '+escapeHtml(d.focus)+'</div></div>' +
         '<div style="display:flex;gap:5px;">' +
           (unlocked ? (
@@ -4589,8 +4815,8 @@
     var box = $('labExpList'); if (!box) return;
     var list = getExperiments();
     if (!list.length) { box.innerHTML = '<div class="empty-state"><div class="empty-state-title">Action Lab is clear</div></div>'; return; }
-    box.innerHTML = list.map(function (it) {
-      return '<div class="exp-swipe-row stagger-item" data-expid="'+escapeAttr(it.id)+'" style="background:var(--surface-inset);border:1px solid var(--border-strong);border-radius:13px;padding:11px 12px;margin-bottom:8px;">' +
+    box.innerHTML = list.map(function (it, idx) {
+      return '<div class="exp-swipe-row stagger-item" data-expid="'+escapeAttr(it.id)+'" style="background:var(--surface-inset);border:1px solid var(--border-strong);border-radius:13px;padding:11px 12px;margin-bottom:8px;animation-delay:'+Math.min(idx*25,220)+'ms">' +
         '<div class="exp-row" style="border:none;padding:0;"><button type="button" class="exp-check'+(it.done?' done':'')+'" data-exptoggle="'+escapeAttr(it.id)+'">'+(it.done?'✓':'')+'</button>' +
         '<div class="exp-text'+(it.done?' done':'')+'"><div>'+escapeHtml(it.text)+'</div><div class="exp-meta">'+escapeHtml(it.book)+' • '+escapeHtml(it.window)+'</div></div>' +
         '<button type="button" class="wave-chip" data-expdel="'+escapeAttr(it.id)+'">×</button></div>' +
@@ -4657,46 +4883,113 @@
   }
 
   function openSettings() { stopAudio(false); $('keyModalInfo').textContent = hasProxyConfigured() ? 'Built-in free access is active on GitHub Pages — no API key needed.' : 'Paste a personal Gemini key below.'; var ex = safeGet('gemini_api_key')||''; $('apiKeyInput').value = ex; $('clearKeyBtn').style.display = ex?'block':'none'; renderOriginBanner(); $('settingsModal').style.display = 'flex'; }
-  function closeModals() { ['settingsModal','audioExportModal','practiceModal','carouselModal','askBookModal','shortsScriptModal','digestModal','playlistPickModal','cmdModal','cardMoreModal','teachBackModal','glossaryModal','masterPlaybookModal','tourModal','manualModal','exportHubModal','labSwitchModal','sketchExportModal'].forEach(function (id) { if ($(id)) $(id).style.display = 'none'; }); closeListenFocus(); }
+  function closeModals() { ['settingsModal','audioExportModal','practiceModal','carouselModal','askBookModal','shortsScriptModal','digestModal','playlistPickModal','cmdModal','cardMoreModal','teachBackModal','glossaryModal','masterPlaybookModal','tourModal','manualModal','exportHubModal','labSwitchModal','sketchExportModal'].forEach(function (id) { if ($(id)) $(id).style.display = 'none'; }); closeQuickPeek(); closeListenFocus(); }
 
   document.addEventListener('pointerdown', function (e) { if (reducedFx) return; var target = e.target.closest('button, .mood-card, .wave-chip, .depth-action-btn, .bnav-btn, .side-nav-btn, .sheet-action-btn, .case-filter-chip, .pal-swatch, .theme-swatch-card, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn, .goal-book-card, .sk-anim-chip, .pf-switch-tile'); if (!target || target.disabled) return; var rect = target.getBoundingClientRect(); if (rect.width < 12 || rect.height < 12) return; var size = Math.max(rect.width, rect.height) * 0.8, rip = document.createElement('span'); rip.className = 'ripple-ink'; rip.style.width = size + 'px'; rip.style.height = size + 'px'; rip.style.left = (e.clientX - rect.left - size / 2) + 'px'; rip.style.top = (e.clientY - rect.top - size / 2) + 'px'; target.appendChild(rip); setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580); }, { passive:true });
 
-  // --- Guarded Horizontal Swipe Between Main Tabs + Pull-to-Shuffle on Discover ---
+  // --- Finger-Tracking Tab Swipe + Edge Peek Chevrons + Pull-to-Shuffle (v8.10) ---
   (function setupMainTabSwipe() {
-    var root = $('mainSwipeRoot'); if (!root) return;
-    var sx = 0, sy = 0, tracking = false, ptrStartY = 0, ptrActive = false;
+    var root = $('mainSwipeRoot'), edgeL = $('tabEdgeLeft'), edgeR = $('tabEdgeRight'), ptrPill = $('ptrPill');
+    if (!root) return;
+    var sx = 0, sy = 0, tracking = false, lockedHoriz = false, ptrStartY = 0, ptrActive = false;
     var SKIP_SEL = 'input,textarea,select,.card-stage,.insight-card,.situation-strip,.toc-strip,.lens-strip,.spine-shelf,.constellation-box,.mm-canvas-box,.cmp-table-wrap,.case-filter-row,.sketchbook-grid,.srs-swipe-card,.exp-swipe-row,.read-next-dock,.lab-pinned-row,.kc-filter-row,.goal-shelf-row,.sk-anim-bar';
-    var ptrPill = $('ptrPill');
+
     root.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1 || document.body.classList.contains('zen-mode')) { tracking = false; ptrActive = false; return; }
       if (window.scrollY <= 4 && activeMainTab === 'discover' && !e.target.closest('button,input,textarea,.card-stage')) { ptrStartY = e.touches[0].clientY; ptrActive = true; } else ptrActive = false;
       if (e.target.closest(SKIP_SEL)) { tracking = false; return; }
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true; lockedHoriz = false;
     }, { passive:true });
+
     root.addEventListener('touchmove', function (e) {
-      if (!ptrActive || !ptrPill) return;
-      var dy = e.touches[0].clientY - ptrStartY;
-      if (dy > 38 && window.scrollY <= 4) {
-        ptrPill.classList.add('show');
-        ptrPill.style.top = Math.min(28, Math.round(dy * 0.25) - 6) + 'px';
-        if ($('ptrText')) $('ptrText').textContent = dy > 95 ? 'Release to shuffle picks' : 'Pull to shuffle';
+      var t = e.touches[0]; if (!t) return;
+      if (ptrActive && ptrPill) {
+        var dyPtr = t.clientY - ptrStartY;
+        if (dyPtr > 38 && window.scrollY <= 4) {
+          ptrPill.classList.add('show');
+          ptrPill.style.top = Math.min(28, Math.round(dyPtr * 0.25) - 6) + 'px';
+          if ($('ptrText')) $('ptrText').textContent = dyPtr > 95 ? 'Release to shuffle picks' : 'Pull to shuffle';
+        }
       }
+      if (!tracking || reducedFx) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (!lockedHoriz) {
+        if (Math.abs(dy) > Math.abs(dx) * 1.1 && Math.abs(dx) < 16) { tracking = false; return; }
+        if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.3) lockedHoriz = true;
+        else return;
+      }
+      var panel = $(activeMainTab + 'View'); if (!panel) return;
+      var idx = MAIN_TAB_ORDER.indexOf(activeMainTab);
+      var atStart = dx > 0 && idx === 0, atEnd = dx < 0 && idx === MAIN_TAB_ORDER.length - 1;
+      var damp = (atStart || atEnd) ? 0.14 : 0.32;
+      panel.classList.add('tab-anim-drag');
+      panel.style.transform = 'translateX(' + (dx * damp).toFixed(1) + 'px)';
+      if (edgeL) edgeL.classList.toggle('show', dx > 42 && !atStart);
+      if (edgeR) edgeR.classList.toggle('show', dx < -42 && !atEnd);
     }, { passive:true });
+
     root.addEventListener('touchend', function (e) {
       var t = (e.changedTouches && e.changedTouches[0]);
+      var panel = $(activeMainTab + 'View');
+      if (panel) { panel.classList.remove('tab-anim-drag'); panel.style.transform = ''; }
+      if (edgeL) edgeL.classList.remove('show');
+      if (edgeR) edgeR.classList.remove('show');
       if (ptrActive && ptrPill) {
         var dyPtr = t ? (t.clientY - ptrStartY) : 0;
         ptrPill.classList.remove('show'); ptrPill.style.top = '-48px';
         ptrActive = false;
-        if (dyPtr > 95 && window.scrollY <= 4 && activeMainTab === 'discover' && !discoverLoading) { loadMoodRandom10(currentMood, true); return; }
+        if (dyPtr > 95 && window.scrollY <= 4 && activeMainTab === 'discover' && !discoverLoading) { tracking = false; loadMoodRandom10(currentMood, true); return; }
       }
-      if (!tracking || !t) return; tracking = false;
+      if (!tracking || !t) return; tracking = false; lockedHoriz = false;
       var dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.55) return;
+      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
       var idx = MAIN_TAB_ORDER.indexOf(activeMainTab); if (idx === -1) return;
       if (dx < 0 && idx < MAIN_TAB_ORDER.length - 1) switchMainTab(MAIN_TAB_ORDER[idx + 1], 'right');
       else if (dx > 0 && idx > 0) switchMainTab(MAIN_TAB_ORDER[idx - 1], 'left');
     }, { passive:true });
+  })();
+
+  // --- Touch Parallax Support for Sketchbook Panels (v8.10) ---
+  document.addEventListener('touchmove', function (e) {
+    if (reducedFx || (uiPrefs && uiPrefs.sketchAnim) !== 'parallax') return;
+    var panel = e.target.closest && e.target.closest('#discSketchbookGrid .sketch-panel');
+    if (!panel || !e.touches.length) return;
+    var svg = panel.querySelector('.sketch-art-svg'); if (!svg) return;
+    var r = panel.getBoundingClientRect();
+    var dx = ((e.touches[0].clientX - r.left) / r.width - 0.5) * 12;
+    var dy = ((e.touches[0].clientY - r.top) / r.height - 0.5) * 7;
+    svg.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(1.05)';
+  }, { passive:true });
+  document.addEventListener('touchend', function (e) {
+    var panel = e.target.closest && e.target.closest('#discSketchbookGrid .sketch-panel');
+    if (panel) { var svg = panel.querySelector('.sketch-art-svg'); if (svg) svg.style.transform = ''; }
+  }, { passive:true });
+
+  // --- Press-and-Hold Quick Peek Listeners ---
+  (function setupQuickPeek() {
+    var holdTimer = null;
+    function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
+    document.addEventListener('touchstart', function (e) {
+      var dCard = e.target.closest('#bookList .book-item');
+      var gCard = e.target.closest('#genreBookList .gbook-card');
+      if (!dCard && !gCard) return;
+      clearHold();
+      holdTimer = setTimeout(function () {
+        if (dCard) {
+          var b = lastSearchResults[parseInt(dCard.getAttribute('data-bidx'), 10)];
+          if (b) openQuickPeek(b, 'discover');
+        } else if (gCard) {
+          var gb = genreBooks[parseInt(gCard.getAttribute('data-gbidx'), 10)];
+          if (gb) openQuickPeek({ key:gb.key, title:gb.title, author:gb.author, sourceUrl:gb.sourceUrl, genreId:currentGenre.id }, 'genres');
+        }
+      }, 420);
+    }, { passive:true });
+    document.addEventListener('touchmove', clearHold, { passive:true });
+    document.addEventListener('touchend', clearHold, { passive:true });
+    document.addEventListener('touchcancel', clearHold, { passive:true });
+    if ($('qpCloseBtn')) $('qpCloseBtn').addEventListener('click', closeQuickPeek);
+    if ($('qpOpenBtn')) $('qpOpenBtn').addEventListener('click', function () { var b = qpBook, src = qpSource; closeQuickPeek(); if (!b) return; if (src === 'genres') openBookSummary(b, false); else openDiscoverBook(b); });
+    if ($('qpExhBtn')) $('qpExhBtn').addEventListener('click', function () { var b = qpBook; closeQuickPeek(); if (!b) return; switchMainTab('discover'); currentBook = b; switchDiscoverDepth('exhaustive', false); });
   })();
 
   // --- Interactive Tap-to-Seek Mini-Player Waveform ---
@@ -4735,7 +5028,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // --- Profile Quick Switch Grid Listeners ---
+  // --- Profile Quick Switch Grid Listeners (8 Controls) ---
   if ($('editorialCoversToggle')) $('editorialCoversToggle').addEventListener('change', function () {
     var p = getUiPrefs(); p.editorialCovers = $('editorialCoversToggle').checked; saveUiPrefs(p);
     if (currentBook) syncPinnedCoverUI(currentBook, activeDiscoverDepth);
@@ -4760,6 +5053,15 @@
   if ($('ambientOrbsToggle')) $('ambientOrbsToggle').addEventListener('change', function () {
     var p = getUiPrefs(); p.ambientOrbs = $('ambientOrbsToggle').checked; saveUiPrefs(p);
     showToast(p.ambientOrbs ? 'Live Mood Orbs ON' : 'Live Mood Orbs OFF');
+  });
+  if ($('profileTabAnimSelect')) $('profileTabAnimSelect').addEventListener('change', function () {
+    var p = getUiPrefs(); p.tabAnim = $('profileTabAnimSelect').value; saveUiPrefs(p);
+    showToast('Tab swipe: ' + $('profileTabAnimSelect').options[$('profileTabAnimSelect').selectedIndex].text);
+  });
+  if ($('profileLaunchAnimSelect')) $('profileLaunchAnimSelect').addEventListener('change', function () {
+    var p = getUiPrefs(); p.launchAnim = $('profileLaunchAnimSelect').value; saveUiPrefs(p);
+    if (p.launchAnim !== 'off') playLaunchSplash(p.launchAnim, true);
+    else showToast('App Opening Animation: Off');
   });
   if ($('tracksViewModeBtn')) $('tracksViewModeBtn').addEventListener('click', function () {
     var p = getUiPrefs(); p.roadmapTracks = !p.roadmapTracks; saveUiPrefs(p);
@@ -5101,7 +5403,8 @@
   if ($('mpSpeedBtn')) $('mpSpeedBtn').textContent = currentSpeed + '×';
   requestAnimationFrame(function () { moveGlider('dashTabsBar', 'dashGlider'); });
   checkDeepLinkOnBoot();
-  if (!safeGet('mindlib_tour_done')) setTimeout(openTour, 450);
+  playLaunchSplash(uiPrefs.launchAnim, false);
+  if (!safeGet('mindlib_tour_done')) setTimeout(openTour, 1550);
   window.__MINDLIB_OK = true;
 })();
 </script>
