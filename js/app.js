@@ -1209,32 +1209,42 @@ function wireEvents() {
   if ($('toastUndoBtn')) $('toastUndoBtn').onclick = () => { if (typeof activeUndoFn === 'function') { const fn = activeUndoFn; activeUndoFn = null; fn(); } $('toast').classList.remove('show'); };
 }
 
-// --- Boot Sequence ---
+// --- Boot Sequence (with safe timeout & error reporting) ---
 (async function boot() {
-  await hydrateAndMigrateKV();
-  currentThemeId = safeGet('mindlib_theme') || 'midnight';
-  exportPrefsState.paletteId = safeGet('mindlib_exp_palette') || 'linen_navy';
-  exportPrefsState.pdfStyle = safeGet('mindlib_pdf_style') || 'classic';
-  reducedFx = safeGet('mindlib_reduced_fx') === '1';
-  highContrast = safeGet('mindlib_high_contrast') === '1';
-  eqStyle = safeGet('mindlib_eq_style') || 'halo';
-  dwellMode = safeGet('mindlib_dwell_mode') || 'balanced';
-  currentSpeed = Number(safeGet('mindlib_tts_speed') || 1) || 1;
+  try {
+    await Promise.race([
+      hydrateAndMigrateKV(),
+      new Promise((resolve) => setTimeout(resolve, 2200))
+    ]);
+    currentThemeId = safeGet('mindlib_theme') || 'midnight';
+    exportPrefsState.paletteId = safeGet('mindlib_exp_palette') || 'linen_navy';
+    exportPrefsState.pdfStyle = safeGet('mindlib_pdf_style') || 'classic';
+    reducedFx = safeGet('mindlib_reduced_fx') === '1';
+    highContrast = safeGet('mindlib_high_contrast') === '1';
+    eqStyle = safeGet('mindlib_eq_style') || 'halo';
+    dwellMode = safeGet('mindlib_dwell_mode') || 'balanced';
+    currentSpeed = Number(safeGet('mindlib_tts_speed') || 1) || 1;
 
-  syncOnlineStatus(); applyTimeOfDayGlow();
-  applyComfortSettings(getComfortPrefs());
-  applyUiPrefs(getUiPrefs());
-  renderThemePicker(); renderExportPaletteGrids(); applyTheme(currentThemeId, true);
-  renderOriginBanner(); renderSituationPacks(); renderGenreGrid('');
-  renderCustomShelvesUI(); syncVoiceUI(); applyMoodTheme(currentMood);
-  updateElevateStatsUI(); renderTodayFeed(); syncLabHubUI();
-  wireEvents();
-  setupMainTabSwipe();
+    syncOnlineStatus(); applyTimeOfDayGlow();
+    applyComfortSettings(getComfortPrefs());
+    applyUiPrefs(getUiPrefs());
+    renderThemePicker(); renderExportPaletteGrids(); applyTheme(currentThemeId, true);
+    renderOriginBanner(); renderSituationPacks(); renderGenreGrid('');
+    renderCustomShelvesUI(); syncVoiceUI(); applyMoodTheme(currentMood);
+    updateElevateStatsUI(); renderTodayFeed(); syncLabHubUI();
+    wireEvents();
+    setupMainTabSwipe();
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+    window.__MINDLIB_OK = true;
+  } catch (err) {
+    if (window.__mlShowErr) window.__mlShowErr((err && err.message) ? err.message : String(err));
+    else console.error('MindLib boot error:', err);
+  } finally {
+    const el = $('appSplashOverlay');
+    if (el) setTimeout(() => el.classList.add('hide'), 650);
   }
-  const el = $('appSplashOverlay');
-  if (el) setTimeout(() => el.classList.add('hide'), 650);
-  window.__MINDLIB_OK = true;
 })();
+
