@@ -1,4 +1,4 @@
-// js/store.js — IndexedDB-first KV store, automatic localStorage migration & Virtual List
+// js/store.js — IndexedDB-first KV store, safe v4 upgrade timeout & Virtual List
 export const DB_NAME = 'mindlib_db';
 export const DB_VERSION = 4;
 export const STORES = ['summaries', 'debates', 'audio', 'cheatsheets', 'cases', 'kv'];
@@ -19,6 +19,18 @@ export function openDB() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve) => {
     if (!('indexedDB' in window)) return resolve(null);
+    let settled = false;
+    const done = (val) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+    const timer = setTimeout(() => {
+      const lbl = document.getElementById('idbStatusLabel');
+      if (lbl) lbl.textContent = 'Storage Fallback';
+      done(null);
+    }, 2000);
+
     try {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = (e) => {
@@ -30,13 +42,24 @@ export function openDB() {
         });
       };
       req.onsuccess = (e) => {
+        clearTimeout(timer);
         const lbl = document.getElementById('idbStatusLabel');
         if (lbl) lbl.textContent = 'Offline DB ✓';
-        resolve(e.target.result);
+        done(e.target.result);
       };
-      req.onerror = () => resolve(null);
+      req.onerror = () => {
+        clearTimeout(timer);
+        done(null);
+      };
+      req.onblocked = () => {
+        clearTimeout(timer);
+        const lbl = document.getElementById('idbStatusLabel');
+        if (lbl) lbl.textContent = 'Reload to upgrade DB';
+        done(null);
+      };
     } catch {
-      resolve(null);
+      clearTimeout(timer);
+      done(null);
     }
   });
   return dbPromise;
@@ -193,4 +216,3 @@ export function renderVirtualList(container, items, renderItemHtml, opts = {}) {
   appendNext();
   if (rendered < items.length) observer.observe(sentinel);
 }
-
