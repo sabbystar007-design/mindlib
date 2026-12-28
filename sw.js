@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mindlib-shell-v20';
+const CACHE_NAME = 'mindlib-shell-v21';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const APP_ASSETS = [
   './js/audio.js',
   './js/ai.js',
   './js/export.js',
+  './js/features.js',
   './js/app.js'
 ];
 const BYPASS_HOSTS = [
