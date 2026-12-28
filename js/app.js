@@ -1,4 +1,4 @@
-// js/app.js — MindLib v8.13 Complete Main Controller (Full Feature Parity)
+// js/app.js — MindLib v8.13 Complete Main Controller (Fixed Hoisting & Safe Boot)
 import {
   hydrateAndMigrateKV, safeGet, safeSet, safeRemove, safeParse,
   idbPut, idbGet, idbGetAll, idbDelete, idbClearStore, renderVirtualList
@@ -539,7 +539,7 @@ function updateElevateStatsUI() {
 function showLoader(msg) { $('loaderText').textContent = msg; $('loader').style.display = 'block'; $('skelLabel').textContent = msg; $('deckSkeleton').classList.add('show'); }
 function hideLoader() { $('loader').style.display = 'none'; $('deckSkeleton').classList.remove('show'); }
 
-// --- Navigation ---
+// --- Navigation (Hoisted Functions so createFeatures() can reference them safely) ---
 function switchMainTab(tab, slideDir) {
   haptic();
   const target = ['genres', 'profile', 'lab'].includes(tab) ? tab : 'discover';
@@ -581,8 +581,19 @@ function syncLabHubUI() {
     else if (activeLabTab === 'playlists') renderPlaylistsLab();
   }
 }
-const openLabTool = (sub) => { haptic(10); activeLabTab = sub || 'reviews'; labInHub = false; syncLabHubUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-const backToLabHub = () => { haptic(10); labInHub = true; syncLabHubUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+function openLabTool(sub) {
+  haptic(10);
+  activeLabTab = sub || 'reviews';
+  labInHub = false;
+  syncLabHubUI();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function backToLabHub() {
+  haptic(10);
+  labInHub = true;
+  syncLabHubUI();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 // --- Audio Engine & Word Sync ---
 function buildPlainVerbatim(title, content) {
@@ -1209,7 +1220,7 @@ function wireEvents() {
   if ($('toastUndoBtn')) $('toastUndoBtn').onclick = () => { if (typeof activeUndoFn === 'function') { const fn = activeUndoFn; activeUndoFn = null; fn(); } $('toast').classList.remove('show'); };
 }
 
-// --- Boot Sequence (with safe timeout & error reporting) ---
+// --- Boot Sequence (Safe Timeout & Error Reporting) ---
 (async function boot() {
   try {
     await Promise.race([
@@ -1247,4 +1258,3 @@ function wireEvents() {
     if (el) setTimeout(() => el.classList.add('hide'), 650);
   }
 })();
-
