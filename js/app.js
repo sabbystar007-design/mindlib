@@ -1,25 +1,30 @@
-// js/app.js — MindLib v8.13 Complete Main Controller (Fixed Hoisting & Safe Boot)
+// js/app.js — MindLib v8.13 Complete Feature Parity (All v8.12 Single-File Features Restored)
 import {
   hydrateAndMigrateKV, safeGet, safeSet, safeRemove, safeParse,
-  idbPut, idbGet, idbGetAll, idbDelete, idbClearStore, renderVirtualList
+  idbPut, idbGet, idbGetAll, idbDelete, renderVirtualList
 } from './store.js';
 import {
   PROXY_URL, ALLOWED_PROXY_ORIGIN, isProxyOriginAllowed, hasProxyConfigured,
-  callGeminiStructured, fetchOpenLibraryPopular, fetchJsonWithRetry
+  callGeminiStructured, fetchOpenLibraryPopular, fetchJsonWithRetry, sleep
 } from './ai.js';
 import {
-  fetchGeminiTtsAudio, applyVoiceToneEq, bindExpandedPlayerControls
+  EXPORT_SAMPLE_RATE, buildWavHeader, fetchGeminiTtsAudio,
+  applyVoiceToneEq, bindExpandedPlayerControls
 } from './audio.js';
 import {
   RING_CIRC, PIN_RING_PERIM, LF_PLAY_RING_CIRC, SPEED_STEPS, SLEEP_MODES,
   SRS_INTERVALS, COUNCIL_VOICES, MAIN_TAB_ORDER, LAB_TOOL_LABELS,
   SMART_LINK_TERMS, THEMES, EXPORT_PALETTES, EDITORIAL_COVER_PALETTES,
   WRITING_VOICES, LIFE_ROLES, FOCUS_PAINS_GROUPS, SITUATION_PACKS,
-  TRACK_DOMAINS, GUIDED_TRACKS, TOUR_SLIDES, MANUAL_SECTIONS,
-  MOODS, QUIZ_QUESTIONS, VOICE_OPTIONS, GENRES, CLASSIC_BOOKS,
+  TRACK_DOMAINS, GUIDED_TRACKS, BOOK_ERAS, TOUR_SLIDES, MANUAL_SECTIONS,
+  MOODS, QUIZ_QUESTIONS, VOICE_OPTIONS, GENRES, LENS_OPTIONS, CLASSIC_BOOKS,
   DEBATE_STYLES, VOICE_PAIRS, DEBATE_TOPICS, COUNCIL_PRESETS, COUNCIL_TONES,
-  COUNCIL_DILEMMAS, CARD_SCHEMA, TOC_SCHEMA, CHAPTER_BATCH_SCHEMA,
-  CHEAT_SCHEMA, DRILL_SCHEMA, QUIZ_SCHEMA
+  COUNCIL_DILEMMAS, GENRE_COMBOS, GENRE_CONCEPTS,
+  CARD_SCHEMA, SINGLE_CARD_SCHEMA, CONTRA_SCHEMA, MINDMAP_SCHEMA, TOC_SCHEMA,
+  CHAPTER_BATCH_SCHEMA, CASES_SCHEMA, CHEAT_SCHEMA, DRILL_SCHEMA, QUIZ_SCHEMA,
+  DEBATE_SCHEMA, COUNCIL_SCHEMA, PRACTICE_SCHEMA, LENS_SCHEMA, TEACH_SCHEMA,
+  GLOSSARY_SCHEMA, LINEAGE_SCHEMA, COMPARE_SCHEMA, BILINGUAL_SCHEMA,
+  REALITY_SCHEMA, MASHUP_SCHEMA
 } from './data.js';
 import {
   cleanDisplayText, escapeXml, slugKey, hexToRgb, pdfSafeText, triggerBlobDownload,
@@ -28,7 +33,6 @@ import {
   generateAndDownloadEpub, downloadAnkiCsv, downloadObsidianMarkdown,
   downloadDailyReminderIcs, drawCarouselSlide
 } from './export.js';
-import { createFeatures } from './features.js';
 
 const $ = (id) => document.getElementById(id);
 const haptic = (p) => { try { if (navigator.vibrate) navigator.vibrate(p || 15); } catch {} };
@@ -45,11 +49,13 @@ const localDateKey = (dObj) => { const d = dObj || new Date(); return `${d.getFu
 const shuffleArray = (arr) => { const c = arr.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
 const matchGenreIdByName = (s) => { const q = String(s || '').toLowerCase(); if (!q) return ''; const h = GENRES.find((g) => g.name.toLowerCase().includes(q) || q.includes(g.id)); return h ? h.id : ''; };
 const getCaseColor = (cat) => ({ experiment: '#38bdf8', failure: '#fb7185', historical: '#f59e0b', modern: '#22c55e' }[cat] || 'var(--accent)');
+const estimateReadTime = (t) => { const s = Math.max(15, Math.round((String(t || '').trim().split(/\s+/).filter(Boolean).length / 210) * 60)); return s < 60 ? `~${s} sec` : `~${Math.round(s / 60)} min`; };
 
-// --- Global App State ---
+// --- Global State ---
 let uiPrefs = null, activeMainTab = 'discover', activeLabTab = 'reviews', labInHub = true, deckInTrack = false;
 let currentThemeId = 'midnight', currentMood = 'locked', currentBook = null, activeDiscoverDepth = 'spark';
 let currentCards = [], activeCardIndex = 0, insightRound = 1, profileTab = 'saved', historySpineMode = false;
+let currentLensMap = {}, activeLens = 'original', bilingualMap = {}, activeBilingual = false, counterpointMap = {};
 let currentCheatData = null, currentCases = [], casesFilterCat = 'all', casesSpoiler = true, casesSort = 'order', casesViewMode = 'timeline';
 let currentMindmap = null, mmLayout = 'radial', mmZoom = 1, sketchSeedMap = {};
 let doodleCtxState = { idx: -1, color: '#38bdf8', drawing: false, history: [] };
@@ -57,7 +63,7 @@ let lastSearchResults = [], discoverLoading = false, discoverSearchRunId = 0;
 let quizStep = 0, quizAnswers = {}, quizNote = '', quizResults = [];
 let currentGenre = GENRES[0], currentGenreSort = 'readinglog', genreBooks = [], genreLoading = false, genreLoadRunId = 0;
 let sumStates = { discover: { book: null, data: null, items: [], runId: 0, generating: false }, genre: { book: null, data: null, items: [], runId: 0, generating: false } };
-let currentDebate = null, currentCouncil = null;
+let currentDebate = null, currentCouncil = null, graphNodes = [], conZoom = 1;
 let drillState = { running: false, items: [], idx: 0, score: 0, combo: 0, timeLeft: 60, timerId: null };
 let sprintState = { mins: 5, secsLeft: 300, running: false, timerId: null };
 let askCtx = { book: null, contextText: '', messages: [], busy: false };
@@ -67,10 +73,11 @@ let activeRoadmapTrackId = '', activeExpandedTrackId = '';
 let exportPrefsState = { paletteId: 'linen_navy', pdfStyle: 'classic', palFilter: 'all', qr: true, scope: 'discover' };
 let reducedFx = false, highContrast = false, eqStyle = 'halo', dwellMode = 'balanced';
 let lfFlipped = false, kcFilter = 'all', wakeLockSentinel = null, activeUndoFn = null, vizRafId = null, vizPhase = 0;
-let digestSlideIdx = 0, rsvpState = { words: [], idx: 0, timer: null, running: false };
-let sbState = { idx: 0, timer: null, playing: false }, pendingRestoreData = null, activeSelText = '';
+let digestSlideIdx = 0, rsvpWords = [], rsvpIdx = 0, rsvpTimer = null, rsvpRunning = false;
+let sbIdx = 0, sbTimer = null, sbPlaying = false, pendingRestoreData = null, activeSelText = '';
+let returnScrollY = null, returnPillTimer = null, lastScrollY = 0, suppressWordClickUntil = 0;
 
-// --- Audio & Sync State ---
+// --- Audio State ---
 const ttsAudio = new Audio(), audioCache = new Map();
 let audioDecodeCtx = null, ttsState = 'idle', ttsEngine = 'none', ttsMode = 'none', ttsSumScope = 'genre';
 let ttsSummaryIdx = -1, ttsDebateIdx = -1, ttsCouncilIdx = -1;
@@ -109,7 +116,7 @@ function floatXpPop(text, anchorEl) {
   pop.style.left = `${Math.round(x)}px`; pop.style.top = `${Math.round(y)}px`;
   document.body.appendChild(pop); setTimeout(() => pop.remove(), 820);
 }
-function triggerCelebration(_targetEl, toastMsg) {
+function triggerCelebration(_t, toastMsg) {
   haptic([20, 45, 25]); if (toastMsg) showToast(toastMsg);
   const w = $('goalRingWrap'); if (w) { w.classList.remove('celebrate'); void w.offsetWidth; w.classList.add('celebrate'); }
 }
@@ -127,13 +134,45 @@ function applyTimeOfDayGlow() { const hr = new Date().getHours(); document.body.
 async function requestWakeLock() { if (!('wakeLock' in navigator) || wakeLockSentinel) return; try { wakeLockSentinel = await navigator.wakeLock.request('screen'); wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; }); } catch {} }
 function releaseWakeLock() { if (wakeLockSentinel) { try { wakeLockSentinel.release(); } catch {} wakeLockSentinel = null; } }
 
-// --- Storage Helpers (IndexedDB-backed via store.js) ---
+// --- Storage Helpers ---
 const getProfile = () => {
   const s = safeParse(safeGet('mindlib_profile'), null);
   if (s && typeof s === 'object') { s.saved = Array.isArray(s.saved) ? s.saved : []; s.viewed = Array.isArray(s.viewed) ? s.viewed : []; s.history = Array.isArray(s.history) ? s.history : []; return s; }
   return { name: 'Reader', saved: [], viewed: [], history: [] };
 };
 const saveProfile = (p) => { safeSet('mindlib_profile', JSON.stringify(p)); updateElevateStatsUI(); };
+const findHistoryIndex = (p, book) => {
+  const t = String((book && book.title) || '').trim().toLowerCase();
+  const a = String((book && book.author) || '').trim().toLowerCase();
+  return p.history.findIndex((h) => String(h.title || '').trim().toLowerCase() === t && (!a || String(h.author || '').trim().toLowerCase() === a));
+};
+const ensureDiscoverEntryDepths = (e) => {
+  if (!e) return { spark: [], blueprint: [] };
+  if (!e.depths || typeof e.depths !== 'object') e.depths = { spark: [], blueprint: [] };
+  if (!Array.isArray(e.depths.spark)) e.depths.spark = [];
+  if (!Array.isArray(e.depths.blueprint)) e.depths.blueprint = [];
+  if (Array.isArray(e.waves) && e.waves.length && !e.depths.spark.length) e.depths.spark = e.waves.slice();
+  return e.depths;
+};
+const getBookDepthWaves = (p, book, mode) => {
+  if (mode !== 'spark' && mode !== 'blueprint') return [];
+  const idx = findHistoryIndex(p, book);
+  return idx === -1 ? [] : (ensureDiscoverEntryDepths(p.history[idx])[mode] || []);
+};
+function saveWaveToHistory(book, mode, waveNum, cards) {
+  const m = mode === 'blueprint' ? 'blueprint' : 'spark', p = getProfile(), nowStr = new Date().toLocaleDateString(), idx = findHistoryIndex(p, book);
+  const entry = idx !== -1 ? p.history.splice(idx, 1)[0] : { type: 'discover', title: book.title, author: book.author || 'Unknown', key: book.key || '', genreId: book.genreId || '', mood: currentMood, date: nowStr, waves: [], depths: { spark: [], blueprint: [] } };
+  const depths = ensureDiscoverEntryDepths(entry);
+  entry.lastDepth = m; entry.date = nowStr; entry.updatedAt = Date.now();
+  const rec = { wave: waveNum, date: nowStr, lastCardIdx: 0, cards: cards.map((c) => ({ hook_tag: c.hook_tag || '', title: c.title, content: c.content, voice_style: c.voice_style || '' })) };
+  const arr = depths[m], wIdx = arr.findIndex((w) => w.wave === waveNum);
+  if (wIdx !== -1) arr[wIdx] = rec; else arr.push(rec);
+  entry.waves = depths.spark.slice();
+  p.history.unshift(entry);
+  if (p.history.length > 40) p.history = p.history.slice(0, 40);
+  saveProfile(p);
+}
+
 const getHighlights = () => { const a = safeParse(safeGet('mindlib_highlights'), []); return Array.isArray(a) ? a : []; };
 const saveHighlights = (a) => safeSet('mindlib_highlights', JSON.stringify(a.slice(0, 200)));
 const getPrinciples = () => { const a = safeParse(safeGet('mindlib_principles'), []); return Array.isArray(a) ? a : []; };
@@ -164,12 +203,9 @@ const getTrackProgress = () => { const o = safeParse(safeGet('mindlib_tracks'), 
 const saveTrackProgress = (o) => safeSet('mindlib_tracks', JSON.stringify(o));
 const getCompletedSprints = () => { const a = safeParse(safeGet('mindlib_sprints_done'), []); return Array.isArray(a) ? a : []; };
 const markSprintCompleted = (id) => { const list = getCompletedSprints(); if (id && !list.includes(id)) { list.push(id); safeSet('mindlib_sprints_done', JSON.stringify(list)); } };
-const getCustomConstellationNodes = () => { const a = safeParse(safeGet('mindlib_con_custom'), []); return Array.isArray(a) ? a : []; };
-const saveCustomConstellationNodes = (a) => safeSet('mindlib_con_custom', JSON.stringify(a.slice(0, 12)));
 const summaryStorageKey = (b) => `mindlib_sum_${slugKey((b && (b.key || (`${b.title}|${b.author || ''}`))) || 'unknown')}`;
-const hasCachedSummary = (b) => { const s = safeParse(safeGet(summaryStorageKey(b)), null); return Boolean(s && s.overview); };
-const getSummaryCache = (b) => safeParse(safeGet(summaryStorageKey(b)), null);
-const getSummaryCacheAsync = async (b) => { const k = summaryStorageKey(b), r = await idbGet('summaries', k); return (r && r.data && r.data.overview) ? r.data : getSummaryCache(b); };
+const hasCachedSummary = (b) => Boolean(safeParse(safeGet(summaryStorageKey(b)), null)?.overview);
+const getSummaryCacheAsync = async (b) => { const k = summaryStorageKey(b), r = await idbGet('summaries', k); return (r && r.data && r.data.overview) ? r.data : safeParse(safeGet(k), null); };
 const saveSummaryCache = (b, d) => { const k = summaryStorageKey(b); d.updatedAt = Date.now(); idbPut('summaries', { id: k, data: d, updatedAt: d.updatedAt }); safeSet(k, JSON.stringify(d)); };
 const clearSummaryCache = (b) => { const k = summaryStorageKey(b); safeRemove(k); idbDelete('summaries', k); };
 const genreCacheKey = (gid, sort) => `mindlib_gc_${gid}_${sort}`;
@@ -204,20 +240,6 @@ function recordReadingActivity(uk, cat) {
   s.categories[cat || 'General'] = (Number(s.categories[cat || 'General']) || 0) + 1;
   s.xp += 10; saveReadingStats(s); markRitualStep('learn'); updateElevateStatsUI();
 }
-function getArchetypeData(s) {
-  const cm = (s && s.categories) || {};
-  const map = {
-    Strategist: ['Locked In', 'Business & Startups', 'Leadership & Strategy', 'Personal Finance', 'Investing & Markets'],
-    Stoic: ['Seeking Calm', 'Philosophy & Stoicism', 'Spirituality & Peace'],
-    Systems: ['Rabbit Hole', 'Science & Cosmos', 'Neuroscience & Brain', 'History & Civilizations'],
-    Behavior: ['Need a Shift', 'Self-Help & Growth', 'Productivity & Focus', 'Psychology & Behavior'],
-    Vitalist: ['Health & Longevity', 'Medicine & Nutrition', 'Sports & Performance']
-  };
-  return Object.keys(map).map((arch) => {
-    const pts = map[arch].reduce((sum, k) => sum + (Number(cm[k]) || 0), 0);
-    return { arch, pts, lv: Math.floor(pts / 5) + 1, prog: pts ? Math.max(10, Math.round(((pts % 5) / 5) * 100)) : 0 };
-  });
-}
 function scheduleSrsCard(bt, tag, body, m) {
   const list = getSrsList(), id = slugKey(`${bt}_${tag}`).slice(0, 48);
   if (list.some((x) => x.id === id)) return;
@@ -233,7 +255,7 @@ function reviewSrsCard(id, ok) {
 }
 function addHighlight(bt, sec, sn) {
   const c = cleanDisplayText(sn || ''); if (!c || c.length < 4) { showToast('Select text first'); return false; }
-  const norm = c.toLowerCase().replace(/[^a-z0-9]/g, ''), list = getHighlights();
+  const list = getHighlights(), norm = c.toLowerCase().replace(/[^a-z0-9]/g, '');
   if (list.some((h) => h.text.toLowerCase().replace(/[^a-z0-9]/g, '') === norm && h.book.toLowerCase() === String(bt || '').toLowerCase())) { showToast('Already highlighted'); return false; }
   list.unshift({ id: `hl_${Date.now()}_${Math.floor(Math.random() * 999)}`, book: bt || 'MindLib', section: sec || '', text: c.slice(0, 500), date: new Date().toLocaleDateString() });
   saveHighlights(list); awardXp(5, 'Highlight saved (+5 XP)'); return true;
@@ -264,57 +286,8 @@ function buildBookDeepLink(book, depthMode) {
   if (book.genreId) p.set('genre', book.genreId);
   return `${location.href.split('?')[0].split('#')[0]}?${p.toString()}`;
 }
-function getCombinedBookCatalog(genreFilter) {
-  const out = [], seen = new Set();
-  getProfile().history.forEach((h) => {
-    if (!h || !h.title) return;
-    const gId = h.genreId || matchGenreIdByName(h.genreName || h.mood || '');
-    if (genreFilter && genreFilter !== 'all' && gId && gId !== genreFilter) return;
-    const k = h.title.toLowerCase().trim();
-    if (!seen.has(k)) { seen.add(k); out.push({ title: h.title, author: h.author || 'Unknown', genre: gId || 'self-help', fromHistory: true }); }
-  });
-  CLASSIC_BOOKS.forEach((b) => {
-    if (genreFilter && genreFilter !== 'all' && b.genre !== genreFilter) return;
-    const k = b.title.toLowerCase().trim();
-    if (!seen.has(k)) { seen.add(k); out.push({ title: b.title, author: b.author, genre: b.genre, fromHistory: false }); }
-  });
-  return out;
-}
 
-// --- Instantiate Feature Parity Module ---
-const features = createFeatures({
-  $, escapeHtml, escapeAttr, showToast, awardXp, markRitualStep,
-  getProfile, getReadingStats, saveReadingStats, getHighlights, addHighlight,
-  getPrinciples, getSavedGlossaryTerms, addGlossaryTerms, getExperiments,
-  getTrackProgress, saveTrackProgress, getCustomConstellationNodes,
-  saveCustomConstellationNodes, getUiPrefs: () => uiPrefs || getUiPrefs(), getExportPalette,
-  buildProceduralCoverSvg, applySmartLinksToContainer,
-  getCaseColor, openSettings, switchMainTab, openLabTool, openDiscoverBook,
-  getCurrentBook: () => currentBook,
-  getCurrentCases: () => currentCases, setCurrentCases: (v) => { currentCases = v; },
-  getCurrentMindmap: () => currentMindmap, setCurrentMindmap: (v) => { currentMindmap = v; },
-  getMmLayout: () => mmLayout, getMmZoom: () => mmZoom,
-  getCurrentDebate: () => currentDebate, setCurrentDebate: (v) => { currentDebate = v; },
-  getCurrentCouncil: () => currentCouncil, setCurrentCouncil: (v) => { currentCouncil = v; },
-  getActiveDiscoverDepth: () => activeDiscoverDepth,
-  getCasesFilterCat: () => casesFilterCat, getCasesSpoiler: () => casesSpoiler,
-  getCasesSort: () => casesSort, getCasesViewMode: () => casesViewMode,
-  getSketchSeedMap: () => sketchSeedMap, getDoodleState: () => doodleCtxState,
-  setDoodleColor: (c) => { doodleCtxState.color = c; },
-  buildBookDeepLink, startDebateAudio, startCouncilAudio,
-  getTracksFilterState: () => tracksFilterState,
-  getActiveExpandedTrackId: () => activeExpandedTrackId,
-  setActiveExpandedTrackId: (v) => { activeExpandedTrackId = v; },
-  getActiveRoadmapTrackId: () => activeRoadmapTrackId,
-  setActiveRoadmapTrackId: (v) => { activeRoadmapTrackId = v; },
-  getCombinedBookCatalog, getArchetypeData,
-  getDigestSlideIdx: () => digestSlideIdx, setDigestSlideIdx: (v) => { digestSlideIdx = v; },
-  getRsvpState: () => rsvpState, setRsvpState: (v) => { rsvpState = v; },
-  getSbState: () => sbState, setSbState: (v) => { sbState = v; },
-  getCurrentCards: () => currentCards
-});
-
-// --- UI Prefs, Covers & Themes ---
+// --- UI Prefs, Themes & Covers ---
 function getUiPrefs() {
   const s = safeParse(safeGet('mindlib_ui_prefs'), null);
   if (s && typeof s === 'object') return {
@@ -365,7 +338,7 @@ function applyUiPrefs(p) {
   document.querySelectorAll('#skPaperBar .sk-paper-chip').forEach((ch) => ch.classList.toggle('active', ch.getAttribute('data-paper') === uiPrefs.sketchPaper));
   document.querySelectorAll('.js-eqtone-btn').forEach((ch) => ch.classList.toggle('active', ch.getAttribute('data-eqtone') === uiPrefs.voiceToneEq));
   renderGoalShelves();
-  features.syncTrackViewModeUI();
+  syncTrackViewModeUI();
 }
 function applySmartLinksToContainer(rootEl) {
   if (!rootEl || !SMART_LINK_TERMS.length) return;
@@ -539,7 +512,7 @@ function updateElevateStatsUI() {
 function showLoader(msg) { $('loaderText').textContent = msg; $('loader').style.display = 'block'; $('skelLabel').textContent = msg; $('deckSkeleton').classList.add('show'); }
 function hideLoader() { $('loader').style.display = 'none'; $('deckSkeleton').classList.remove('show'); }
 
-// --- Navigation (Hoisted Functions so createFeatures() can reference them safely) ---
+// --- Navigation (Hoisted Functions) ---
 function switchMainTab(tab, slideDir) {
   haptic();
   const target = ['genres', 'profile', 'lab'].includes(tab) ? tab : 'discover';
@@ -576,23 +549,76 @@ function syncLabHubUI() {
   if (!labInHub) {
     if (activeLabTab === 'reviews') renderSrsLab();
     else if (activeLabTab === 'knowledge') renderKnowledgeCentre();
-    else if (activeLabTab === 'tracks') { features.syncTrackViewModeUI(); if (!uiPrefs.roadmapTracks) features.renderTracksLab(); }
+    else if (activeLabTab === 'tracks') { syncTrackViewModeUI(); if (!uiPrefs.roadmapTracks) renderTracksLab(); }
     else if (activeLabTab === 'actions') renderLabExperiments();
     else if (activeLabTab === 'playlists') renderPlaylistsLab();
   }
 }
-function openLabTool(sub) {
-  haptic(10);
-  activeLabTab = sub || 'reviews';
-  labInHub = false;
-  syncLabHubUI();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+function openLabTool(sub) { haptic(10); activeLabTab = sub || 'reviews'; labInHub = false; syncLabHubUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function backToLabHub() { haptic(10); labInHub = true; syncLabHubUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// --- Guided Tracks (Full List + 3-Stage Roadmap) ---
+function toggleTrackDayComplete(trackId, dayNum, anchorEl) {
+  const p = getTrackProgress(); if (!Array.isArray(p[trackId])) p[trackId] = [];
+  const idx = p[trackId].indexOf(dayNum);
+  if (idx !== -1) { p[trackId].splice(idx, 1); saveTrackProgress(p); showToast(`Day ${dayNum} unmarked`); return false; }
+  p[trackId].push(dayNum); saveTrackProgress(p); awardXp(25, `Track Day ${dayNum} done (+25 XP)`, anchorEl); return true;
 }
-function backToLabHub() {
-  haptic(10);
-  labInHub = true;
-  syncLabHubUI();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+function buildTrackCardHtml(tr, prog) {
+  const doneDays = Array.isArray(prog[tr.id]) ? prog[tr.id] : [];
+  const isExpanded = activeExpandedTrackId === tr.id;
+  const daysToShow = isExpanded ? tr.days : tr.days.slice(0, 4);
+  const rows = daysToShow.map((d, i) => {
+    const isDone = doneDays.includes(d.day), unlocked = i === 0 || doneDays.includes(tr.days[i - 1].day) || isDone;
+    return `<div class="track-day-row${isDone ? ' done' : (!unlocked ? ' locked' : '')}"><div style="min-width:0;flex:1;"><div style="font-size:0.78rem;font-weight:800;">Day ${d.day}: ${escapeHtml(d.book)}</div><div style="font-size:0.65rem;color:var(--muted);">${escapeHtml(d.author)} · ${escapeHtml(d.focus)}</div></div><div style="display:flex;gap:5px;">${unlocked ? `<button type="button" class="wave-chip accent" data-trread="${escapeAttr(d.book)}" data-trauth="${escapeAttr(d.author)}">Read</button><button type="button" class="wave-chip${isDone ? ' active' : ''}" data-trdone="${escapeAttr(tr.id)}" data-trday="${d.day}">${isDone ? '✓' : 'Done'}</button>` : '<span style="font-size:0.65rem;color:var(--muted);">🔒</span>'}</div></div>`;
+  }).join('');
+  const expandBtn = tr.days.length > 4 ? `<button type="button" class="wave-chip" style="width:100%;justify-content:center;margin-top:7px;" data-trexpand="${escapeAttr(tr.id)}">${isExpanded ? '▴ Collapse Days' : `▾ Show all ${tr.days.length} days`}</button>` : '';
+  return `<div class="track-card" style="border-top:3px solid ${tr.accent};"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;"><strong style="font-size:0.92rem;line-height:1.25;">${escapeHtml(tr.title)}</strong><button type="button" class="wave-chip accent" data-trroadmap="${escapeAttr(tr.id)}">🗺 Map</button></div><div class="track-badges"><span class="track-badge mastery">${escapeHtml(tr.mastery)}</span><span class="track-badge">${tr.daysCount} days</span><span class="cached-pill">${doneDays.length}/${tr.daysCount}</span></div>${rows}${expandBtn}</div>`;
+}
+function renderTracksLab() {
+  const box = $('tracksList'); if (!box) return;
+  const prog = getTrackProgress(), f = tracksFilterState, q = String(f.q || '').trim().toLowerCase();
+  const filtered = GUIDED_TRACKS.filter((tr) => {
+    if (f.domain !== 'all' && tr.domainId !== f.domain) return false;
+    if (f.mastery !== 'all' && tr.mastery !== f.mastery) return false;
+    if (f.duration !== 'all' && tr.daysCount !== Number(f.duration)) return false;
+    if (f.startedOnly && (!Array.isArray(prog[tr.id]) || !prog[tr.id].length)) return false;
+    if (q && !`${tr.title} ${tr.domainLabel} ${tr.mastery} ${tr.daysCount} day`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  filtered.sort((a, b) => {
+    const da = Array.isArray(prog[a.id]) ? prog[a.id].length : 0, db = Array.isArray(prog[b.id]) ? prog[b.id].length : 0;
+    if (f.sort === 'short') return a.daysCount - b.daysCount || a.rank - b.rank;
+    if (f.sort === 'long') return b.daysCount - a.daysCount || a.rank - b.rank;
+    if (f.sort === 'prog') return (db / b.daysCount) - (da / a.daysCount) || a.rank - b.rank;
+    if (f.sort === 'az') return a.title.localeCompare(b.title);
+    return a.rank - b.rank;
+  });
+  if ($('tracksCountLabel')) $('tracksCountLabel').textContent = `Showing ${filtered.length} of ${GUIDED_TRACKS.length} tracks`;
+  renderVirtualList(box, filtered, (tr) => buildTrackCardHtml(tr, prog), { rowHeight: 220, chunkSize: 12 });
+}
+function renderTrackRoadmap(trackId) {
+  const box = $('gpRoadmapWrap'); if (!box) return;
+  const tr = GUIDED_TRACKS.find((x) => x.id === trackId) || GUIDED_TRACKS[0]; if (!tr) return;
+  activeRoadmapTrackId = tr.id;
+  const prog = getTrackProgress(), doneDays = Array.isArray(prog[tr.id]) ? prog[tr.id] : [];
+  const total = tr.days.length, pct = total ? Math.round((doneDays.length / total) * 100) : 0;
+  const pickerHtml = `<select id="gpTrackPicker" class="clean-select" style="margin-bottom:10px;padding:8px 10px;font-size:0.8rem;">${GUIDED_TRACKS.map((t) => `<option value="${escapeAttr(t.id)}"${t.id === tr.id ? ' selected' : ''}>${escapeHtml(t.title)}</option>`).join('')}</select>`;
+  const nodesHtml = tr.days.map((d, idx) => {
+    const isDone = doneDays.includes(d.day), unlocked = idx === 0 || doneDays.includes(tr.days[idx - 1].day) || isDone;
+    return `<div class="gp-dot${unlocked ? '' : ' locked'}"></div><div class="gp-node${isDone ? ' done' : ''}"><div class="gp-node-meta">Day ${d.day} of ${total}${isDone ? ' ✓' : ''}</div><div class="gp-node-cover">${buildProceduralCoverSvg(d.book, d.author, tr.accent, tr.domainId === 'stoicism' ? 'philosophy' : tr.domainId)}</div><div style="font-family:var(--display-font);font-size:0.95rem;font-weight:800;">${escapeHtml(d.book)}</div><div style="font-size:0.72rem;color:var(--muted);">${escapeHtml(d.author)}</div><div class="gp-node-btns"><button type="button" class="pill-btn" style="justify-content:center;" data-rmread="${escapeAttr(d.book)}" data-rmauth="${escapeAttr(d.author)}">Read</button><button type="button" class="wave-chip${isDone ? ' active' : ' accent'}" data-rmdone="${escapeAttr(tr.id)}" data-rmday="${d.day}">${isDone ? 'Completed ✓' : 'Mark Done'}</button></div></div>`;
+  }).join('');
+  box.innerHTML = `${pickerHtml}<div class="gp-plan-card"><div class="gp-kicker">Growth Plan · ${pct}% Complete</div><div class="gp-title">${escapeHtml(tr.title)}</div><div class="gp-badges"><span class="gp-badge">${escapeHtml(tr.mastery)}</span><span class="gp-badge">${doneDays.length}/${tr.daysCount} done</span></div></div><div class="gp-roadmap" style="--gp-prog:${pct}%;">${nodesHtml}</div>`;
+  if ($('gpTrackPicker')) $('gpTrackPicker').addEventListener('change', (e) => renderTrackRoadmap(e.target.value));
+}
+function syncTrackViewModeUI() {
+  const isRm = Boolean(uiPrefs && uiPrefs.roadmapTracks);
+  if ($('tracksViewModeBtn')) $('tracksViewModeBtn').textContent = isRm ? '☰ List View' : '🗺 Roadmap View';
+  if ($('tracksListControls')) $('tracksListControls').style.display = isRm ? 'none' : 'block';
+  if ($('tracksList')) $('tracksList').style.display = isRm ? 'none' : 'block';
+  if ($('gpRoadmapWrap')) $('gpRoadmapWrap').style.display = isRm ? 'block' : 'none';
+  if ($('tracksLoadMoreBtn')) $('tracksLoadMoreBtn').style.display = 'none';
+  if (isRm) renderTrackRoadmap(activeRoadmapTrackId || (GUIDED_TRACKS[0] && GUIDED_TRACKS[0].id));
 }
 
 // --- Audio Engine & Word Sync ---
@@ -608,18 +634,21 @@ function buildTokenizedBlock(titleText, contentText, keyPrefix) {
     verbatim += w + (i < a.length - 1 ? ' ' : '.\n\n');
     titleHtml += `<span class="tts-word" data-widx="${idx}" data-tok="${keyPrefix}">${escapeHtml(w)}</span> `;
   });
-  String(contentText || '').replace(/([^\n])\s*([•▪▸])\s+/g, '$1\n$2 ').split(/\n+/).map((s) => s.trim()).filter(Boolean).forEach((ln) => {
+  String(contentText || '').replace(/([^\n])\s*([•▪▸])\s+/g, '$1\n$2 ').split(/\n+/).map((s) => s.trim()).filter(Boolean).forEach((ln, li) => {
     const stripped = cleanDisplayText(ln.replace(/^(?:[•▪▸]|[-–—])\s+/, '')); if (!stripped) return;
+    const isMirror = li === 0 && /^mirror\s*:/i.test(stripped);
     const isGolden = /^(?:golden line|rule)\s*:/i.test(stripped);
+    const isMove = /^move\s*:/i.test(stripped);
     let lineHtml = '';
     stripped.split(/\s+/).filter(Boolean).forEach((w, wi, wa) => {
       const idx = tokens.length; tokens.push({ idx, word: w, el: null });
       verbatim += w + (wi < wa.length - 1 ? ' ' : '.\n');
       lineHtml += `<span class="tts-word" data-widx="${idx}" data-tok="${keyPrefix}">${escapeHtml(w)}</span> `;
     });
-    bodyHtml += isGolden
-      ? `<div class="tts-para golden-callout"><span>${lineHtml}</span><button type="button" class="golden-copy-btn" data-gcopy="${escapeAttr(stripped.replace(/^(?:golden line|rule)\s*:\s*/i, ''))}">Copy</button></div>`
-      : `<p class="tts-para">${lineHtml}</p>`;
+    if (isMirror) bodyHtml += `<div class="tts-para beat-hook">${lineHtml}</div>`;
+    else if (isGolden) bodyHtml += `<div class="tts-para golden-callout"><span>${lineHtml}</span><button type="button" class="golden-copy-btn" data-gcopy="${escapeAttr(stripped.replace(/^(?:golden line|rule)\s*:\s*/i, ''))}">Copy</button></div>`;
+    else if (isMove) bodyHtml += `<div class="tts-para beat-move"><span class="tts-bullet">✓</span><span class="tts-para-text">${lineHtml}<button type="button" class="try-today-btn" data-try="${escapeAttr(stripped.replace(/^move\s*:\s*/i, '').slice(0, 220))}">+ Try Today</button></span></div>`;
+    else bodyHtml += `<p class="tts-para">${lineHtml}</p>`;
   });
   return { tokens, verbatim: verbatim.trim(), titleHtml, bodyHtml };
 }
@@ -647,25 +676,17 @@ function startVizLoop() {
   if (vizRafId || reducedFx) return;
   const frame = () => {
     if (ttsState !== 'playing' && !$('listenFocusOverlay').classList.contains('show')) { vizRafId = null; return; }
-    vizPhase += 0.065;
-    const acc = getThemeObj(currentThemeId).accent || '#38bdf8';
+    vizPhase += 0.065; const acc = getThemeObj(currentThemeId).accent || '#38bdf8';
     const mpC = $('mpVizCanvas');
     if (mpC) {
       const g = mpC.getContext('2d'); g.clearRect(0, 0, mpC.width, mpC.height); g.fillStyle = acc;
-      for (let i = 0; i < 32; i++) {
-        const w = Math.abs(Math.sin(vizPhase * 2 + i * 0.45)), bh = Math.max(3, w * (ttsState === 'playing' ? mpC.height - 6 : 6));
-        g.fillRect(i * (mpC.width / 32) + 2, (mpC.height - bh) / 2, (mpC.width / 32) - 5, bh);
-      }
+      for (let i = 0; i < 32; i++) { const w = Math.abs(Math.sin(vizPhase * 2 + i * 0.45)), bh = Math.max(3, w * (ttsState === 'playing' ? mpC.height - 6 : 6)); g.fillRect(i * (mpC.width / 32) + 2, (mpC.height - bh) / 2, (mpC.width / 32) - 5, bh); }
     }
     const lfC = $('lfVizCanvas');
     if (lfC && $('listenFocusOverlay').classList.contains('show')) {
       const g = lfC.getContext('2d'), cx = lfC.width / 2, cy = lfC.height / 2;
       g.clearRect(0, 0, lfC.width, lfC.height); g.strokeStyle = acc; g.lineWidth = 4; g.lineCap = 'round';
-      for (let i = 0; i < 36; i++) {
-        const ang = (Math.PI * 2 * i) / 36 + vizPhase * 0.14, mag = ttsState === 'playing' ? (12 + Math.abs(Math.sin(vizPhase * 2.4 + i * 0.5)) * 34) : 6;
-        g.beginPath(); g.moveTo(cx + Math.cos(ang) * 144, cy + Math.sin(ang) * 144);
-        g.lineTo(cx + Math.cos(ang) * (144 + mag), cy + Math.sin(ang) * (144 + mag)); g.stroke();
-      }
+      for (let i = 0; i < 36; i++) { const ang = (Math.PI * 2 * i) / 36 + vizPhase * 0.14, mag = ttsState === 'playing' ? (12 + Math.abs(Math.sin(vizPhase * 2.4 + i * 0.5)) * 34) : 6; g.beginPath(); g.moveTo(cx + Math.cos(ang) * 144, cy + Math.sin(ang) * 144); g.lineTo(cx + Math.cos(ang) * (144 + mag), cy + Math.sin(ang) * (144 + mag)); g.stroke(); }
     }
     vizRafId = requestAnimationFrame(frame);
   };
@@ -739,7 +760,7 @@ async function playItemWithTTS(cacheKey, verbatim, toneStyle, voiceOverride) {
 }
 function startDiscoverAudio() {
   if (!currentCards.length) return;
-  const c = currentCards[activeCardIndex]; ttsMode = 'discover';
+  const c = getActiveCardDisplay(); ttsMode = 'discover';
   lastAudioCtx = { mode: 'discover', scope: 'discover', idx: activeCardIndex };
   updateMiniPlayer(true, `${activeDiscoverDepth} • ${activeCardIndex + 1}/${currentCards.length}`, c.title);
   playItemWithTTS(discoverAudioCacheKey((currentBook && currentBook.title) || '', activeDiscoverDepth, insightRound, activeCardIndex, getSelectedVoiceId()), buildPlainVerbatim(c.title, c.content), c.voice_style);
@@ -773,7 +794,78 @@ function playPlaylistItem(idx) {
   playItemWithTTS(it.cacheKey, it.verbatim, it.voice_style || 'clear narration', it.voiceName || getSelectedVoiceId());
 }
 
-// --- Discover Depth Modes & Exhaustive Summaries ---
+// --- Full v8.12 Discover Card Engine (Swipe, Drag, Tilt, Lenses, Double-Tap, Edge-Tap, More Sheet) ---
+function lensCacheKey(lensId) { return slugKey(`${currentBook ? currentBook.title : ''}_${activeDiscoverDepth}_w${insightRound}_c${activeCardIndex}_${lensId}`); }
+function getActiveCardDisplay() {
+  const base = currentCards[activeCardIndex]; if (!base) return { hook_tag: '', title: '', content: '', voice_style: '' };
+  if (activeLens === 'original') return base;
+  const ov = currentLensMap[lensCacheKey(activeLens)];
+  return ov ? { hook_tag: base.hook_tag || '', title: ov.title, content: ov.content, voice_style: base.voice_style } : base;
+}
+async function switchCardLens(lensId) {
+  if (!currentBook || !currentCards.length) return;
+  haptic();
+  if (lensId === 'original') { activeLens = 'original'; renderActiveCard(false); return; }
+  const lk = lensCacheKey(lensId); if (currentLensMap[lk]) { activeLens = lensId; renderActiveCard(false); return; }
+  const personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
+  const base = currentCards[activeCardIndex], map = { eli15: 'simple ELI15', stoic: 'Stoic philosophy', workplace: 'workplace case study', story: 'short story', hinglish: 'Hindi/Hinglish (Roman script)' };
+  activeLens = lensId; showToast(`Rewriting via ${lensId.toUpperCase()}...`);
+  try {
+    const res = await callGeminiStructured(personalKey, `Rewrite this insight from "${currentBook.title}" using ${map[lensId] || lensId}. Title: ${base.title} Content: ${base.content} Return JSON {title,content}.`, LENS_SCHEMA, false, false);
+    currentLensMap[lk] = { title: sanitizeCardTitle(res.data.title, base.title), content: String(res.data.content || base.content).trim() };
+    renderActiveCard(false);
+  } catch { activeLens = 'original'; renderActiveCard(false); }
+}
+async function toggleBilingualView() {
+  if (!currentBook || !currentCards.length) return;
+  if (activeBilingual) { activeBilingual = false; renderActiveCard(false); return; }
+  const key = slugKey(`${currentBook.title}_w${insightRound}_c${activeCardIndex}`);
+  if (bilingualMap[key]) { activeBilingual = true; renderActiveCard(false); return; }
+  const personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
+  showToast('Building EN + Hinglish split view...');
+  try {
+    const res = await callGeminiStructured(personalKey, `Split this insight into 3-4 paired lines of English + Hinglish (Roman script).\nText: ${getActiveCardDisplay().content}\nReturn JSON array of {en, hi}.`, BILINGUAL_SCHEMA, true, false);
+    bilingualMap[key] = res.data; activeBilingual = true; renderActiveCard(false);
+  } catch { showToast('Split view unavailable'); }
+}
+function saveCardObject(bookTitle, tag, body, mood, anchorEl) {
+  const p = getProfile();
+  if (p.saved.some((s) => s.book.toLowerCase() === String(bookTitle || '').toLowerCase() && s.tag.toLowerCase() === String(tag || '').toLowerCase())) { showToast('Already saved'); return false; }
+  p.saved.unshift({ book: bookTitle, tag, body, mood: mood || currentMood, date: new Date().toLocaleDateString() });
+  saveProfile(p); scheduleSrsCard(bookTitle, tag, body, mood || currentMood); floatXpPop('✓ Saved', anchorEl); return true;
+}
+function saveCurrentCardOnly(anchorEl) {
+  if (!currentBook || !currentCards.length) return;
+  haptic(); const d = getActiveCardDisplay();
+  if (saveCardObject(currentBook.title, d.title, d.content, currentMood, anchorEl)) showToast('Saved + scheduled for Memory Check');
+}
+function nextCard() {
+  if (!currentCards.length) return;
+  haptic(); stopAudio(false); activeLens = 'original'; activeBilingual = false;
+  activeCardIndex = (activeCardIndex + 1) % currentCards.length;
+  if (activeCardIndex === 0 && currentCards.length > 1) triggerCelebration($('cardStage'), 'Finished full deck! 🎉');
+  renderActiveCard(false);
+}
+function prevCard() {
+  if (!currentCards.length) return;
+  haptic(); stopAudio(false); activeLens = 'original'; activeBilingual = false;
+  activeCardIndex = (activeCardIndex - 1 + currentCards.length) % currentCards.length;
+  renderActiveCard(false);
+}
+function swipeRightSave() { saveCurrentCardOnly(); nextCard(); }
+function renderSegmentBar() {
+  const bar = $('segmentBar'); if (!bar) return;
+  if (!currentCards.length || (activeDiscoverDepth !== 'spark' && activeDiscoverDepth !== 'blueprint')) { bar.innerHTML = ''; return; }
+  bar.innerHTML = currentCards.map((_, i) => `<button type="button" class="seg-dot${i < activeCardIndex ? ' done' : (i === activeCardIndex ? ' active' : '')}" data-segidx="${i}" aria-label="Card ${i + 1}"></button>`).join('');
+}
+function renderDeckWaveBar() {
+  const bar = $('deckWaveBar'); if (!bar) return;
+  if (!currentBook || !['spark', 'blueprint'].includes(activeDiscoverDepth)) { bar.style.display = 'none'; return; }
+  const waves = getBookDepthWaves(getProfile(), currentBook, activeDiscoverDepth);
+  if (waves.length <= 1) { bar.style.display = 'none'; return; }
+  bar.innerHTML = waves.map((w, wi) => `<button type="button" class="deck-wave-pill${w.wave === insightRound ? ' active' : ''}" data-wpos="${wi}">W${w.wave} (${w.cards.length})</button>`).join('');
+  bar.style.display = 'flex';
+}
 function updateDiscoverDepthUI() {
   document.querySelectorAll('#discoverDepthBar .depth-action-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-depth') === activeDiscoverDepth));
   if ($('discoverDeckWrap')) $('discoverDeckWrap').style.display = (activeDiscoverDepth === 'spark' || activeDiscoverDepth === 'blueprint') ? 'block' : 'none';
@@ -781,24 +873,147 @@ function updateDiscoverDepthUI() {
   if ($('discoverCheatWrap')) $('discoverCheatWrap').style.display = activeDiscoverDepth === 'cheatsheet' ? 'block' : 'none';
   if ($('discoverCasesWrap')) $('discoverCasesWrap').style.display = activeDiscoverDepth === 'cases' ? 'block' : 'none';
   if ($('discoverMindmapWrap')) $('discoverMindmapWrap').style.display = activeDiscoverDepth === 'mindmap' ? 'block' : 'none';
+  if ($('deckDepthBadge')) $('deckDepthBadge').textContent = activeDiscoverDepth === 'exhaustive' ? 'Exhaustive · Chapters' : (activeDiscoverDepth === 'cheatsheet' ? 'Cheat Sheet · 1-Page' : (activeDiscoverDepth === 'cases' ? `Cases · ${currentCases.length}` : (activeDiscoverDepth === 'mindmap' ? 'Visual Mindmap' : `${activeDiscoverDepth === 'blueprint' ? 'Blueprint' : 'Spark'} · ${currentCards.length} Cards · W${insightRound}`)));
 }
-function renderActiveCard() {
-  const stage = $('cardStage'); if (!stage || !currentCards.length) return;
-  const c = currentCards[activeCardIndex];
-  const tok = buildTokenizedBlock(sanitizeCardTitle(c.title, (currentBook && currentBook.title) || 'Card'), c.content, 'd');
+
+function renderActiveCard(keepContinuous) {
+  if (!keepContinuous) stopAudio(false);
+  const stage = $('cardStage'); if (!stage) return;
+  stage.innerHTML = ''; if (!currentCards.length) return;
+  const disp = getActiveCardDisplay(), base = currentCards[activeCardIndex], toneStyle = base.voice_style || 'clear narration';
+  const tok = buildTokenizedBlock(sanitizeCardTitle(disp.title, `${(currentBook && currentBook.title) || 'Book'} — ${activeCardIndex + 1}`), disp.content, 'd');
   activeTokens = tok.tokens; activeVerbatim = tok.verbatim; lastActiveWordIdx = -1;
-  stage.innerHTML = `<div class="insight-card" data-anim="${getAnimStyle()}" data-eq="${eqStyle}"><div class="card-top-row"><span class="tone-pill">${escapeHtml(c.voice_style || 'clear narration')}</span><button type="button" id="cardPlayBtn" class="play-btn"><span>▶ Listen</span></button></div><div class="card-scroll-wrap"><div class="card-scroll"><div class="card-tag">${tok.titleHtml}</div><div class="card-body">${tok.bodyHtml}</div></div></div><div class="card-footer"><button type="button" id="prevCardBtn" class="nav-btn">←</button><button type="button" id="saveCardBtn" class="nav-btn accent">Save</button><button type="button" id="nextCardBtn" class="nav-btn primary">Next →</button></div></div>`;
-  stage.querySelectorAll('.tts-word').forEach((sp) => { const i = parseInt(sp.getAttribute('data-widx'), 10); if (activeTokens[i]) activeTokens[i].el = sp; });
-  applySmartLinksToContainer(stage.querySelector('.card-body'));
-  $('cardPlayBtn').onclick = () => { if (ttsMode === 'discover' && ttsState === 'playing') stopAudio(false); else startDiscoverAudio(); };
-  $('prevCardBtn').onclick = () => { activeCardIndex = (activeCardIndex - 1 + currentCards.length) % currentCards.length; renderActiveCard(); };
-  $('nextCardBtn').onclick = () => { activeCardIndex = (activeCardIndex + 1) % currentCards.length; renderActiveCard(); };
-  $('saveCardBtn').onclick = () => {
-    const p = getProfile(); p.saved.unshift({ book: (currentBook && currentBook.title) || 'MindLib', tag: c.title, body: c.content, mood: currentMood, date: new Date().toLocaleDateString() });
-    saveProfile(p); scheduleSrsCard((currentBook && currentBook.title) || 'MindLib', c.title, c.content, currentMood); showToast('Saved + scheduled for Memory Check');
+  updateDiscoverDepthUI(); renderSegmentBar(); setPinProgress(((activeCardIndex + 1) / Math.max(1, currentCards.length)) * 100);
+
+  let g2 = null, g1 = null;
+  if (currentCards.length > 2) { g2 = document.createElement('div'); g2.className = 'ghost-card ghost-2'; stage.appendChild(g2); }
+  if (currentCards.length > 1) { g1 = document.createElement('div'); g1.className = 'ghost-card ghost-1'; stage.appendChild(g1); }
+
+  const biKey = slugKey(`${currentBook ? currentBook.title : ''}_w${insightRound}_c${activeCardIndex}`);
+  const bodyContentHtml = (activeBilingual && bilingualMap[biKey])
+    ? bilingualMap[biKey].map((p) => `<div class="bilingual-pair"><div class="bilingual-en">${escapeHtml(p.en)}</div><div class="bilingual-hi">${escapeHtml(p.hi)}</div></div>`).join('')
+    : tok.bodyHtml;
+  const lensHtml = LENS_OPTIONS.map((ln) => `<button type="button" class="lens-chip${activeLens === ln.id ? ' active' : ''}" data-lens="${ln.id}">${escapeHtml(ln.label)}</button>`).join('')
+    + `<button type="button" class="lens-chip${activeBilingual ? ' active' : ''}" data-lens="__bi__">EN+HI</button>`;
+
+  const el = document.createElement('div');
+  el.className = 'insight-card stagger-item';
+  el.setAttribute('data-anim', getAnimStyle());
+  el.setAttribute('data-eq', eqStyle);
+  el.innerHTML = `<div class="tts-progress-line"></div>
+    <div id="swipeBadgeSave" class="swipe-badge save">SAVE</div>
+    <div id="swipeBadgeNext" class="swipe-badge next">NEXT →</div>
+    <div class="card-top-row"><div class="tone-pill" title="${escapeAttr(toneStyle)}">Tone: ${escapeHtml(toneStyle)}</div><span class="read-time-chip">${estimateReadTime(disp.content)}</span><button type="button" id="cardPlayBtn" class="play-btn"><span>▶ Listen</span></button></div>
+    <div class="lens-strip" id="cardLensStrip">${lensHtml}</div>
+    <div id="cardScrollWrap" class="card-scroll-wrap"><div id="cardScroll" class="card-scroll">${disp.hook_tag ? `<span class="hook-tag-pill">${escapeHtml(disp.hook_tag)}</span>` : ''}<div class="card-tag">${tok.titleHtml}</div><div class="card-body">${bodyContentHtml}</div><div id="cardCounterpointSlot"></div></div></div>
+    <div class="card-footer"><button type="button" id="prevCardBtn" class="nav-btn">←</button><button type="button" id="saveCardBtn" class="nav-btn accent">Save</button><button type="button" id="moreCardBtn" class="nav-btn">⋯ More</button><button type="button" id="nextCardBtn" class="nav-btn primary">Next →</button></div>`;
+  stage.appendChild(el);
+  el.querySelectorAll('.tts-word').forEach((sp) => { const i = parseInt(sp.getAttribute('data-widx'), 10); if (activeTokens[i]) activeTokens[i].el = sp; });
+  applySmartLinksToContainer(el.querySelector('.card-body'));
+
+  $('cardPlayBtn').onclick = () => { haptic(); if (ttsMode === 'discover' && (ttsState === 'playing' || ttsState === 'loading')) stopAudio(false); else startDiscoverAudio(); };
+  $('prevCardBtn').onclick = prevCard;
+  $('nextCardBtn').onclick = nextCard;
+  $('saveCardBtn').onclick = () => saveCurrentCardOnly($('saveCardBtn'));
+  $('moreCardBtn').onclick = () => { if ($('cardMoreSubtitle')) $('cardMoreSubtitle').textContent = `${currentBook ? currentBook.title : ''} — ${disp.title}`; if ($('cardMoreModal')) $('cardMoreModal').style.display = 'flex'; };
+  $('cardLensStrip').addEventListener('click', (e) => {
+    const ch = e.target.closest('.lens-chip'); if (!ch) return;
+    const lv = ch.getAttribute('data-lens');
+    if (lv === '__bi__') toggleBilingualView(); else { activeBilingual = false; switchCardLens(lv); }
+  });
+
+  // Desktop 3D mouse tilt
+  let tracking = false;
+  el.addEventListener('mousemove', (e) => {
+    if (reducedFx || window.innerWidth < 960 || tracking) return;
+    const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transition = 'transform 0.08s ease';
+    el.style.transform = `rotateY(${(px * 4.5).toFixed(2)}deg) rotateX(${(-py * 3.5).toFixed(2)}deg)`;
+    if (g1) g1.style.transform = `translateY(11px) translateX(${(-px * 8).toFixed(1)}px) scale(0.965)`;
+    if (g2) g2.style.transform = `translateY(21px) translateX(${(-px * 14).toFixed(1)}px) scale(0.93)`;
+  });
+  el.addEventListener('mouseleave', () => {
+    if (tracking) return;
+    el.style.transition = 'transform 0.25s ease'; el.style.transform = '';
+    if (g1) g1.style.transform = 'translateY(11px) scale(0.965)';
+    if (g2) g2.style.transform = 'translateY(21px) scale(0.93)';
+  });
+
+  // Double-tap, Golden Line copy, + Try Today & word-seek
+  const sc = $('cardScroll'), saveBadge = $('swipeBadgeSave'), nextBadge = $('swipeBadgeNext');
+  let lastTap = 0;
+  sc.addEventListener('click', (e) => {
+    const gcopy = e.target.closest('.golden-copy-btn');
+    if (gcopy) { e.stopPropagation(); navigator.clipboard?.writeText(gcopy.getAttribute('data-gcopy')).then(() => showToast('Golden line copied!')); return; }
+    const tryBtn = e.target.closest('.try-today-btn');
+    if (tryBtn) { e.stopPropagation(); addExperiment(tryBtn.getAttribute('data-try'), currentBook ? currentBook.title : 'Discover', '24h'); tryBtn.textContent = '✓ Pinned'; tryBtn.disabled = true; return; }
+    if (e.target.closest('.smart-link')) return;
+    const now = Date.now();
+    if (now - lastTap < 310) {
+      const act = (uiPrefs && uiPrefs.gestDoubleTap) || 'save';
+      if (act === 'listen') { if (ttsMode === 'discover' && ttsState === 'playing') stopAudio(false); else startDiscoverAudio(); }
+      else if (act === 'highlight') { const gm = /GOLDEN LINE:\s*([^\n]+)/i.exec(disp.content || ''); addHighlight(currentBook ? currentBook.title : 'MindLib', disp.title, gm ? gm[1] : disp.title); }
+      else if (act === 'next') nextCard();
+      else saveCurrentCardOnly(sc);
+      lastTap = 0; return;
+    }
+    lastTap = now;
+  });
+
+  // Swipe-to-change-card & edge-tap gesture
+  let sx = 0, sy = 0, cx = 0, axis = null;
+  function applyDragVisual(dx) {
+    const pr = Math.min(1, Math.abs(dx) / 100), shX = Math.max(-28, Math.min(28, Math.round(-dx * 0.22)));
+    el.style.transform = `translateX(${dx}px) rotate(${dx * 0.028}deg)`;
+    el.style.boxShadow = `${shX}px 24px 52px -12px rgba(0,0,0,0.66)`;
+    if (g1) { g1.style.transition = 'none'; g1.style.transform = `translateY(${(11 * (1 - pr)).toFixed(1)}px) scale(${(0.965 + 0.035 * pr).toFixed(3)})`; }
+    if (saveBadge && nextBadge) {
+      if (dx > 28) { saveBadge.style.opacity = String(pr); nextBadge.style.opacity = '0'; }
+      else if (dx < -28) { nextBadge.style.opacity = String(pr); saveBadge.style.opacity = '0'; }
+      else { saveBadge.style.opacity = '0'; nextBadge.style.opacity = '0'; }
+    }
+  }
+  function finishDrag() {
+    if (saveBadge) saveBadge.style.opacity = '0';
+    if (nextBadge) nextBadge.style.opacity = '0';
+    el.classList.remove('is-dragging');
+    el.style.transition = 'transform 0.22s ease, opacity 0.2s ease, box-shadow 0.22s ease';
+    el.style.boxShadow = '';
+    if (cx > 90) { el.style.transform = 'translateX(120%) rotate(10deg)'; el.style.opacity = '0'; setTimeout(swipeRightSave, 160); }
+    else if (cx < -90) { el.style.transform = 'translateX(-120%) rotate(-10deg)'; el.style.opacity = '0'; setTimeout(nextCard, 160); }
+    else { el.style.transform = 'translateX(0) rotate(0)'; if (g1) g1.style.transform = 'translateY(11px) scale(0.965)'; }
+  }
+  el.addEventListener('touchstart', (e) => {
+    if (e.target.closest('button') || e.target.closest('.lens-strip')) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; cx = 0; axis = null; tracking = true;
+    el.style.transition = 'none';
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (!tracking) return;
+    const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+    if (!axis) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dy) >= Math.abs(dx) * 0.9) { axis = 'vertical'; return; }
+      if (Math.abs(dx) > Math.abs(dy) * 1.25) { axis = 'horizontal'; suppressWordClickUntil = Date.now() + 300; } else return;
+    }
+    if (axis === 'vertical') return;
+    e.preventDefault(); cx = dx; applyDragVisual(dx);
+  }, { passive: false });
+  const endTouch = () => {
+    if (!tracking) return; tracking = false;
+    if (axis === 'horizontal') finishDrag();
+    else if (Math.abs(cx) < 6 && (!uiPrefs || uiPrefs.gestEdgeTap !== 'off')) {
+      const r = el.getBoundingClientRect();
+      if (sx < r.left + r.width * 0.16) prevCard();
+      else if (sx > r.right - r.width * 0.16) nextCard();
+    }
+    axis = null;
   };
-  setPinProgress(((activeCardIndex + 1) / currentCards.length) * 100);
+  el.addEventListener('touchend', endTouch, { passive: true });
+  el.addEventListener('touchcancel', endTouch, { passive: true });
 }
+
+// --- Summaries, Cheat Sheet, Cases, Mindmap ---
 function renderSummaryView(scope) {
   const st = getSumState(scope), els = getSumEls(scope); if (!st.data) return;
   const items = [];
@@ -853,11 +1068,93 @@ async function openCheatSheet(book) {
     applySmartLinksToContainer($('discCheatContent'));
   } catch { $('discCheatContent').innerHTML = '<div class="empty-state"><div class="empty-state-title">Could not build Cheat Sheet</div></div>'; }
 }
+function getFilteredCasesRows() {
+  let rows = currentCases.slice();
+  if (casesFilterCat !== 'all') rows = rows.filter((c) => String(c.category || '').toLowerCase() === casesFilterCat);
+  if (casesSort === 'surprise') rows.sort((a, b) => (Number(b.surprise_score) || 0) - (Number(a.surprise_score) || 0));
+  return rows;
+}
+function renderSketchbookGrid() {
+  const box = $('discSketchbookGrid'); if (!box) return;
+  const rows = getFilteredCasesRows();
+  box.setAttribute('data-skanim', uiPrefs.sketchAnim || 'ink');
+  box.setAttribute('data-paper', uiPrefs.sketchPaper || 'default');
+  if (!rows.length) { box.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-state-title">No panels yet</div></div>'; return; }
+  box.innerHTML = rows.map((c, i) => {
+    const col = getCaseColor(c.category), outTxt = casesSpoiler ? 'Outcome hidden (toggle Predict off)' : c.outcome;
+    return `<article class="sketch-panel" style="border-top:3px solid ${col};"><div class="sketch-panel-body"><div class="sketch-panel-num"><span>Panel ${i + 1} · ${escapeHtml(c.category || 'case')}</span></div><div class="sketch-panel-title">${escapeHtml(c.title)}</div><div class="sketch-panel-cap"><strong>Setup:</strong> ${escapeHtml(c.setup)}</div><div class="sketch-panel-cap"><strong>Shift:</strong> ${escapeHtml(c.turning_point)}</div><div class="sketch-panel-cap" style="color:var(--muted);"><strong>Result:</strong> ${escapeHtml(outTxt)}</div><div class="sketch-panel-foot"><span class="sketch-moral">“${escapeHtml(c.moral)}”</span><div style="display:flex;gap:4px;"><button type="button" class="wave-chip js-sk-reshuf" data-sk-i="${i}">↻</button><button type="button" class="wave-chip js-sk-doodle" data-sk-i="${i}">✏</button><button type="button" class="wave-chip accent js-sk-save" data-sk-i="${i}">Save</button></div></div></div></article>`;
+  }).join('');
+  applySmartLinksToContainer(box);
+}
+function renderCasesList() {
+  const box = $('discCasesList'); if (!box) return;
+  const rows = getFilteredCasesRows();
+  if (!rows.length) { box.innerHTML = '<div class="empty-state"><div class="empty-state-title">No cases extracted yet</div></div>'; return; }
+  box.innerHTML = rows.map((c, i) => `<article class="case-card" style="--case-color:${getCaseColor(c.category)};"><span class="case-node-dot"></span><div class="case-meta-top"><span class="case-cat-badge">${escapeHtml(c.category || 'modern')}</span></div><div class="case-title">${escapeHtml(c.title)}</div><div class="case-part"><strong>Setup:</strong> ${escapeHtml(c.setup)}</div><div class="case-part"><strong>Turning Point:</strong> ${escapeHtml(c.turning_point)}</div><div class="case-spoiler-box">${casesSpoiler ? `<button type="button" class="wave-chip accent js-case-reveal" data-cr="${i}">👁 Reveal Outcome</button><div class="accordion-wrap" id="caseOut_${i}"><div><div class="case-part"><strong>Outcome:</strong> ${escapeHtml(c.outcome)}</div></div></div>` : `<div class="case-part"><strong>Outcome:</strong> ${escapeHtml(c.outcome)}</div>`}</div><div class="case-moral">“${escapeHtml(c.moral)}”</div></article>`).join('');
+  applySmartLinksToContainer(box);
+  if (casesViewMode === 'sketchbook') renderSketchbookGrid();
+}
+function syncCasesViewModeUI() {
+  if ($('casesViewTimelineBtn')) $('casesViewTimelineBtn').classList.toggle('active', casesViewMode === 'timeline');
+  if ($('casesViewSketchBtn')) $('casesViewSketchBtn').classList.toggle('active', casesViewMode === 'sketchbook');
+  if ($('skAnimBar')) $('skAnimBar').classList.toggle('show', casesViewMode === 'sketchbook');
+  if ($('skPaperBar')) $('skPaperBar').classList.toggle('show', casesViewMode === 'sketchbook');
+  if ($('discCasesList')) $('discCasesList').style.display = casesViewMode === 'timeline' ? 'flex' : 'none';
+  if ($('discSketchbookGrid')) $('discSketchbookGrid').style.display = casesViewMode === 'sketchbook' ? '' : 'none';
+  if (casesViewMode === 'sketchbook') renderSketchbookGrid();
+}
+async function openCasesTab(book, forceRegen) {
+  const key = `mindlib_cases_${slugKey(book.key || `${book.title}|${book.author || ''}`)}`;
+  if (!forceRegen) {
+    const rec = await idbGet('cases', key), local = (rec && Array.isArray(rec.data)) ? rec.data : safeParse(safeGet(key), null);
+    if (local && local.length) { currentCases = local; $('discCasesStatus').textContent = `Loaded offline • ${local.length} cases.`; renderCasesList(); return; }
+  }
+  const personalKey = safeGet('gemini_api_key') || '';
+  if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
+  if ($('casesComicSkeleton')) $('casesComicSkeleton').style.display = 'grid';
+  $('discCasesStatus').textContent = 'Extracting cases & stories...';
+  try {
+    const res = await callGeminiStructured(personalKey, `Extract 8 real-world cases/experiments from "${book.title}" by ${book.author}. Return JSON array {title, category, chapter_ref, surprise_score, setup, turning_point, outcome, moral}.`, CASES_SCHEMA, true, false);
+    currentCases = res.data.filter((c) => c && c.title && c.outcome);
+    idbPut('cases', { id: key, data: currentCases, updatedAt: Date.now() }); safeSet(key, JSON.stringify(currentCases));
+    $('discCasesStatus').textContent = `Saved offline • ${currentCases.length} cases.`; renderCasesList();
+  } catch (e) { $('discCasesStatus').textContent = `Error: ${e.message}`; }
+  finally { if ($('casesComicSkeleton')) $('casesComicSkeleton').style.display = 'none'; }
+}
+function renderMindmapView() {
+  const svg = $('mindmapSvg'), wrap = $('mmSvgWrap'); if (!svg || !currentMindmap) return;
+  const pal = getExportPalette(), branches = (currentMindmap.branches || []).slice(0, 6);
+  const cx = 600, cy = 380, rx = 310, ry = 215, cols = [pal.accent, '#22c55e', '#f59e0b', '#fb7185', '#a78bfa', '#2dd4bf'];
+  let lines = '', nodes = '';
+  branches.forEach((br, i) => {
+    const a = (Math.PI * 2 * i) / Math.max(1, branches.length) - Math.PI / 2;
+    const bx = Math.round(cx + Math.cos(a) * rx), by = Math.round(cy + Math.sin(a) * ry), col = cols[i % cols.length];
+    lines += `<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="3"/>`;
+    nodes += `<rect x="${bx - 90}" y="${by - 24}" width="180" height="48" rx="12" fill="${pal.surface}" stroke="${col}" stroke-width="2"/><text x="${bx}" y="${by + 5}" fill="${pal.ink}" font-size="13" font-weight="800" text-anchor="middle">${escapeXml(cleanDisplayText(br.label).slice(0, 20))}</text>`;
+  });
+  svg.innerHTML = `<rect width="1200" height="760" fill="${pal.bg}"/>${lines}<rect x="${cx - 115}" y="${cy - 40}" width="230" height="80" rx="18" fill="${pal.accent}"/><text x="${cx}" y="${cy + 5}" fill="#071019" font-size="16" font-weight="800" text-anchor="middle">${escapeXml(cleanDisplayText(currentMindmap.center || 'Book').slice(0, 22))}</text>${nodes}`;
+  if (wrap) wrap.style.width = `${Math.round(mmZoom * 100)}%`;
+  if ($('mmZoomLevel')) $('mmZoomLevel').textContent = `${Math.round(mmZoom * 100)}%`;
+}
+async function openMindmapTab(book, forceRegen) {
+  const key = `mindlib_mm_${slugKey(book.key || `${book.title}|${book.author || ''}`)}`;
+  if (!forceRegen) {
+    const rec = await idbGet('cheatsheets', key), local = (rec && rec.data) || safeParse(safeGet(key), null);
+    if (local && local.branches) { currentMindmap = local; $('discMindmapStatus').textContent = 'Loaded offline.'; renderMindmapView(); return; }
+  }
+  const personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
+  $('discMindmapStatus').textContent = 'Building visual mindmap...';
+  try {
+    const res = await callGeminiStructured(personalKey, `Visual mindmap for "${book.title}" by ${book.author}. Return JSON {center, thesis, branches (5-6 items with label, summary, nodes)}.`, MINDMAP_SCHEMA, false, false);
+    currentMindmap = res.data; idbPut('cheatsheets', { id: key, data: currentMindmap, updatedAt: Date.now() }); safeSet(key, JSON.stringify(currentMindmap));
+    $('discMindmapStatus').textContent = 'Saved offline.'; renderMindmapView();
+  } catch (e) { $('discMindmapStatus').textContent = `Error: ${e.message}`; }
+}
 function switchDiscoverDepth(depth, forceFresh) {
   if (!currentBook) return;
   haptic(); stopAudio(false); activeDiscoverDepth = depth; updateDiscoverDepthUI();
-  if (depth === 'cases') { features.syncCasesViewModeUI(); features.extractCasesForBook(currentBook, forceFresh); }
-  else if (depth === 'mindmap') features.buildMindmapForBook(currentBook, forceFresh);
+  if (depth === 'cases') { syncCasesViewModeUI(); openCasesTab(currentBook, forceFresh); }
+  else if (depth === 'mindmap') openMindmapTab(currentBook, forceFresh);
   else if (depth === 'cheatsheet') openCheatSheet(currentBook);
   else if (depth === 'exhaustive') openSummaryForScope('discover', currentBook, forceFresh);
   else openDiscoverBook(currentBook, depth);
@@ -867,6 +1164,14 @@ async function openDiscoverBook(book, depth = 'spark') {
   if ($('deckBookTitle')) $('deckBookTitle').textContent = book.title;
   if ($('deckSection')) $('deckSection').style.display = 'block';
   updateDiscoverDepthUI();
+  const waves = getBookDepthWaves(getProfile(), book, depth);
+  if (waves.length && !forceNewBookFlag) {
+    const lw = waves[waves.length - 1]; currentCards = lw.cards.slice(); insightRound = lw.wave || 1;
+    activeCardIndex = Math.min(lw.lastCardIdx || 0, currentCards.length - 1);
+    renderDeckWaveBar(); renderActiveCard(false);
+    $('deckSection').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
   const personalKey = safeGet('gemini_api_key') || '';
   if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
   showLoader(`Distilling "${book.title}"...`);
@@ -874,14 +1179,15 @@ async function openDiscoverBook(book, depth = 'spark') {
     const count = depth === 'blueprint' ? 10 : 8;
     const res = await callGeminiStructured(personalKey, `Analyze "${book.title}" by ${book.author}.\n${buildWriterSystemDirective(true)}\nReturn EXACTLY ${count} items.`, CARD_SCHEMA, true, false, showLoader);
     currentCards = res.data.map((c, i) => ({ hook_tag: cleanDisplayText(c.hook_tag || 'Insight'), title: sanitizeCardTitle(c.title, `${book.title} — ${i + 1}`), content: String(c.content || '').trim(), voice_style: c.voice_style || '' })).filter((c) => c.content);
-    activeCardIndex = 0; renderActiveCard();
-    const p = getProfile(); p.history = p.history.filter((h) => h.title.toLowerCase() !== book.title.toLowerCase());
-    p.history.unshift({ title: book.title, author: book.author || 'Unknown', key: book.key || '', lastDepth: depth, date: new Date().toLocaleDateString() });
-    saveProfile(p); recordReadingActivity(`disc:${book.title}`, MOODS[currentMood].label);
+    activeCardIndex = 0; insightRound = waves.length + 1;
+    saveWaveToHistory(book, depth, insightRound, currentCards);
+    renderDeckWaveBar(); renderActiveCard(false);
+    recordReadingActivity(`disc:${book.title}`, MOODS[currentMood].label);
   } catch (e) { showToast(`Error: ${e.message}`); } finally { hideLoader(); }
 }
+let forceNewBookFlag = false;
 
-// --- Discover, Genres & Lab Lists ---
+// --- Discover, Genres & Lab Renderers ---
 async function loadMoodRandom10(moodKey) {
   applyMoodTheme(moodKey); discoverLoading = true;
   const subj = MOODS[moodKey].subjects[Math.floor(Math.random() * MOODS[moodKey].subjects.length)];
@@ -960,10 +1266,9 @@ function renderMentalModelWiki() {
   ].sort((a, b) => a.term.localeCompare(b.term));
   box.innerHTML = entries.length ? entries.slice(0, 32).map((e) => `<div class="kc-result-card"><div class="kc-result-type">${escapeHtml(e.meta)}</div><div class="kc-result-text">${escapeHtml(e.term)}</div></div>`).join('') : '<div style="font-size:0.78rem;color:var(--muted);">Decode terms or save highlights to populate your Wiki.</div>';
 }
-async function renderKcSearchResults() {
+function renderKcSearchResults() {
   const box = $('kcSearchResults'); if (!box) return;
-  const q = String(($('kcSearchInput') && $('kcSearchInput').value) || '').trim().toLowerCase();
-  const hits = [];
+  const q = String(($('kcSearchInput') && $('kcSearchInput').value) || '').trim().toLowerCase(), hits = [];
   getHighlights().forEach((h) => { if (!q || (`${h.book} ${h.text}`).toLowerCase().includes(q)) hits.push({ type: 'Quote', book: h.book, text: `"${h.text}"` }); });
   getProfile().saved.forEach((s) => { if (!q || (`${s.book} ${s.tag} ${s.body}`).toLowerCase().includes(q)) hits.push({ type: 'Saved', book: s.book, text: `${s.tag} — ${s.body.slice(0, 160)}` }); });
   box.innerHTML = hits.length ? hits.slice(0, 20).map((h) => `<div class="kc-result-card"><div class="kc-result-type">${escapeHtml(h.type)} • ${escapeHtml(h.book)}</div><div class="kc-result-text">${escapeHtml(h.text)}</div></div>`).join('') : '<div class="empty-state"><div class="empty-state-title">No matches found</div></div>';
@@ -983,14 +1288,13 @@ function renderCustomShelvesUI() {
 }
 function refreshProfileView() {
   const p = getProfile(); if ($('profileNameInput')) $('profileNameInput').value = p.name || 'Reader';
-  renderThemePicker(); renderExportPaletteGrids(); syncWriterPrefsUI(); renderCustomShelvesUI();
-  updateElevateStatsUI(); features.renderChallengesAndInsights(); renderProfileList();
+  renderThemePicker(); renderExportPaletteGrids(); syncWriterPrefsUI(); renderCustomShelvesUI(); updateElevateStatsUI(); renderProfileList();
 }
 function renderProfileList() {
   const p = getProfile(), list = $('profileList'); if (!list) return;
   if (profileTab === 'saved') list.innerHTML = p.saved.length ? p.saved.map((v) => `<div class="book-item stack-item"><div class="book-meta"><span>${escapeHtml(v.book)}</span></div><div class="book-title">${escapeHtml(v.tag)}</div><div class="book-author">${escapeHtml(v.body)}</div></div>`).join('') : '<div class="empty-state"><div class="empty-state-title">No saved cards yet</div></div>';
   else if (profileTab === 'highlights') list.innerHTML = getHighlights().length ? getHighlights().map((h) => `<div class="book-item stack-item"><div class="book-meta"><span>${escapeHtml(h.book)}</span></div><div class="golden-callout">"${escapeHtml(h.text)}"</div></div>`).join('') : '<div class="empty-state"><div class="empty-state-title">No highlights yet</div></div>';
-  else list.innerHTML = p.history.length ? p.history.map((h) => `<div class="book-item"><div class="book-item-body"><div class="book-title">${escapeHtml(h.title)}</div><div class="book-author">${escapeHtml(h.author || 'Unknown')}</div></div></div>`).join('') : '<div class="empty-state"><div class="empty-state-title">No books yet</div></div>';
+  else list.innerHTML = p.history.length ? p.history.map((h, i) => `<div class="book-item" data-hopen="${i}" data-hdepth="${h.lastDepth || 'spark'}"><div class="book-item-body"><div class="book-title">${escapeHtml(h.title)}</div><div class="book-author">${escapeHtml(h.author || 'Unknown')}</div></div></div>`).join('') : '<div class="empty-state"><div class="empty-state-title">No books yet</div></div>';
 }
 function openSettings() { if ($('settingsModal')) $('settingsModal').style.display = 'flex'; }
 function closeModals() { document.querySelectorAll('.modal').forEach((m) => { m.style.display = 'none'; }); closeListenFocus(); }
@@ -1046,17 +1350,46 @@ function wireEvents() {
   if ($('exploreBtn')) $('exploreBtn').onclick = searchAllLibraries;
   if ($('topicInput')) $('topicInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchAllLibraries(); });
   if ($('bookList')) $('bookList').addEventListener('click', (e) => { const it = e.target.closest('.book-item'); if (it) openDiscoverBook(lastSearchResults[parseInt(it.getAttribute('data-bidx'), 10)]); });
+  if ($('continueReadingList')) $('continueReadingList').addEventListener('click', (e) => { const r = e.target.closest('[data-cont-idx]'); if (r) { const h = getProfile().history[parseInt(r.getAttribute('data-cont-idx'), 10)]; if (h) openDiscoverBook({ title: h.title, author: h.author, key: h.key, genreId: h.genreId }, r.getAttribute('data-cont-depth') || 'spark'); } });
   if ($('goalShelvesWrap')) $('goalShelvesWrap').addEventListener('click', (e) => { const bk = e.target.closest('[data-gstitle]'); if (bk) openDiscoverBook({ title: bk.getAttribute('data-gstitle'), author: bk.getAttribute('data-gsauth'), genreId: bk.getAttribute('data-gsgenre') }); });
   if ($('discoverDepthBar')) $('discoverDepthBar').addEventListener('click', (e) => { const b = e.target.closest('.depth-action-btn'); if (b) switchDiscoverDepth(b.getAttribute('data-depth'), b.getAttribute('data-depth') === activeDiscoverDepth); });
-  if ($('discModernCheckBtn')) $('discModernCheckBtn').onclick = () => features.runModernRealityCheck(currentBook);
-  if ($('discLineageBtn')) $('discLineageBtn').onclick = () => features.toggleLineageDrawer('discover', currentBook);
-  if ($('sumLineageBtn')) $('sumLineageBtn').onclick = () => features.toggleLineageDrawer('genre', sumStates.genre.book);
-  if ($('discGlossaryBtn')) $('discGlossaryBtn').onclick = () => features.openGlossaryModal(currentBook);
-  if ($('sumGlossaryBtn')) $('sumGlossaryBtn').onclick = () => features.openGlossaryModal(sumStates.genre.book);
-  if ($('glossaryCloseBtn')) $('glossaryCloseBtn').onclick = () => { $('glossaryModal').style.display = 'none'; };
-  if ($('discPodcastBtn')) $('discPodcastBtn').onclick = () => { if (currentBook) { switchMainTab('lab'); openLabTool('debate'); features.generateDebate(`${currentBook.title} (Host)`, `${currentBook.title} (Expert)`, 'Deep Dive Podcast'); } };
+  if ($('segmentBar')) $('segmentBar').addEventListener('click', (e) => { const b = e.target.closest('[data-segidx]'); if (b) { stopAudio(false); activeLens = 'original'; activeBilingual = false; activeCardIndex = parseInt(b.getAttribute('data-segidx'), 10); renderActiveCard(false); } });
+  if ($('deckWaveBar')) $('deckWaveBar').addEventListener('click', (e) => { const b = e.target.closest('.deck-wave-pill'); if (b && currentBook) { const waves = getBookDepthWaves(getProfile(), currentBook, activeDiscoverDepth); const w = waves[parseInt(b.getAttribute('data-wpos'), 10)]; if (w) { currentCards = w.cards.slice(); insightRound = w.wave; activeCardIndex = 0; renderDeckWaveBar(); renderActiveCard(false); } } });
+  if ($('refreshWaveBtn')) $('refreshWaveBtn').onclick = () => { forceNewBookFlag = true; switchDiscoverDepth(activeDiscoverDepth, true); forceNewBookFlag = false; };
   if ($('discZenBtn')) $('discZenBtn').onclick = () => document.body.classList.toggle('zen-mode');
   if ($('zenExitFab')) $('zenExitFab').onclick = () => document.body.classList.remove('zen-mode');
+
+  // Card More Sheet
+  if ($('cardMoreModal')) $('cardMoreModal').addEventListener('click', (e) => {
+    if (e.target === $('cardMoreModal')) { $('cardMoreModal').style.display = 'none'; return; }
+    const b = e.target.closest('[data-more]'); if (!b || !currentBook || !currentCards.length) return;
+    $('cardMoreModal').style.display = 'none';
+    const act = b.getAttribute('data-more'), disp = getActiveCardDisplay();
+    if (act === 'principle') { const gm = /GOLDEN LINE:\s*([^\n]+)/i.exec(disp.content || ''); addPrinciple(gm ? gm[1] : disp.title, currentBook.title); }
+    else if (act === 'copy') navigator.clipboard?.writeText(`${currentBook.title} — ${disp.title}\n\n${disp.content || ''}`).then(() => showToast('Copied clean text!'));
+    else if (act === 'bilingual') toggleBilingualView();
+    else if (act === 'highlight') { const gm = /GOLDEN LINE:\s*([^\n]+)/i.exec(disp.content || ''); addHighlight(currentBook.title, disp.title, gm ? gm[1] : disp.title); }
+    else if (act === 'carousel') { carouselCtx = { template: 'editorial', bookTitle: currentBook.title, allPool: currentCards, index: 0, slides: currentCards.slice(0, 3), deepUrl: buildBookDeepLink(currentBook, activeDiscoverDepth) }; renderExportPaletteGrids(); $('carouselModal').style.display = 'flex'; drawCarouselSlide($('carouselCanvas'), carouselCtx.slides[0], 1, carouselCtx.slides.length, 'editorial', carouselCtx.bookTitle, exportPrefsState.paletteId, true, carouselCtx.deepUrl); }
+  });
+  if ($('cardMoreCloseBtn')) $('cardMoreCloseBtn').onclick = () => { $('cardMoreModal').style.display = 'none'; };
+
+  // Inline Selection Bar
+  document.addEventListener('selectionchange', () => {
+    const bar = $('selActionBar'); if (!bar || !uiPrefs || !uiPrefs.selBar) return;
+    const sel = String(window.getSelection() || '').trim();
+    if (sel.length >= 10 && sel.length <= 420 && (activeMainTab === 'discover' || activeMainTab === 'genres')) { activeSelText = sel; bar.classList.add('show'); }
+    else if (sel.length < 4) bar.classList.remove('show');
+  });
+  if ($('selActionBar')) $('selActionBar').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-selact]'); if (!btn) return;
+    const act = btn.getAttribute('data-selact'), txt = activeSelText;
+    $('selActionBar').classList.remove('show');
+    if (act === 'close' || !txt) return;
+    const bTitle = (currentBook && currentBook.title) || 'MindLib';
+    if (act === 'hl') addHighlight(bTitle, 'Selection', txt);
+    else if (act === 'note' && currentBook) saveBookNote(currentBook, `${getBookNote(currentBook)}\n• ${txt}`.trim());
+    else if (act === 'cloze') { scheduleSrsCard(bTitle, `Cloze: ${txt.slice(0, 32)}…`, txt, 'Cloze'); showToast('Added to Memory Checks!'); }
+  });
 
   // Genres
   if ($('genreTriggerBtn')) $('genreTriggerBtn').onclick = () => $('genreDropdownShell').classList.toggle('open');
@@ -1071,81 +1404,46 @@ function wireEvents() {
 
   // Guided Tracks (List + Roadmap)
   if ($('trackDomainFilter')) $('trackDomainFilter').innerHTML = '<option value="all">All 10 Domains</option>' + TRACK_DOMAINS.map((d) => `<option value="${d.id}">${escapeHtml(d.label)}</option>`).join('');
-  if ($('tracksViewModeBtn')) $('tracksViewModeBtn').onclick = () => { const p = getUiPrefs(); p.roadmapTracks = !p.roadmapTracks; saveUiPrefs(p); if (!p.roadmapTracks) features.renderTracksLab(); };
+  if ($('tracksViewModeBtn')) $('tracksViewModeBtn').onclick = () => { const p = getUiPrefs(); p.roadmapTracks = !p.roadmapTracks; saveUiPrefs(p); if (!p.roadmapTracks) renderTracksLab(); };
   if ($('trackFilterToggleBtn')) $('trackFilterToggleBtn').onclick = () => $('trackFilterDrawer').classList.toggle('open');
-  if ($('trackSearchInput')) $('trackSearchInput').oninput = () => { tracksFilterState.q = $('trackSearchInput').value; features.renderTracksLab(); };
-  if ($('trackSortSelect')) $('trackSortSelect').onchange = () => { tracksFilterState.sort = $('trackSortSelect').value; features.renderTracksLab(); };
-  if ($('trackDomainFilter')) $('trackDomainFilter').onchange = () => { tracksFilterState.domain = $('trackDomainFilter').value; features.renderTracksLab(); };
-  if ($('trackMasteryFilter')) $('trackMasteryFilter').onchange = () => { tracksFilterState.mastery = $('trackMasteryFilter').value; features.renderTracksLab(); };
-  if ($('trackDurationFilter')) $('trackDurationFilter').onchange = () => { tracksFilterState.duration = $('trackDurationFilter').value; features.renderTracksLab(); };
-  if ($('trackStartedOnlyChk')) $('trackStartedOnlyChk').onchange = () => { tracksFilterState.startedOnly = $('trackStartedOnlyChk').checked; features.renderTracksLab(); };
-  if ($('trackResetFiltersBtn')) $('trackResetFiltersBtn').onclick = () => { tracksFilterState = { q: '', domain: 'all', mastery: 'all', duration: 'all', startedOnly: false, sort: 'rec', limit: 20 }; ['trackSearchInput'].forEach((id) => { if ($(id)) $(id).value = ''; }); ['trackDomainFilter', 'trackMasteryFilter', 'trackDurationFilter'].forEach((id) => { if ($(id)) $(id).value = 'all'; }); if ($('trackStartedOnlyChk')) $('trackStartedOnlyChk').checked = false; features.renderTracksLab(); };
+  if ($('trackSearchInput')) $('trackSearchInput').oninput = () => { tracksFilterState.q = $('trackSearchInput').value; renderTracksLab(); };
+  if ($('trackSortSelect')) $('trackSortSelect').onchange = () => { tracksFilterState.sort = $('trackSortSelect').value; renderTracksLab(); };
+  if ($('trackDomainFilter')) $('trackDomainFilter').onchange = () => { tracksFilterState.domain = $('trackDomainFilter').value; renderTracksLab(); };
+  if ($('trackMasteryFilter')) $('trackMasteryFilter').onchange = () => { tracksFilterState.mastery = $('trackMasteryFilter').value; renderTracksLab(); };
+  if ($('trackDurationFilter')) $('trackDurationFilter').onchange = () => { tracksFilterState.duration = $('trackDurationFilter').value; renderTracksLab(); };
+  if ($('trackStartedOnlyChk')) $('trackStartedOnlyChk').onchange = () => { tracksFilterState.startedOnly = $('trackStartedOnlyChk').checked; renderTracksLab(); };
+  if ($('trackResetFiltersBtn')) $('trackResetFiltersBtn').onclick = () => { tracksFilterState = { q: '', domain: 'all', mastery: 'all', duration: 'all', startedOnly: false, sort: 'rec', limit: 20 }; if ($('trackSearchInput')) $('trackSearchInput').value = ''; ['trackDomainFilter', 'trackMasteryFilter', 'trackDurationFilter'].forEach((id) => { if ($(id)) $(id).value = 'all'; }); if ($('trackStartedOnlyChk')) $('trackStartedOnlyChk').checked = false; renderTracksLab(); };
   if ($('tracksList')) $('tracksList').addEventListener('click', (e) => {
-    const exp = e.target.closest('[data-trexpand]'); if (exp) { const id = exp.getAttribute('data-trexpand'); activeExpandedTrackId = activeExpandedTrackId === id ? '' : id; features.renderTracksLab(); return; }
+    const exp = e.target.closest('[data-trexpand]'); if (exp) { const id = exp.getAttribute('data-trexpand'); activeExpandedTrackId = activeExpandedTrackId === id ? '' : id; renderTracksLab(); return; }
     const mp = e.target.closest('[data-trroadmap]'); if (mp) { activeRoadmapTrackId = mp.getAttribute('data-trroadmap'); const p = getUiPrefs(); p.roadmapTracks = true; saveUiPrefs(p); return; }
     const rd = e.target.closest('[data-trread]'); if (rd) { switchMainTab('discover'); openDiscoverBook({ key: '', title: rd.getAttribute('data-trread'), author: rd.getAttribute('data-trauth'), sourceUrl: '' }); return; }
-    const dn = e.target.closest('[data-trdone]'); if (dn) { features.toggleTrackDayComplete(dn.getAttribute('data-trdone'), Number(dn.getAttribute('data-trday')), dn); features.renderTracksLab(); }
+    const dn = e.target.closest('[data-trdone]'); if (dn) { toggleTrackDayComplete(dn.getAttribute('data-trdone'), Number(dn.getAttribute('data-trday')), dn); renderTracksLab(); }
   });
   if ($('gpRoadmapWrap')) $('gpRoadmapWrap').addEventListener('click', (e) => {
     const rd = e.target.closest('[data-rmread]'); if (rd) { switchMainTab('discover'); openDiscoverBook({ key: '', title: rd.getAttribute('data-rmread'), author: rd.getAttribute('data-rmauth'), sourceUrl: '' }); return; }
-    const dn = e.target.closest('[data-rmdone]'); if (dn) { features.toggleTrackDayComplete(dn.getAttribute('data-rmdone'), Number(dn.getAttribute('data-rmday')), dn); features.renderTrackRoadmap(dn.getAttribute('data-rmdone')); }
+    const dn = e.target.closest('[data-rmdone]'); if (dn) { toggleTrackDayComplete(dn.getAttribute('data-rmdone'), Number(dn.getAttribute('data-rmday')), dn); renderTrackRoadmap(dn.getAttribute('data-rmdone')); }
   });
 
-  // Cases, Sketchbook 2.0, Storyboard & Doodle Undo
-  if ($('casesViewTimelineBtn')) $('casesViewTimelineBtn').onclick = () => { casesViewMode = 'timeline'; features.syncCasesViewModeUI(); };
-  if ($('casesViewSketchBtn')) $('casesViewSketchBtn').onclick = () => { casesViewMode = 'sketchbook'; features.syncCasesViewModeUI(); };
-  if ($('caseSpoilerToggle')) $('caseSpoilerToggle').onchange = () => { casesSpoiler = $('caseSpoilerToggle').checked; features.renderCasesList(); };
-  if ($('caseSortSelect')) $('caseSortSelect').onchange = () => { casesSort = $('caseSortSelect').value; features.renderCasesList(); };
-  if ($('caseFilterRow')) $('caseFilterRow').addEventListener('click', (e) => { const b = e.target.closest('[data-casecat]'); if (b) { casesFilterCat = b.getAttribute('data-casecat'); document.querySelectorAll('#caseFilterRow .case-filter-chip').forEach((c) => c.classList.toggle('active', c === b)); features.renderCasesList(); } });
+  // Cases, Sketchbook 2.0 & Mindmap
+  if ($('casesViewTimelineBtn')) $('casesViewTimelineBtn').onclick = () => { casesViewMode = 'timeline'; syncCasesViewModeUI(); };
+  if ($('casesViewSketchBtn')) $('casesViewSketchBtn').onclick = () => { casesViewMode = 'sketchbook'; syncCasesViewModeUI(); };
+  if ($('caseSpoilerToggle')) $('caseSpoilerToggle').onchange = () => { casesSpoiler = $('caseSpoilerToggle').checked; renderCasesList(); };
+  if ($('caseSortSelect')) $('caseSortSelect').onchange = () => { casesSort = $('caseSortSelect').value; renderCasesList(); };
+  if ($('caseFilterRow')) $('caseFilterRow').addEventListener('click', (e) => { const b = e.target.closest('[data-casecat]'); if (b) { casesFilterCat = b.getAttribute('data-casecat'); document.querySelectorAll('#caseFilterRow .case-filter-chip').forEach((c) => c.classList.toggle('active', c === b)); renderCasesList(); } });
   if ($('discCasesList')) $('discCasesList').addEventListener('click', (e) => { const b = e.target.closest('.js-case-reveal'); if (b) { const w = $(`caseOut_${b.getAttribute('data-cr')}`); if (w) { w.classList.add('open'); b.style.display = 'none'; } } });
-  if ($('discSketchbookGrid')) $('discSketchbookGrid').addEventListener('click', (e) => {
-    const rs = e.target.closest('.js-sk-reshuf'); if (rs) { const i = parseInt(rs.getAttribute('data-sk-i'), 10); sketchSeedMap[i] = (sketchSeedMap[i] || 0) + 1; features.renderSketchbookGrid(); return; }
-    const dd = e.target.closest('.js-sk-doodle'); if (dd) { features.openDoodleModal(parseInt(dd.getAttribute('data-sk-i'), 10)); return; }
-    const sv = e.target.closest('.js-sk-save'); if (sv) { const r = features.getFilteredCasesRows()[parseInt(sv.getAttribute('data-sk-i'), 10)]; if (r && currentBook) addHighlight(currentBook.title, r.title, r.moral || r.setup); }
-  });
-  if ($('doodleUndoBtn')) $('doodleUndoBtn').onclick = features.undoDoodleStroke;
-  if ($('doodleClearBtn')) $('doodleClearBtn').onclick = () => features.openDoodleModal(doodleCtxState.idx);
-  if ($('doodleSaveBtn')) $('doodleSaveBtn').onclick = () => { const c = $('doodleCanvas'); if (c) c.toBlob((b) => { if (b) triggerBlobDownload(b, 'mindlib_doodle.jpg'); }, 'image/jpeg', 0.92); showToast('Doodle JPG saved!'); };
-  if ($('doodleCloseBtn')) $('doodleCloseBtn').onclick = () => { $('doodleModal').style.display = 'none'; };
-  if ($('skPaperBar')) $('skPaperBar').addEventListener('click', (e) => { const b = e.target.closest('[data-paper]'); if (b) { const p = getUiPrefs(); p.sketchPaper = b.getAttribute('data-paper'); saveUiPrefs(p); features.renderSketchbookGrid(); } });
-  if ($('skAnimBar')) $('skAnimBar').addEventListener('click', (e) => { const b = e.target.closest('[data-skanim]'); if (b) { const p = getUiPrefs(); p.sketchAnim = b.getAttribute('data-skanim'); saveUiPrefs(p); features.renderSketchbookGrid(); } });
-  if ($('playStoryboardBtn')) $('playStoryboardBtn').onclick = () => { features.renderStoryboardSlide(); $('storyboardOverlay').classList.add('show'); };
-  if ($('sbCloseBtn')) $('sbCloseBtn').onclick = () => $('storyboardOverlay').classList.remove('show');
-  if ($('sbPrevBtn')) $('sbPrevBtn').onclick = () => { sbState.idx--; features.renderStoryboardSlide(); };
-  if ($('sbNextBtn')) $('sbNextBtn').onclick = () => { sbState.idx++; features.renderStoryboardSlide(); };
+  if ($('mmZoomInBtn')) $('mmZoomInBtn').onclick = () => { mmZoom = Math.min(1.8, +(mmZoom + 0.2).toFixed(1)); renderMindmapView(); };
+  if ($('mmZoomOutBtn')) $('mmZoomOutBtn').onclick = () => { mmZoom = Math.max(0.8, +(mmZoom - 0.2).toFixed(1)); renderMindmapView(); };
+  if ($('mmRegenBtn')) $('mmRegenBtn').onclick = () => { if (currentBook) openMindmapTab(currentBook, true); };
 
-  // Mindmap
-  if ($('mmLayoutRadialBtn')) $('mmLayoutRadialBtn').onclick = () => { mmLayout = 'radial'; features.renderMindmapView(); };
-  if ($('mmLayoutTreeBtn')) $('mmLayoutTreeBtn').onclick = () => { mmLayout = 'tree'; features.renderMindmapView(); };
-  if ($('mmZoomInBtn')) $('mmZoomInBtn').onclick = () => { mmZoom = Math.min(1.8, +(mmZoom + 0.2).toFixed(1)); features.renderMindmapView(); };
-  if ($('mmZoomOutBtn')) $('mmZoomOutBtn').onclick = () => { mmZoom = Math.max(0.8, +(mmZoom - 0.2).toFixed(1)); features.renderMindmapView(); };
-  if ($('mmRegenBtn')) $('mmRegenBtn').onclick = () => { if (currentBook) features.buildMindmapForBook(currentBook, true); };
-
-  // Lab AI Tools & Hub
-  if ($('labBackToHubBtn')) $('labBackToHubBtn').onclick = backToLabHub;
-  if ($('cmpRunBtn')) $('cmpRunBtn').onclick = features.runBookComparison;
-  if ($('mashupRunBtn')) $('mashupRunBtn').onclick = features.runBookMashup;
-  if ($('kcContraRunBtn')) $('kcContraRunBtn').onclick = features.runContradictionFinder;
-  if ($('startDebateBtn')) $('startDebateBtn').onclick = () => features.generateDebate();
-  if ($('askCouncilBtn')) $('askCouncilBtn').onclick = features.conveneCouncil;
-  if ($('debateRoundsList')) $('debateRoundsList').addEventListener('click', (e) => { const b = e.target.closest('.js-deb-play'); if (b) startDebateAudio(parseInt(b.getAttribute('data-didx'), 10)); });
-  if ($('councilResultsList')) $('councilResultsList').addEventListener('click', (e) => { const b = e.target.closest('.js-coun-play'); if (b) startCouncilAudio(parseInt(b.getAttribute('data-cidx'), 10)); });
-  if ($('weeklyDigestBtn')) $('weeklyDigestBtn').onclick = () => { digestSlideIdx = 0; features.drawWrappedSlide(0); $('digestModal').style.display = 'flex'; };
-  if ($('profileWeeklyDigestBtn')) $('profileWeeklyDigestBtn').onclick = () => { digestSlideIdx = 0; features.drawWrappedSlide(0); $('digestModal').style.display = 'flex'; };
-  if ($('digPrevBtn')) $('digPrevBtn').onclick = () => { digestSlideIdx = (digestSlideIdx + 3) % 4; features.drawWrappedSlide(digestSlideIdx); };
-  if ($('digNextBtn')) $('digNextBtn').onclick = () => { digestSlideIdx = (digestSlideIdx + 1) % 4; features.drawWrappedSlide(digestSlideIdx); };
-  if ($('digestCloseBtn')) $('digestCloseBtn').onclick = () => { $('digestModal').style.display = 'none'; };
-  if ($('digestDlBtn')) $('digestDlBtn').onclick = () => $('digestCanvas').toBlob((b) => { if (b) triggerBlobDownload(b, `mindlib_wrapped_${digestSlideIdx + 1}.jpg`); }, 'image/jpeg', 0.94);
-
-  // Audio Player & Voice Tone EQ
+  // Audio Player & Expanded Player Controls
   if ($('mpOpenFocusBtn')) $('mpOpenFocusBtn').onclick = openListenFocus;
   if ($('mpStopBtn')) $('mpStopBtn').onclick = () => stopAudio(false);
   if ($('mpSpeedBtn')) $('mpSpeedBtn').onclick = () => { currentSpeed = SPEED_STEPS[(SPEED_STEPS.indexOf(currentSpeed) + 1) % SPEED_STEPS.length]; safeSet('mindlib_tts_speed', String(currentSpeed)); ttsAudio.playbackRate = currentSpeed; $('mpSpeedBtn').textContent = `${currentSpeed}×`; showToast(`Speed: ${currentSpeed}×`); };
   if ($('voiceToneEqRow')) $('voiceToneEqRow').addEventListener('click', (e) => { const b = e.target.closest('.js-eqtone-btn'); if (!b) return; const p = getUiPrefs(); p.voiceToneEq = b.getAttribute('data-eqtone'); saveUiPrefs(p); applyVoiceToneEq(ttsAudio, p.voiceToneEq, audioDecodeCtx); showToast(`Voice Tone EQ: ${b.textContent.trim()}`); });
   if ($('mpScrubBar')) { $('mpScrubBar').addEventListener('input', () => { isScrubbingAudio = true; }); $('mpScrubBar').addEventListener('change', () => { if (ttsEngine === 'gemini' && ttsAudio.duration) ttsAudio.currentTime = (Number($('mpScrubBar').value) / 100) * ttsAudio.duration; isScrubbingAudio = false; }); }
   if ($('lfScrubBar')) { $('lfScrubBar').addEventListener('input', () => { isScrubbingAudio = true; }); $('lfScrubBar').addEventListener('change', () => { if (ttsEngine === 'gemini' && ttsAudio.duration) ttsAudio.currentTime = (Number($('lfScrubBar').value) / 100) * ttsAudio.duration; isScrubbingAudio = false; }); }
+  if ($('mpClipBtn')) $('mpClipBtn').onclick = () => { const txt = activeVerbatim.slice(0, 180); if (txt) addHighlight((currentBook && currentBook.title) || 'Audio Clip', 'Live Clip', txt); };
 
-  // Expanded Audio Player Controls (Fixed in v8.13)
   bindExpandedPlayerControls({
     onClose: closeListenFocus,
     onFlipCover: () => { haptic(12); lfFlipped = !lfFlipped; syncListenFocusCover(currentBook); },
@@ -1192,7 +1490,7 @@ function wireEvents() {
   if ($('gestLongPressSel')) $('gestLongPressSel').onchange = () => { const p = getUiPrefs(); p.gestLongPress = $('gestLongPressSel').value; saveUiPrefs(p); };
   if ($('gestEdgeTapSel')) $('gestEdgeTapSel').onchange = () => { const p = getUiPrefs(); p.gestEdgeTap = $('gestEdgeTapSel').value; saveUiPrefs(p); };
 
-  // Global Delegated Clicks (Smart Links, Lab Hub Tiles, Themes, Exports)
+  // Global Delegated Clicks & Shortcuts
   document.addEventListener('click', (e) => {
     const sl = e.target.closest('.smart-link');
     if (sl) { e.stopPropagation(); switchMainTab('lab'); openLabTool('knowledge'); if ($('kcSearchInput')) $('kcSearchInput').value = sl.getAttribute('data-slink') || ''; renderKcSearchResults(); return; }
@@ -1207,20 +1505,33 @@ function wireEvents() {
     const expt = e.target.closest('[data-exptoggle]');
     if (expt) { toggleExperimentDone(expt.getAttribute('data-exptoggle')); renderLabExperiments(); }
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { document.body.classList.remove('zen-mode'); closeModals(); return; }
+    const tag = e.target?.tagName?.toUpperCase() || '';
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'z' || e.key === 'Z') { document.body.classList.toggle('zen-mode'); return; }
+    const onDeck = $('deckSection')?.style.display === 'block' && ['spark', 'blueprint'].includes(activeDiscoverDepth) && currentCards.length > 0;
+    if (onDeck && e.key === 'ArrowRight') nextCard();
+    else if (onDeck && e.key === 'ArrowLeft') prevCard();
+    else if (onDeck && e.code === 'Space' && tag !== 'BUTTON') { e.preventDefault(); if (ttsMode === 'discover' && ttsState === 'playing') stopAudio(false); else startDiscoverAudio(); }
+    else if (onDeck && (e.key === 's' || e.key === 'S')) saveCurrentCardOnly();
+  });
 
+  if ($('labBackToHubBtn')) $('labBackToHubBtn').onclick = backToLabHub;
   if ($('themePickerGrid')) $('themePickerGrid').addEventListener('click', (e) => { const b = e.target.closest('.theme-swatch-card'); if (b) applyTheme(b.getAttribute('data-theme-id'), false); });
   if ($('saveKeyBtn')) $('saveKeyBtn').onclick = () => { const v = $('apiKeyInput').value.trim(); if (v) safeSet('gemini_api_key', v); else safeRemove('gemini_api_key'); renderOriginBanner(); $('settingsModal').style.display = 'none'; showToast('API Key Saved'); };
   if ($('closeSettingsBtn')) $('closeSettingsBtn').onclick = () => { $('settingsModal').style.display = 'none'; };
   if ($('sideKeyBtn')) $('sideKeyBtn').onclick = openSettings;
   if ($('profileKeyBtn')) $('profileKeyBtn').onclick = openSettings;
   if ($('profileTabRow')) $('profileTabRow').addEventListener('click', (e) => { const b = e.target.closest('.tab-btn'); if (b) { profileTab = b.getAttribute('data-tab'); document.querySelectorAll('#profileTabRow .tab-btn').forEach((x) => x.classList.toggle('active', x === b)); renderProfileList(); } });
+  if ($('profileList')) $('profileList').addEventListener('click', (e) => { const ho = e.target.closest('[data-hopen]'); if (ho) { const h = getProfile().history[parseInt(ho.getAttribute('data-hopen'), 10)]; if (h) { switchMainTab('discover'); openDiscoverBook({ title: h.title, author: h.author, key: h.key, genreId: h.genreId }, ho.getAttribute('data-hdepth') || 'spark'); } } });
   if ($('exportAnkiBtn')) $('exportAnkiBtn').onclick = () => { if (downloadAnkiCsv(getProfile().saved, getHighlights())) showToast('Exported Anki CSV!'); else showToast('Nothing saved yet'); };
   if ($('exportMdBtn')) $('exportMdBtn').onclick = () => { downloadObsidianMarkdown({ principles: getPrinciples(), glossaryTerms: getSavedGlossaryTerms(), highlights: getHighlights(), savedCards: getProfile().saved }); showToast('Exported Obsidian MD!'); };
   if ($('calDownloadIcsBtn')) $('calDownloadIcsBtn').onclick = () => { downloadDailyReminderIcs($('calReminderTime') && $('calReminderTime').value); showToast('Calendar reminder (.ics) saved!'); };
   if ($('toastUndoBtn')) $('toastUndoBtn').onclick = () => { if (typeof activeUndoFn === 'function') { const fn = activeUndoFn; activeUndoFn = null; fn(); } $('toast').classList.remove('show'); };
 }
 
-// --- Boot Sequence (Safe Timeout & Error Reporting) ---
+// --- Boot Sequence ---
 (async function boot() {
   try {
     await Promise.race([
