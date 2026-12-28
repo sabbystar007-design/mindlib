@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;700&family=EB+Garamond:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Libre+Baskerville:wght@400;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Merriweather:wght@400;700&family=Montserrat:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700&family=Work+Sans:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="styles.css" />
-  <script>
+    <script>
     window.__MINDLIB_OK = false;
     (function () {
       try { var t = localStorage.getItem('mindlib_theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
@@ -30,7 +30,13 @@
     window.addEventListener('error', function (e) { __mlShowErr((e.message || 'Script error') + (e.lineno ? ' (line ' + e.lineno + ')' : '')); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; __mlShowErr((r && r.message) ? r.message : String(r || 'Promise error')); });
     window.addEventListener('DOMContentLoaded', function () {
-      setTimeout(function () { if (!window.__MINDLIB_OK) __mlShowErr('App module did not finish loading. Ensure js/store.js, js/data.js, js/ai.js, js/audio.js, js/export.js, and js/app.js are all in place.'); }, 1500);
+      setTimeout(function () {
+        if (!window.__MINDLIB_OK) {
+          __mlShowErr('App module did not finish loading. Ensure js/store.js, js/data.js, js/ai.js, js/audio.js, js/export.js, js/features.js, and js/app.js are all in place.');
+          var sp = document.getElementById('appSplashOverlay');
+          if (sp) sp.classList.add('hide');
+        }
+      }, 4000);
     });
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
