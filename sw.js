@@ -1,9 +1,11 @@
-const CACHE_NAME = 'mindlib-shell-v21';
+const CACHE_NAME = 'mindlib-shell-v22';
 const APP_ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 const BYPASS_HOSTS = [
   'mindlib-proxy.sabbystar007.workers.dev',
   'generativelanguage.googleapis.com',
   'openlibrary.org',
+  'en.wikipedia.org',
+  'en.wikiquote.org',
   'archive.org',
   'gutendex.com',
   'api.crossref.org'
