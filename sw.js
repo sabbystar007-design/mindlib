@@ -4,8 +4,6 @@ const BYPASS_HOSTS = [
   'mindlib-proxy.sabbystar007.workers.dev',
   'generativelanguage.googleapis.com',
   'openlibrary.org',
-  'en.wikipedia.org',
-  'en.wikiquote.org',
   'archive.org',
   'gutendex.com',
   'api.crossref.org'
