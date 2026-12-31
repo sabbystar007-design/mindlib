@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MindLib v8.13 — Dark Contrast Fix, Chapter Rail, Split Desk, Reverse MindLib, Pre-Mortem &amp; Sunday Reader</title>
+  <title>MindLib v8.14 — Zero-Cost Architecture, Dark Contrast Fix, Chapter Rail, Split Desk &amp; Scroll-Sound Fix</title>
   <meta name="theme-color" content="#0b101a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -94,12 +94,15 @@
     /* Tabular numerals */
     .goal-ring-num, .scb-time, #mpCurTime, #mpDurTime, #lfCurTime, #lfDurTime, .bento-val, .drill-val, .sprint-clock, .pin-back-pct, #mmZoomLevel, #conZoomLevel, #compIndexVal { font-variant-numeric:tabular-nums; }
 
-    /* ===== v8.13 NEW: NIGHT READING EDGE VIGNETTE ===== */
+    /* ===== v8.14 NEW: ZERO-COST AI ENGINE STATUS PILL ===== */
+    .ai-provider-pill { display:inline-flex; align-items:center; gap:4px; font-size:0.58rem; font-weight:800; padding:2px 7px; border-radius:999px; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.38); color:var(--success); text-transform:uppercase; letter-spacing:0.04em; }
+
+    /* ===== v8.13 NIGHT READING EDGE VIGNETTE ===== */
     .night-vignette { position:fixed; inset:0; pointer-events:none; z-index:4; opacity:0; transition:opacity 0.45s ease; background:radial-gradient(ellipse 72% 68% at 50% 48%, transparent 52%, rgba(0,0,0,0.48) 100%); }
     body.zen-mode .night-vignette, body.pc-fs-mode .night-vignette { opacity:1; }
     html[data-theme="daylight"] .night-vignette, html[data-theme="parchment"] .night-vignette, html[data-theme="matcha"] .night-vignette, html[data-theme="eink"] .night-vignette { background:none; }
 
-    /* ===== v8.13 NEW: CHAPTER RAIL THUMB SCRUBBER ===== */
+    /* ===== v8.13 CHAPTER RAIL THUMB SCRUBBER ===== */
     .chapter-rail { position:fixed; right:5px; top:50%; transform:translateY(-50%); width:14px; height:42vh; z-index:84; display:none; flex-direction:column; align-items:center; justify-content:center; touch-action:none; cursor:ns-resize; }
     .chapter-rail.show { display:flex; }
     .cr-track { position:relative; width:3px; height:100%; background:var(--border-strong); border-radius:99px; }
@@ -109,7 +112,7 @@
     .cr-pill { position:fixed; right:26px; top:50%; transform:translateY(-50%); z-index:86; background:var(--surface-hi); border:1px solid var(--accent); color:var(--text); padding:5px 10px; border-radius:999px; font-size:0.68rem; font-weight:800; box-shadow:var(--elev-2); display:none; pointer-events:none; white-space:nowrap; }
     .cr-pill.show { display:block; }
 
-    /* ===== v8.13 NEW: CARD DOG-EAR FOLD & ADAPTIVE RHYTHM ===== */
+    /* ===== v8.13 CARD DOG-EAR FOLD & ADAPTIVE RHYTHM ===== */
     .insight-card::after { content:""; position:absolute; top:0; right:0; width:0; height:0; border-style:solid; border-width:0 0 0 0; border-color:transparent var(--bg) transparent transparent; transition:border-width 0.24s var(--spring); z-index:9; pointer-events:none; }
     .insight-card.dog-ear::after { border-width:0 28px 28px 0; border-color:transparent var(--accent) transparent transparent; filter:drop-shadow(-2px 2px 3px rgba(0,0,0,0.35)); }
     .insight-card.is-maxim .card-tag { text-align:center; font-family:var(--serif-font); font-style:italic; text-transform:none; font-size:1.22rem; margin-top:12px; }
@@ -117,7 +120,7 @@
     .insight-card.is-framework .card-body .tts-para { border-left:2px solid var(--border-strong); padding-left:10px; }
     .insight-card.is-move-card .card-footer { border-top:2px solid var(--success); }
 
-    /* ===== v8.13 NEW: PC SPLIT-PANE READING DESK (Desktop) ===== */
+    /* ===== v8.13 PC SPLIT-PANE READING DESK (Desktop) ===== */
     .pc-split-btn { display:none; }
     @media (min-width:1100px) { .pc-split-btn { display:inline-flex; } }
     .pc-split-pane { position:fixed; top:56px; right:0; bottom:0; width:34%; max-width:430px; z-index:82; background:var(--bg-elevated); border-left:1px solid var(--border-strong); box-shadow:var(--elev-3); display:none; flex-direction:column; padding:12px 14px 96px; overflow-y:auto; }
@@ -133,7 +136,7 @@
     .split-pane-body { flex:1; display:none; flex-direction:column; gap:8px; }
     .split-pane-body.active { display:flex; }
 
-    /* ===== v8.13 NEW: ANCHOR CUE BAR, COMPREHENSION INDEX & SUNDAY READER ===== */
+    /* ===== v8.13 ANCHOR CUE BAR, COMPREHENSION INDEX & SUNDAY READER ===== */
     .anchor-cue-row { display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; margin-bottom:10px; }
     .anchor-cue-row::-webkit-scrollbar { display:none; }
     .comp-index-card { background:var(--surface-inset); border:1px solid var(--border-strong); border-left:3px solid var(--accent); border-radius:13px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
@@ -894,7 +897,7 @@
 
       <div id="originAlert" class="origin-alert"></div>
 
-      <!-- Compact Daily Banner -->
+      <!-- Compact Daily Banner w/ Zero-Cost AI Tier Indicator -->
       <div class="today-banner" id="todayBanner">
         <div class="today-left">
           <div class="today-kicker">
@@ -902,6 +905,7 @@
             <span class="streak-badge"><span class="flame-live">🔥</span> <span id="topStreakNum">0</span>d</span>
             <span class="xp-badge" id="topXpBadge">0 XP</span>
             <span class="freeze-badge" id="topFreezeBadge">❄ 0</span>
+            <span class="ai-provider-pill" id="aiProviderPill" title="Active AI/cache tier">Cache Ready</span>
             <span class="offline-pill" id="offlinePill">● Offline Mode</span>
           </div>
           <div class="today-title" id="todayGreeting">Sharpen your mind today</div>
@@ -1280,6 +1284,13 @@
           </div>
 
           <div class="voice-panel" id="discoverVoicePanel" style="margin-top:10px;">
+            <div class="voice-bar">
+              <span class="anim-label">TTS Engine</span>
+              <div class="gender-switch">
+                <button type="button" class="gender-btn js-tts-tier-btn active" data-ttstier="device">Device (Free)</button>
+                <button type="button" class="gender-btn js-tts-tier-btn" data-ttstier="hd">HD (Gemini)</button>
+              </div>
+            </div>
             <div class="voice-bar"><span class="anim-label">Writing Voice</span><select class="voice-select" id="discWriteVoiceSelect"></select></div>
             <div class="voice-bar"><div class="gender-switch"><button type="button" class="gender-btn js-gender-male active">Male</button><button type="button" class="gender-btn js-gender-female">Female</button></div><select class="voice-select js-voice-select"></select></div>
             <div class="anim-row">
@@ -1419,6 +1430,13 @@
           </div>
           <div id="sumExecStripSlot"></div>
           <div class="voice-panel" id="summaryVoicePanel">
+            <div class="voice-bar">
+              <span class="anim-label">TTS Engine</span>
+              <div class="gender-switch">
+                <button type="button" class="gender-btn js-tts-tier-btn active" data-ttstier="device">Device (Free)</button>
+                <button type="button" class="gender-btn js-tts-tier-btn" data-ttstier="hd">HD (Gemini)</button>
+              </div>
+            </div>
             <div class="voice-bar"><div class="gender-switch"><button type="button" class="gender-btn js-gender-male active">Male</button><button type="button" class="gender-btn js-gender-female">Female</button></div><select class="voice-select js-voice-select"></select></div>
             <div class="anim-row">
               <span class="anim-label">Text Sync (14)</span>
@@ -1534,7 +1552,6 @@
 
         <!-- SUB-TAB 1: OVERVIEW -->
         <div class="pf-pane active" id="pfPane_overview">
-          <!-- v8.13 Comprehension Index Card -->
           <div class="comp-index-card">
             <div>
               <div style="font-size:0.62rem;font-weight:800;text-transform:uppercase;color:var(--accent);letter-spacing:0.08em;">Comprehension Index</div>
@@ -1780,7 +1797,7 @@
   </div>
 </div>
 
-<!-- Modals (Including v8.13 Sunday Reader Issue & Synthesis Essay) -->
+<!-- Modals (Including Sunday Reader Issue & Synthesis Essay) -->
 <div id="sundayReaderModal" class="modal"><div class="modal-box"><h3>📰 Sunday Reader Issue</h3><div id="sundayReaderSub" style="font-size:0.74rem;color:var(--accent);font-weight:700;margin-bottom:10px;">Your auto-assembled weekly digest</div><div id="sundayReaderBody"></div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" id="sundayExportMdBtn" class="secondary-btn" style="flex:1;">⤓ Export MD</button><button type="button" id="sundayCloseBtn" class="primary-btn" style="flex:1;">Done</button></div></div></div>
 <div id="synthesisEssayModal" class="modal"><div class="modal-box"><h3>✍ Cross-Book Synthesis Essay</h3><div id="synthEssayStatus" style="font-size:0.74rem;color:var(--accent);font-weight:700;margin-bottom:8px;">Combining your top saved insights...</div><textarea id="synthEssayText" style="min-height:240px;font-size:0.84rem;line-height:1.58;"></textarea><div style="display:flex;gap:8px;margin-top:9px;"><button type="button" id="synthCopyBtn" class="primary-btn" style="flex:1;">Copy Essay</button><button type="button" id="synthDlMdBtn" class="secondary-btn" style="flex:1;">Download .md</button></div><button type="button" id="synthCloseBtn" class="pill-btn" style="width:100%;margin-top:9px;justify-content:center;">Close</button></div></div>
 <div id="deckToolsModal" class="modal"><div class="modal-box"><h3>⋯ Book Tools</h3><div class="sheet-grid" style="grid-template-columns:repeat(2,1fr);"><button type="button" class="sheet-action-btn ai-req" data-dtool="podcast"><span>🎙 Deep Dive Podcast</span><span class="sheet-action-sub">2-host audio dialogue</span></button><button type="button" class="sheet-action-btn" data-dtool="rsvp"><span>⚡ Speed Reader</span><span class="sheet-action-sub">200–600 WPM RSVP</span></button><button type="button" class="sheet-action-btn ai-req" data-dtool="reality"><span>🕰 Reality Check</span><span class="sheet-action-sub">What aged well today</span></button><button type="button" class="sheet-action-btn ai-req" data-dtool="lineage"><span>🪜 Lineage Ladder</span><span class="sheet-action-sub">Before → Now → Next</span></button><button type="button" class="sheet-action-btn ai-req" data-dtool="glossary"><span>📖 Jargon Terms</span><span class="sheet-action-sub">Save to A–Z Wiki</span></button><button type="button" class="sheet-action-btn" data-dtool="notes"><span>✎ Notes Scratchpad</span><span class="sheet-action-sub">Personal takeaways</span></button><button type="button" class="sheet-action-btn" data-dtool="share"><span>↗ Share Deep-Link</span><span class="sheet-action-sub">Copy or native share</span></button><button type="button" class="sheet-action-btn" data-dtool="zen"><span>Zen Focus Mode</span><span class="sheet-action-sub">Hide outer chrome</span></button></div><button type="button" id="deckToolsCloseBtn" class="pill-btn" style="width:100%;margin-top:11px;justify-content:center;">Close</button></div></div>
@@ -1803,7 +1820,7 @@
 <div id="carouselModal" class="modal"><div class="modal-box"><h3>9:16 Carousel Studio</h3><div class="tpl-row" id="carouselTplRow"><button type="button" class="tpl-btn active" data-tpl="editorial">Minimal Editorial</button><button type="button" class="tpl-btn" data-tpl="quote">Bold Quote</button><button type="button" class="tpl-btn" data-tpl="split">Split Contrast</button><button type="button" class="tpl-btn" data-tpl="checklist">Action Checklist</button></div><div style="display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px;font-size:0.73rem;"><select id="carouselCountSelect" class="clean-select" style="width:auto;padding:5px 9px;font-size:0.73rem;"><option value="1">1 Slide</option><option value="3" selected>3-Slide Pack</option><option value="5">5-Slide Pack</option></select><select id="carPaletteSelect" class="clean-select" style="width:auto;padding:5px 9px;font-size:0.73rem;"></select><label style="display:flex;align-items:center;gap:4px;font-weight:600;"><input type="checkbox" id="carQrToggle" checked /> QR</label><div style="display:flex;gap:4px;align-items:center;"><button type="button" id="carPrevSlideBtn" class="pill-btn" style="padding:4px 9px;">‹</button><span id="carSlideIndicator">1/3</span><button type="button" id="carNextSlideBtn" class="pill-btn" style="padding:4px 9px;">›</button></div></div><div class="carousel-preview-wrap"><canvas id="carouselCanvas" width="1080" height="1920"></canvas></div><button type="button" id="carDownloadPackBtn" class="primary-btn full">Download All 9:16 JPG Slides</button><button type="button" id="carCloseBtn" class="pill-btn" style="width:100%;margin-top:9px;justify-content:center;">Close</button></div></div>
 <div id="playlistPickModal" class="modal"><div class="modal-box"><h3>Add to Audio Playlist</h3><div id="plPickItemLabel" style="font-size:0.76rem;color:var(--accent);font-weight:700;margin-bottom:9px;"></div><div id="plPickList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div><div style="display:flex;gap:6px;"><input type="text" id="plPickNewName" placeholder="New playlist..." /><button type="button" id="plPickAddNewBtn" class="primary-btn">Add</button></div><button type="button" id="plPickCloseBtn" class="pill-btn" style="width:100%;margin-top:10px;justify-content:center;">Close</button></div></div>
 <div id="cmdModal" class="modal"><div class="modal-box"><h3>Quick Jump (Ctrl + K)</h3><input type="text" id="cmdSearchInput" placeholder="Jump to any book, tool, or track..." /><div class="cmd-list" id="cmdResultsList"></div><button type="button" id="cmdCloseBtn" class="pill-btn" style="width:100%;margin-top:10px;justify-content:center;">Close</button></div></div>
-<div id="settingsModal" class="modal"><div class="modal-box"><h3>API Access</h3><p id="keyModalInfo" style="font-size:0.79rem;color:var(--muted);margin-bottom:10px;">Built-in free access is active on GitHub Pages — no API key needed.</p><p id="originHelpNote" style="display:none;font-size:0.73rem;color:#fde68a;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);padding:8px 10px;border-radius:10px;margin-bottom:10px;"></p><input type="password" id="apiKeyInput" placeholder="Optional personal AQ... key" /><button type="button" id="saveKeyBtn" class="primary-btn full">Save Key</button><button type="button" id="clearKeyBtn" class="pill-btn" style="width:100%;margin-top:9px;display:none;justify-content:center;">Use Built-In Proxy (Clear Key)</button><button type="button" id="closeSettingsBtn" class="pill-btn" style="width:100%;margin-top:9px;justify-content:center;">Close</button></div></div>
+<div id="settingsModal" class="modal"><div class="modal-box"><h3>API Access &amp; Zero-Cost Failover</h3><p id="keyModalInfo" style="font-size:0.79rem;color:var(--muted);margin-bottom:10px;">Built-in zero-cost proxy active: Shared KV cache → Gemini → Cloudflare Workers AI → OpenRouter Free → Groq.</p><p id="originHelpNote" style="display:none;font-size:0.73rem;color:#fde68a;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);padding:8px 10px;border-radius:10px;margin-bottom:10px;"></p><input type="password" id="apiKeyInput" placeholder="Optional personal Gemini AQ... key" /><button type="button" id="saveKeyBtn" class="primary-btn full">Save Key</button><button type="button" id="clearKeyBtn" class="pill-btn" style="width:100%;margin-top:9px;display:none;justify-content:center;">Use Built-In Zero-Cost Proxy (Clear Key)</button><button type="button" id="closeSettingsBtn" class="pill-btn" style="width:100%;margin-top:9px;justify-content:center;">Close</button></div></div>
 
 <div id="toast" class="toast"><span id="toastText">Saved</span><button type="button" id="toastUndoBtn" class="toast-undo-btn" style="display:none;">Undo</button></div>
 
@@ -1813,6 +1830,7 @@
   'use strict';
   var PROXY_URL = 'https://mindlib-proxy.sabbystar007.workers.dev';
   var ALLOWED_PROXY_ORIGIN = 'https://sabbystar007-design.github.io';
+  var SEED_BOOKS_URL = './seed_books.json';
   var FENCE = String.fromCharCode(96, 96, 96);
 
   var MAX_HISTORY_BOOKS = 40;
@@ -1842,6 +1860,10 @@
     liquid:'Liquid Ink', pages:'Filling Pages', candle:'Candle Glow', geometry:'Geometry',
     flipstack:'Ribbon Flip', eclipse:'Eclipse Arc', hourglass:'Hourglass', constellation:'Constellation',
     foil:'Gold Foil', pulse:'Pulse Horizon'
+  };
+  var AI_TIER_LABELS = {
+    seed:'Seed JSON', local:'Local Cache', kv:'Shared KV', gemini:'Gemini',
+    workers:'Workers AI', openrouter:'OpenRouter', groq:'Groq', direct:'Personal Key', offline:'Offline'
   };
 
   // Shared Mental Model Index for Cross-Book Smart Links
@@ -2014,18 +2036,19 @@
   };
 
   var TOUR_SLIDES = [
-    { emoji:'🌓', title:'1. High-Contrast Dark Themes & Pinned Strip', body:'All 12 dark themes now enforce crisp light typography and explicit color-scheme styling. Your pinned mini cover animates live from 0% to 100% with 10 selectable presets.' },
-    { emoji:'◫', title:'2. Chapter Rail Scrubber & PC Split Desk', body:'Long monographs get a right-edge thumb scrubber with highlight/note/fuzzy markers. On wide PC screens, toggle ◫ Split to keep Notes, Ask Chat, and A–Z Wiki docked beside the book.' },
-    { emoji:'🔄', title:'3. Reverse MindLib, Pre-Mortem & Sunday Reader', body:'Log a real moment to pull matching mental models from your Vault, run 6-month Pre-Mortems from your books, turn voice notes into 4-beat cards, and read your auto-assembled Sunday Issue.' }
+    { emoji:'⚡', title:'1. Zero-Cost Architecture & Multi-Provider Failover', body:'MindLib serves cached books from IndexedDB + seed_books.json first, then checks the shared Cloudflare KV cache, and automatically fails over from Gemini to Workers AI, OpenRouter Free, and Groq.' },
+    { emoji:'🔇', title:'2. Device Voice (Free) + Scroll-Sound Fix', body:'Audio now defaults to zero-cost device speechSynthesis (with HD Gemini TTS one tap away). Scrolling no longer triggers stray modalClose sounds.' },
+    { emoji:'🌓', title:'3. High-Contrast Dark Themes, Split Desk & Lab Tools', body:'Enjoy crisp contrast across all 12 dark themes, the Chapter Rail scrubber, PC Split-Pane Desk, Reverse MindLib, Pre-Mortem, Voice-to-Card, Synthesis Essay, and Sunday Reader.' }
   ];
 
   var MANUAL_SECTIONS = [
-    { title:'Dark-Theme Contrast Fix (v8.13)', body:'Every dark theme sets color-scheme: dark along with bright high-contrast text, muted, border, and native control colors so text never appears dark on dark backgrounds when switching themes.' },
+    { title:'Zero-Cost Multi-Provider Architecture (v8.14)', body:'Tier 1: Local IndexedDB + static seed_books.json. Tier 2: Shared Cloudflare KV cache on the Worker. Tier 3: Automatic failover from Gemini → Cloudflare Workers AI → OpenRouter (:free) → Groq. Tier 4: Optional personal Gemini API key in API Access. The pill in the top banner shows which tier served your latest request.' },
+    { title:'Device Voice (Free) vs. HD Voice (Gemini TTS)', body:'Inside the Voice Panel, TTS defaults to Device (Free) so listening never burns API quota while keeping word sync, speed controls, sleep timer, and ambient mixing. Switch to HD (Gemini) anytime for studio voices.' },
+    { title:'Dark-Theme Contrast & Scroll-Sound Fix', body:'Every dark theme sets color-scheme: dark along with bright high-contrast text, muted, border, and native control colors. togglePinPeekSheet() now returns early when already closed so scrolling never plays stray sounds.' },
     { title:'Chapter Rail Scrubber & Card Dog-Ear Fold', body:'On Exhaustive monographs and Cases, drag the right-edge vertical rail to preview and jump to chapters instantly. Colored dots mark Fuzzy chapters (coral), Notes (blue), and Highlights (gold). Saving a card folds its top-right corner like a dog-ear.' },
     { title:'PC Split-Pane Reading Desk', body:'On desktop screens (>= 1100px), tap ◫ Split in the Discover or Genres deck header to dock a Study Desk on the right with live Scratchpad Notes, Ask This Book chat, and your A–Z Mental Model Wiki.' },
     { title:'Reverse MindLib, Pre-Mortem & Voice-to-Card', body:'Inside Lab Hub → Knowledge Centre, use Reverse MindLib to match a real-life moment against your saved Vault. Use Lab Hub → Pre-Mortem to uncover failure modes for an upcoming decision. Use Distill & Voice → 🎤 Voice-to-Card to turn spoken ideas into 4-beat MindLib cards.' },
-    { title:'Previously On Recap, Synthesis Essay & Sunday Reader', body:'Tap ⏪ Recap inside any book for a crisp 3-bullet catch-up summary. Tap ✍ Synthesize Essay in Profile → Library to combine saved insights across books into one essay. Tap 📰 Sunday Issue on Discover or the left rail for your weekly auto-assembled digest.' },
-    { title:'10 Live Cover Animations & Compact 4-Tab Profile', body:'Pick from Rising Liquid Ink, Filling Pages, Burning Candle Glow, Geometry, Ribbon Flip, Eclipse Arc, Hourglass, Constellation, Gold Foil, and Pulse Horizon inside Profile → Customize. Profile keeps every feature organized across Overview (with Comprehension Index), Library, Customize, and Account.' }
+    { title:'Previously On Recap, Synthesis Essay & Sunday Reader', body:'Tap ⏪ Recap inside any book for a crisp 3-bullet catch-up summary. Tap ✍ Synthesize Essay in Profile → Library to combine saved insights across books into one essay. Tap 📰 Sunday Issue on Discover or the left rail for your weekly auto-assembled digest.' }
   ];
 
   var MOODS = {
@@ -2180,6 +2203,46 @@
   function isProxyOriginAllowed() { return location.origin === ALLOWED_PROXY_ORIGIN; }
   function hasProxyConfigured() { return Boolean(PROXY_URL && /^https:\/\//i.test(PROXY_URL)); }
   function buildGeminiRequest(model, key) { var p = '/v1beta/models/'+model+':generateContent'; if (key) return { url:'https://generativelanguage.googleapis.com'+p, headers:{'Content-Type':'application/json','x-goog-api-key':key} }; if (hasProxyConfigured()) return { url:PROXY_URL.replace(/\/+$/,'')+p, headers:{'Content-Type':'application/json'} }; return null; }
+
+  // v8.14 Zero-Cost Architecture: Seed JSON Cache & AI Tier Indicator
+  var seedBooksCache = null;
+  function setAiProviderBadge(tier) {
+    var el = $('aiProviderPill'); if (!el) return;
+    var key = String(tier || 'local').toLowerCase();
+    var lbl = (typeof AI_TIER_LABELS !== 'undefined' && AI_TIER_LABELS[key]) || tier || 'Cache Ready';
+    el.textContent = lbl;
+  }
+  async function loadSeedBooks() {
+    if (seedBooksCache !== null) return seedBooksCache;
+    try {
+      var res = await fetch(SEED_BOOKS_URL);
+      if (!res.ok) { seedBooksCache = {}; return seedBooksCache; }
+      var d = await res.json();
+      seedBooksCache = (d && typeof d === 'object') ? d : {};
+    } catch (e) { seedBooksCache = {}; }
+    return seedBooksCache;
+  }
+  function getSeedBookData(book, depth) {
+    if (!seedBooksCache || !book || !book.title) return null;
+    var k = slugKey(book.title), ent = seedBooksCache[k];
+    if (!ent || typeof ent !== 'object') return null;
+    return ent[depth] || null;
+  }
+
+  // v8.14 Zero-Cost TTS Tier Preference (default: 'device' free browser voice)
+  function getTtsTier() { return safeGet('mindlib_tts_tier') === 'hd' ? 'hd' : 'device'; }
+  function setTtsTier(tier) {
+    var next = tier === 'hd' ? 'hd' : 'device';
+    safeSet('mindlib_tts_tier', next);
+    syncTtsTierUI();
+    showToast(next === 'hd' ? 'TTS: HD (Gemini API)' : 'TTS: Device Voice (Free)');
+  }
+  function syncTtsTierUI() {
+    var t = getTtsTier();
+    document.querySelectorAll('.js-tts-tier-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-ttstier') === t);
+    });
+  }
 
   // Persistent Jargon-to-Wiki Store
   function getSavedGlossaryTerms() { var a = safeParse(safeGet('mindlib_glossary_wiki'), []); return Array.isArray(a) ? a : []; }
@@ -2488,7 +2551,7 @@
   function councilAudioCacheKey(id, i, v) { return 'coun_'+slugKey(id||'')+'_s'+i+'_'+v; }
   function quoteAudioCacheKey(bt, i, v) { return 'qt_'+slugKey(bt||'')+'_'+i+'_'+v; }
 
-  // v8.13 Comprehension Index: blends Memory Checks, 60s Drill best, and Action Lab ROI
+  // Comprehension Index: blends Memory Checks, 60s Drill best, and Action Lab ROI
   function computeComprehensionIndex() {
     var s = getReadingStats(), exps = getExperiments();
     var reviewPts = Math.min(40, (s.reviewsDone || 0) * 4);
@@ -2781,10 +2844,12 @@
     } catch (e) {}
   }
 
-  // --- Tap-to-Peek Pinned Sheet (Anchored Below Slim Top Strip) ---
+  // --- Tap-to-Peek Pinned Sheet (Fixed: Early Return Prevents Scroll-Sound Bug) ---
   function togglePinPeekSheet(force) {
     var sheet = $('pinPeekSheet'); if (!sheet) return;
-    var next = typeof force === 'boolean' ? force : !sheet.classList.contains('show');
+    var wasOpen = sheet.classList.contains('show');
+    var next = typeof force === 'boolean' ? force : !wasOpen;
+    if (next === wasOpen) return;
     sheet.classList.toggle('show', next);
     if (next) {
       playNavSound('modalOpen');
@@ -2804,7 +2869,7 @@
     }
   }
 
-  // --- v8.13 PC Split-Pane Reading Desk (Desktop >= 1100px) ---
+  // --- PC Split-Pane Reading Desk (Desktop >= 1100px) ---
   function renderSplitWiki(q) {
     var box = $('spWikiList'); if (!box) return;
     var term = String(q || '').trim().toLowerCase();
@@ -2845,7 +2910,7 @@
     if (pcSplitActive) switchSplitTab(activeSplitTab);
   }
 
-  // --- v8.13 Anchor-Based Daily Cue Quick Launchers ---
+  // --- Anchor-Based Daily Cue Quick Launchers ---
   function runAnchorCue(cue) {
     haptic(10); playNavSound('tap');
     if (cue === 'commute') { startCommuteAudio(); return; }
@@ -3121,7 +3186,7 @@
     document.querySelectorAll('.js-gender-female').forEach(function (b) { b.classList.toggle('active', p.gender === 'female'); });
     var html = list.map(function (v) { return '<option value="' + v.id + '">' + escapeHtml(v.label) + '</option>'; }).join('');
     document.querySelectorAll('.js-voice-select').forEach(function (sel) { sel.innerHTML = html; sel.value = p.gender === 'female' ? p.femaleVoice : p.maleVoice; });
-    syncAnimUI(); syncDwellUI(); syncEqUI(); syncAutoPlayUI(); syncWriterPrefsUI();
+    syncTtsTierUI(); syncAnimUI(); syncDwellUI(); syncEqUI(); syncAutoPlayUI(); syncWriterPrefsUI();
   }
   function showLoader(msg) { $('loaderText').textContent = msg; $('loader').style.display = 'block'; $('skelLabel').textContent = msg; $('deckSkeleton').classList.add('show'); }
   function hideLoader() { $('loader').style.display = 'none'; $('deckSkeleton').classList.remove('show'); }
@@ -3271,7 +3336,7 @@
     $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block';
     syncPinnedCoverUI(book, 'quotes'); updateDiscoverDepthUI();
     var cached = forceRegen ? null : await getQuotesCacheAsync(book, quotesCount);
-    if (cached && cached.length) { currentQuotes = cached; $('discQuotesStatus').textContent = 'Loaded offline • ' + cached.length + ' quotes.'; renderQuotesGrid(); return; }
+    if (cached && cached.length) { currentQuotes = cached; setAiProviderBadge('local'); $('discQuotesStatus').textContent = 'Loaded offline • ' + cached.length + ' quotes.'; renderQuotesGrid(); return; }
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
     $('discQuotesStatus').textContent = 'Extracting ' + quotesCount + ' sharp quotes & maxims...';
     $('discQuotesGrid').innerHTML = '<div class="skel-card show" style="grid-column:1/-1;"><div class="skel-line title"></div><div class="skel-line quote"></div></div>';
@@ -3436,7 +3501,7 @@
   }
 
   // ===== END OF PART 5 OF 9 (Reply "Part 6" to continue) =====
-  // --- Network & Hardened Gemini Caller ---
+  // --- Network & Hardened Zero-Cost Failover Caller ---
   async function fetchJsonWithRetry(url, timeoutMs, retries) {
     var maxTries = typeof retries === 'number' ? retries : 2, lastErr = null;
     for (var attempt = 0; attempt < maxTries; attempt++) {
@@ -3459,7 +3524,7 @@
     }
     return null;
   }
-  function salvageCompleteCards(raw) { var rep = repairJsonControlChars(String(raw||'')), cards = [], inStr = false, esc = false, depth = 0, st = -1; for (var i = 0; i < rep.length; i++) { var ch = rep[i]; if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; } if (ch === '"') inStr = true; else if (ch === '{') { if (depth === 0) st = i; depth++; } else if (ch === '}' && depth > 0) { depth--; if (depth === 0 && st !== -1) { try { var obj = JSON.parse(rep.slice(st, i + 1)); if (obj && typeof obj === 'object' && (obj.content || obj.argument || obj.claim || obj.outcome || obj.book_a_view || obj.quote)) cards.push(obj); } catch (e) {} st = -1; } } } return cards; }
+  function salvageCompleteCards(raw) { var rep = repairJsonControlChars(String(raw||'')), cards = [], inStr = false, esc = false, depth = 0, st = -1; for (var i = 0; i < rep.length; i++) { var ch = rep[i]; if (inStr) { if (esc) { esc = false; } else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; } if (ch === '"') inStr = true; else if (ch === '{') { if (depth === 0) st = i; depth++; } else if (ch === '}' && depth > 0) { depth--; if (depth === 0 && st !== -1) { try { var obj = JSON.parse(rep.slice(st, i + 1)); if (obj && typeof obj === 'object' && (obj.content || obj.argument || obj.claim || obj.outcome || obj.book_a_view || obj.quote)) cards.push(obj); } catch (e) {} st = -1; } } } return cards; }
   async function callGeminiStructured(personalKey, prompt, schema, expectArray, isCreative, statusCb) {
     var lastError = 'Service busy. Please try again.', bestSalvaged = [];
     for (var m = 0; m < MODEL_CONFIGS.length; m++) {
@@ -3468,23 +3533,47 @@
         var genCfg = { responseMimeType:'application/json', maxOutputTokens:16384 };
         if (useSchema) genCfg.responseSchema = schema; if (useThink && cfg.thinkingLevel) genCfg.thinkingConfig = { thinkingLevel:cfg.thinkingLevel }; if (!cfg.dropTemp) genCfg.temperature = isCreative ? 0.8 : 0.65;
         var res, data;
-        try { res = await fetch(req.url, { method:'POST', headers:req.headers, body:JSON.stringify({ contents:[{ parts:[{ text:prompt }] }], generationConfig:genCfg }) }); data = await res.json(); }
-        catch (netErr) { if (!personalKey && !isProxyOriginAllowed()) throw new Error('Origin blocked by proxy.'); lastError = (netErr && netErr.message) || 'Network error'; if (statusCb) statusCb('Connection blip — retrying (' + cfg.id + ')...'); await sleep(1100 * attempt); continue; }
+        try {
+          res = await fetch(req.url, { method:'POST', headers:req.headers, body:JSON.stringify({ contents:[{ parts:[{ text:prompt }] }], generationConfig:genCfg }) });
+          var provHeader = res.headers && res.headers.get ? (res.headers.get('X-MindLib-Provider') || '') : '';
+          if (provHeader) setAiProviderBadge(provHeader);
+          else if (personalKey) setAiProviderBadge('direct');
+          data = await res.json();
+        }
+        catch (netErr) {
+          if (!personalKey && !isProxyOriginAllowed()) throw new Error('Origin blocked by proxy.');
+          lastError = (netErr && netErr.message) || 'Network error';
+          if (statusCb) statusCb('Connection blip — retrying (' + cfg.id + ')...');
+          await sleep(1100 * attempt); continue;
+        }
         var errMsg = (data && data.error && data.error.message) || '';
         if (!res.ok || errMsg) {
           if (res.status === 403 && /origin/i.test(errMsg)) throw new Error('Origin not allowed by proxy.');
           lastError = errMsg || ('HTTP ' + res.status);
           if (res.status === 400 && /responseSchema|response_schema|thinkingConfig|thinking_config|thinkingLevel/i.test(errMsg)) { if (/responseSchema|response_schema/i.test(errMsg)) useSchema = false; if (/thinking/i.test(errMsg)) useThink = false; continue; }
-          if (res.status === 429 || res.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg)) { if (statusCb) statusCb('Model busy — switching/retrying...'); await sleep(1300 * attempt); continue; }
+          if (res.status === 429) {
+            if (statusCb) statusCb('Quota hit — switching to next model/provider...');
+            await sleep(900);
+            break;
+          }
+          if (res.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg)) {
+            if (statusCb) statusCb('Model busy — switching...');
+            await sleep(1200 * attempt); continue;
+          }
           break;
         }
         var cand = data.candidates && data.candidates[0], finishReason = (cand && cand.finishReason) || 'UNKNOWN';
         var rawText = ((cand && cand.content && cand.content.parts) || []).filter(function (p) { return !p.thought && typeof p.text === 'string'; }).map(function (p) { return p.text; }).join('');
-        if (!rawText.trim()) { lastError = 'Empty response'; await sleep(900); continue; }
+        if (!rawText.trim()) { lastError = 'Empty response'; await sleep(700); continue; }
         var parsed = tryParseJson(rawText, expectArray);
-        if (parsed) { if (!expectArray || finishReason === 'STOP' || parsed.length >= 2) return { data:parsed, partial:expectArray && finishReason !== 'STOP' }; if (parsed.length > bestSalvaged.length) bestSalvaged = parsed; }
-        else if (expectArray) { var sal = salvageCompleteCards(rawText); if (sal.length > bestSalvaged.length) bestSalvaged = sal; }
-        lastError = 'Incomplete JSON'; if (statusCb) statusCb('Repairing response...'); await sleep(800);
+        if (parsed) {
+          if (!res.headers || !res.headers.get || !res.headers.get('X-MindLib-Provider')) setAiProviderBadge(personalKey ? 'direct' : 'gemini');
+          if (!expectArray || finishReason === 'STOP' || parsed.length >= 2) return { data:parsed, partial:expectArray && finishReason !== 'STOP' };
+          if (parsed.length > bestSalvaged.length) bestSalvaged = parsed;
+        } else if (expectArray) {
+          var sal = salvageCompleteCards(rawText); if (sal.length > bestSalvaged.length) bestSalvaged = sal;
+        }
+        lastError = 'Incomplete JSON'; if (statusCb) statusCb('Repairing response...'); await sleep(650);
       }
     }
     if (expectArray && bestSalvaged.length >= 1) return { data:bestSalvaged, partial:true };
@@ -3579,7 +3668,7 @@
   function syncMediaSession(title, artist) {
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: title || 'MindLib', artist: artist || 'SUAESTHETIC', album: 'MindLib v8.13' });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: title || 'MindLib', artist: artist || 'SUAESTHETIC', album: 'MindLib v8.14' });
       navigator.mediaSession.playbackState = ttsState === 'playing' ? 'playing' : 'paused';
       navigator.mediaSession.setActionHandler('play', function () { togglePlayPauseUnified(true); });
       navigator.mediaSession.setActionHandler('pause', function () { togglePlayPauseUnified(false); });
@@ -3705,12 +3794,14 @@
     stopAudio(false);
   }
   function getNextPrefetchDescriptor() {
+    if (getTtsTier() !== 'hd') return null;
     var vId = getSelectedVoiceId();
     if (ttsMode === 'discover' && getAutoPlay() && activeCardIndex < currentCards.length - 1 && currentBook) { var nc = currentCards[activeCardIndex + 1]; return { cacheKey:discoverAudioCacheKey(currentBook.title, activeDiscoverDepth, insightRound, activeCardIndex + 1, vId), verbatim:buildPlainVerbatim(nc.title, nc.content), voice_style:nc.voice_style||'clear narration', voiceName:vId }; }
     if (ttsMode === 'summary' && getAutoPlay()) { var st = getSumState(ttsSumScope), nIdx = findNextPlayableSummaryIdx(ttsSumScope, ttsSummaryIdx + 1); if (nIdx !== -1 && st.book && st.items[nIdx]) { var ni = st.items[nIdx]; return { cacheKey:summaryAudioCacheKey(st.book.title, nIdx, vId), verbatim:buildPlainVerbatim(ni.title, ni.content), voice_style:ni.voice_style||'clear narration', voiceName:vId }; } }
     return null;
   }
   async function schedulePrefetchNext() {
+    if (getTtsTier() !== 'hd') return;
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) return;
     var desc = getNextPrefetchDescriptor(); if (!desc || audioCache.has(desc.cacheKey) || prefetchInFlightKey === desc.cacheKey) return;
     prefetchInFlightKey = desc.cacheKey; setPrefetchLabel('Pre-fetching next...');
@@ -3767,7 +3858,7 @@
     if (!('speechSynthesis' in window)) { stopAudio(false); return; } window.speechSynthesis.cancel(); ttsEngine = 'browser';
     var chunks = chunkTextForSpeech(text, 185); if (!chunks.length) { handleQueueItemEnded(speechId); return; }
     var voice = pickBrowserVoice(gender), rate = Math.max(0.6, Math.min(2.0, 0.96 * currentSpeed)), host = activeHostEl; ttsState = 'playing'; requestWakeLock();
-    if (host) { host.setAttribute('data-anim', getAnimStyle()); host.setAttribute('data-eq', eqStyle); host.classList.add('tts-running'); } updatePlayButtonsUI(); setPrefetchLabel('Device voice'); startVizLoop();
+    if (host) { host.setAttribute('data-anim', getAnimStyle()); host.setAttribute('data-eq', eqStyle); host.classList.add('tts-running'); } updatePlayButtonsUI(); setPrefetchLabel('Device voice (Free)'); startVizLoop();
     function speakChunk(idx) {
       if (speechId !== activeSpeechId || ttsState !== 'playing') return; if (idx >= chunks.length) { activeUtterance = null; handleQueueItemEnded(speechId); return; }
       var ch = chunks[idx], stTok = activeTokens.length ? findTokenAtChar(activeTokens, ch.charOffset) : 0, utter = new SpeechSynthesisUtterance(ch.text);
@@ -3785,6 +3876,8 @@
     ttsState = 'loading'; updatePlayButtonsUI();
     var cached = await loadAudioEntryCached(cacheKey); if (speechId !== activeSpeechId) return;
     if (cached) { if (activeTokens.length && !cached.timeline) { var al = await analyzeWavAndAlign(cached.wavBlob, activeTokens); if (al) { cached.timeline = al.timeline; cached.energyBins = al.energyBins; cached.duration = al.duration; } } if (speechId !== activeSpeechId) return; await playCachedEntry(cacheKey, null, 0); return; }
+    // Zero-cost default: use free browser speechSynthesis unless user explicitly switched to HD (Gemini)
+    if (getTtsTier() !== 'hd') { playBrowserFallbackTTS(verbatim, toneStyle, gender, speechId); return; }
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { playBrowserFallbackTTS(verbatim, toneStyle, gender, speechId); return; }
     try { var out = await fetchGeminiTtsAudio(personalKey, verbatim, voiceName, toneStyle), analysis = activeTokens.length ? await analyzeWavAndAlign(out.wavBlob, activeTokens) : null; audioCache.set(cacheKey, { url:out.url, wavBlob:out.wavBlob, timeline:analysis?analysis.timeline:null, energyBins:analysis?analysis.energyBins:null, duration:analysis?analysis.duration:0 }); saveAudioBlobIDB(cacheKey, out.wavBlob, analysis?analysis.duration:0); if (speechId !== activeSpeechId) return; await playCachedEntry(cacheKey, null, 0); }
     catch (e) { if (speechId !== activeSpeechId) return; playBrowserFallbackTTS(verbatim, toneStyle, gender, speechId); }
@@ -3864,7 +3957,7 @@
   async function renderMindmapToPngDataUrl(data, layout) { return new Promise(function (resolve) { if (!data || !Array.isArray(data.branches)) { resolve(''); return; } var svgStr = buildMindmapSvgMarkup(data, layout || 'radial', getExportPalette()), img = new Image(); img.onload = function () { var c = document.createElement('canvas'); c.width = 1600; c.height = 1000; c.getContext('2d').drawImage(img, 0, 0, 1600, 1000); resolve(c.toDataURL('image/png')); }; img.onerror = function () { resolve(''); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr); }); }
   async function openMindmapTab(book, forceRegen) {
     activeDiscoverDepth = 'mindmap'; $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, 'mindmap'); updateDiscoverDepthUI();
-    var cached = forceRegen ? null : await getMindmapCacheAsync(book); if (cached && Array.isArray(cached.branches) && cached.branches.length) { currentMindmap = cached; $('discMindmapStatus').textContent = 'Loaded offline • Tap any branch to inspect.'; renderMindmapView(); return; }
+    var cached = forceRegen ? null : await getMindmapCacheAsync(book); if (cached && Array.isArray(cached.branches) && cached.branches.length) { currentMindmap = cached; setAiProviderBadge('local'); $('discMindmapStatus').textContent = 'Loaded offline • Tap any branch to inspect.'; renderMindmapView(); return; }
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
     $('discMindmapStatus').textContent = 'Building visual book mindmap...';
     try { var res = await callGeminiStructured(personalKey, 'Create a clean visual mindmap for "' + book.title + '" by ' + (book.author||'Unknown') + '. Return JSON: {center, thesis (5-7 words), branches (5 or 6 items with label, summary, chapter_ref, nodes)}.', MINDMAP_SCHEMA, false, false); currentMindmap = res.data; saveMindmapCache(book, currentMindmap); $('discMindmapStatus').textContent = 'Saved offline • Export PNG anytime.'; renderMindmapView(); awardXp(15, 'Mindmap built (+15 XP)'); }
@@ -3999,7 +4092,7 @@
   async function generateAndDownloadEpub(opts) { if (!window.JSZip) { showToast('EPUB library loading'); return; } var zip = new window.JSZip(), pal = getExportPalette(), title = opts.title || 'MindLib Edition', chapters = (opts.chapters||[]).filter(function (c) { return c && c.content; }); if (!chapters.length) return; zip.file('mimetype', 'application/epub+zip', { compression:'STORE' }); zip.folder('META-INF').file('container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'); var oebps = zip.folder('OEBPS'); oebps.file('style.css', 'body{font-family:Georgia,serif;line-height:1.68;margin:6%;background:'+pal.bg+';color:'+pal.ink+';}h1,h2{color:'+pal.accent+';}'); var manifest = ['<item id="css" href="style.css" media-type="text/css"/>','<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>','<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'], spine = [], navPoints = [], navLis = []; var coverB64 = await rasterizeSvgCoverToJpegData(title, opts.author||'MindLib', pal, opts.genreId); if (coverB64) { oebps.file('cover.jpg', coverB64, { base64:true }); manifest.push('<item id="cover-img" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>','<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>'); oebps.file('cover.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body style="margin:0;text-align:center;"><img src="cover.jpg" style="max-width:100%;"/></body></html>'); spine.push('<itemref idref="cover"/>'); } chapters.forEach(function (ch, idx) { var fid = 'ch'+(idx+1), fname = fid+'.xhtml'; oebps.file(fname, '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>'+escapeXml(ch.title)+'</title><link rel="stylesheet" href="style.css"/></head><body><h2>'+escapeXml(ch.title)+'</h2>'+formatEpubSectionHtml(ch.content)+'</body></html>'); manifest.push('<item id="'+fid+'" href="'+fname+'" media-type="application/xhtml+xml"/>'); spine.push('<itemref idref="'+fid+'"/>'); navPoints.push('<navPoint id="np'+(idx+1)+'" playOrder="'+(idx+1)+'"><navLabel><text>'+escapeXml(ch.title)+'</text></navLabel><content src="'+fname+'"/></navPoint>'); navLis.push('<li><a href="'+fname+'">'+escapeXml(ch.title)+'</a></li>'); }); oebps.file('nav.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><nav><h1>Contents</h1><ol>'+navLis.join('')+'</ol></nav></html>'); oebps.file('toc.ncx', '<ncx xmlns="http://www.daisy.org/z3986/ncx/" version="2005-1"><navMap>'+navPoints.join('')+'</navMap></ncx>'); oebps.file('content.opf', '<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><manifest>'+manifest.join('')+'</manifest><spine>'+spine.join('')+'</spine></package>'); triggerBlobDownload(await zip.generateAsync({ type:'blob', mimeType:'application/epub+zip' }), slugKey(title)+'.epub'); showToast('EPUB downloaded!'); }
 
   // ===== END OF PART 6 OF 9 (Reply "Part 7" to continue) =====
-  // --- v8.13 Chapter Rail Thumb Scrubber (Exhaustive & Cases) ---
+  // --- Chapter Rail Thumb Scrubber (Exhaustive & Cases) ---
   function renderChapterRailDots(scope, book) {
     var dotsEl = $('crDots'); if (!dotsEl || !book) return;
     var items = (scope === 'discover' || scope === 'genre') ? (getSumState(scope).items || []) : [];
@@ -4025,7 +4118,7 @@
     if (showRail && book) renderChapterRailDots(scope, book);
   }
 
-  // --- v8.13 "Previously On..." 20-Second Resume Recap ---
+  // --- "Previously On..." 20-Second Resume Recap ---
   async function runBookRecap(book) {
     var slot = $('discRecapSlot'); if (!slot || !book) return;
     if (slot.getAttribute('data-loaded') === slugKey(book.title)) { slot.style.display = slot.style.display === 'none' ? 'block' : 'none'; return; }
@@ -4240,7 +4333,7 @@
   function updateQuizHeaderSummary() { if (quizResults.length) { $('quizHeaderSub').textContent = quizResults.length + ' matches ready'; $('quizToggleLabel').textContent = $('quizShell').classList.contains('open')?'Hide':'View Matches'; } else { $('quizHeaderSub').textContent = 'Answer 5 prompts for 6 tailored picks'; $('quizToggleLabel').textContent = $('quizShell').classList.contains('open')?'Hide':'Start Quiz'; } }
   function renderQuizQuestion() { var q = QUIZ_QUESTIONS[quizStep]; if (!q) return; var pct = Math.round(((quizStep+1)/QUIZ_QUESTIONS.length)*100); $('quizStepText').textContent = 'Question '+(quizStep+1)+' of '+QUIZ_QUESTIONS.length; $('quizStepPct').textContent = pct+'%'; $('quizProgFill').style.width = pct+'%'; var sel = quizAnswers[q.id]||''; $('quizQuestionArea').innerHTML = '<div class="quiz-q-title">'+escapeHtml(q.title)+'</div><div class="quiz-q-sub">'+escapeHtml(q.sub)+'</div><div class="quiz-opts-grid">'+q.options.map(function (o) { return '<button type="button" class="quiz-opt-btn'+(sel===o?' selected':'')+'" data-qopt="'+escapeAttr(o)+'"><span class="quiz-opt-dot"></span><span>'+escapeHtml(o)+'</span></button>'; }).join('')+'</div>'+(q.allowNote?'<div style="margin-top:9px;"><input type="text" id="quizNoteInput" placeholder="Optional note..." value="'+escapeAttr(quizNote)+'" /></div>':''); $('quizPrevBtn').disabled = quizStep === 0; $('quizNextBtn').textContent = quizStep === QUIZ_QUESTIONS.length - 1 ? 'Get 6 Matches ✨' : 'Next →'; $('quizQuestionWrap').style.display = 'block'; $('quizLoader').style.display = 'none'; $('quizResultsWrap').style.display = 'none'; if ($('quizNoteInput')) $('quizNoteInput').addEventListener('input', function () { quizNote = $('quizNoteInput').value; }); }
   function renderQuizResults() { $('quizQuestionWrap').style.display = 'none'; $('quizLoader').style.display = 'none'; $('quizResultsWrap').style.display = 'block'; $('quizModeBadge').textContent = quizIsFallback ? 'Offline Picks' : 'AI Matched'; $('quizRecList').innerHTML = quizResults.map(function (rec, idx) { var g = getGenreById(matchGenreIdByName(rec.genre)); return '<div class="quiz-rec-card stagger-item" style="animation-delay:'+(idx*35)+'ms"><div class="quiz-rec-top"><div class="proc-cover">'+buildProceduralCoverSvg(rec.title,rec.author,g.accent,g.id)+'</div><div style="min-width:0;flex:1;"><div class="book-meta"><span style="color:'+g.accent+';">'+escapeHtml(rec.genre||'Non-Fiction')+'</span><span class="cached-pill">'+(rec.match_score||88)+'%</span></div><div class="book-title">'+escapeHtml(rec.title)+'</div><div class="book-author">By '+escapeHtml(rec.author)+'</div></div></div><div class="quiz-rec-why">'+escapeHtml(rec.why_it_fits)+'</div><div class="quiz-rec-tip"><strong>First idea:</strong> '+escapeHtml(rec.first_takeaway)+'</div><div class="quiz-rec-actions"><button type="button" class="wave-chip accent" data-qact="spark" data-qidx="'+idx+'">Spark</button><button type="button" class="wave-chip accent" data-qact="blueprint" data-qidx="'+idx+'">Blueprint</button><button type="button" class="wave-chip accent" data-qact="quotes" data-qidx="'+idx+'">Quotes</button><button type="button" class="wave-chip accent" data-qact="cases" data-qidx="'+idx+'">Cases</button><button type="button" class="wave-chip accent" data-qact="mindmap" data-qidx="'+idx+'">Mindmap</button><button type="button" class="wave-chip accent" data-qact="exhaustive" data-qidx="'+idx+'">Exhaustive</button></div></div>'; }).join(''); updateQuizHeaderSummary(); }
-  async function runQuizRecommendations(isRefresh) { haptic(); playNavSound('tap'); var runId = ++quizRunId; $('quizQuestionWrap').style.display = 'none'; $('quizResultsWrap').style.display = 'none'; $('quizLoader').style.display = 'block'; var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { await sleep(250); if (runId !== quizRunId) return; quizResults = buildOfflineQuizRecommendations(); quizIsFallback = true; saveQuizCache({answers:quizAnswers,note:quizNote,results:quizResults,isFallback:true}); renderQuizResults(); return; } try { var res = await callGeminiStructured(personalKey, 'Recommend 6 real non-fiction books for: '+JSON.stringify(quizAnswers)+' note:'+quizNote+'. Return JSON array of 6 {title,author,genre,match_score,why_it_fits,first_takeaway}.', QUIZ_SCHEMA, true, isRefresh); if (runId !== quizRunId) return; quizResults = res.data.slice(0,6); quizIsFallback = false; saveQuizCache({answers:quizAnswers,note:quizNote,results:quizResults,isFallback:false}); renderQuizResults(); } catch (e) { quizResults = buildOfflineQuizRecommendations(); quizIsFallback = true; renderQuizResults(); } }
+  async function runQuizRecommendations(isRefresh) { haptic(); playNavSound('tap'); var runId = ++quizRunId; $('quizQuestionWrap').style.display = 'none'; $('quizResultsWrap').style.display = 'none'; $('quizLoader').style.display = 'block'; var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { await sleep(250); if (runId !== quizRunId) return; quizResults = buildOfflineQuizRecommendations(); quizIsFallback = true; setAiProviderBadge('offline'); saveQuizCache({answers:quizAnswers,note:quizNote,results:quizResults,isFallback:true}); renderQuizResults(); return; } try { var res = await callGeminiStructured(personalKey, 'Recommend 6 real non-fiction books for: '+JSON.stringify(quizAnswers)+' note:'+quizNote+'. Return JSON array of 6 {title,author,genre,match_score,why_it_fits,first_takeaway}.', QUIZ_SCHEMA, true, isRefresh); if (runId !== quizRunId) return; quizResults = res.data.slice(0,6); quizIsFallback = false; saveQuizCache({answers:quizAnswers,note:quizNote,results:quizResults,isFallback:false}); renderQuizResults(); } catch (e) { quizResults = buildOfflineQuizRecommendations(); quizIsFallback = true; setAiProviderBadge('offline'); renderQuizResults(); } }
   function openQuizBookAction(rec, depthMode) { if (!rec) return; if (deckInTrack) unmountDeckFromTrack(); currentBook = { key:'', title:rec.title, author:rec.author||'Unknown', sourceUrl:'', genreId:matchGenreIdByName(rec.genre) }; $('quizShell').classList.remove('open'); updateQuizHeaderSummary(); switchDiscoverDepth(depthMode, false); }
 
   function buildDiscoverBookHtml(b, idx, deltaIdx, mAccent) {
@@ -4307,7 +4400,16 @@
   async function openCasesTab(book, forceRegen) {
     activeDiscoverDepth = 'cases'; $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, 'cases'); updateDiscoverDepthUI(); syncCasesViewModeUI();
     var skel = $('casesComicSkeleton'), cached = forceRegen ? null : await getCasesCacheAsync(book);
-    if (cached && cached.length) { if (skel) skel.style.display = 'none'; currentCases = cached; $('discCasesStatus').textContent = 'Loaded offline • ' + cached.length + ' cases & stories.'; renderCasesList(); var svY = getBookScroll(book); if (svY > 220) setTimeout(function () { window.scrollTo({ top:svY, behavior:'smooth' }); showToast('Resumed scroll position'); }, 220); return; }
+    if (cached && cached.length) { if (skel) skel.style.display = 'none'; currentCases = cached; setAiProviderBadge('local'); $('discCasesStatus').textContent = 'Loaded offline • ' + cached.length + ' cases & stories.'; renderCasesList(); var svY = getBookScroll(book); if (svY > 220) setTimeout(function () { window.scrollTo({ top:svY, behavior:'smooth' }); showToast('Resumed scroll position'); }, 220); return; }
+    if (!forceRegen) {
+      await loadSeedBooks();
+      var seedCases = getSeedBookData(book, 'cases');
+      if (Array.isArray(seedCases) && seedCases.length) {
+        currentCases = seedCases; saveCasesCache(book, currentCases); setAiProviderBadge('seed');
+        $('discCasesStatus').textContent = 'Loaded from Seed JSON • ' + currentCases.length + ' cases.';
+        renderCasesList(); return;
+      }
+    }
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
     if (skel) skel.style.display = 'grid'; $('discCasesStatus').textContent = 'Extracting experiments, failures, historical & modern cases...'; $('discCasesList').innerHTML = '';
     try { var res = await callGeminiStructured(personalKey, 'Extract 8 to 10 concrete real-world stories, experiments, failures, or historical cases DIRECTLY from "' + book.title + '" by ' + book.author + '. Return JSON array of {title, category (experiment/failure/historical/modern), chapter_ref, evidence_tag, surprise_score (1-10), setup, turning_point, outcome, moral, mirror_case}.', CASES_SCHEMA, true, false, function (m) { $('discCasesStatus').textContent = m; }); currentCases = res.data.filter(function (c) { return c && c.title && c.outcome; }); saveCasesCache(book, currentCases); $('discCasesStatus').textContent = 'Saved offline • ' + currentCases.length + ' cases extracted.'; renderCasesList(); awardXp(20, 'Cases & Stories ready (+20 XP)'); }
@@ -4404,10 +4506,24 @@
   function swipeRightSave() { saveCurrentCardOnly(); nextCard(); }
 
   async function generateDiscoverCards(book, depthMode, isRefresh) {
-    haptic(); stopAudio(false); var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
+    haptic(); stopAudio(false);
     var mode = depthMode === 'blueprint' ? 'blueprint' : 'spark'; activeDiscoverDepth = mode; activeLens = 'original'; activeBilingual = false;
     var waves = getBookDepthWaves(getProfile(), book, mode), maxWave = waves.length ? Math.max.apply(null, waves.map(function (w) { return w.wave; })) : 0;
     insightRound = isRefresh ? (maxWave + 1) : (maxWave ? maxWave + 1 : 1);
+    if (!isRefresh) {
+      await loadSeedBooks();
+      var seedCards = getSeedBookData(book, mode);
+      if (Array.isArray(seedCards) && seedCards.length) {
+        currentCards = seedCards; activeCardIndex = 0; insightRound = 1;
+        saveWaveToHistory(book, mode, 1, currentCards);
+        setAiProviderBadge('seed');
+        $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; $('discoverDeckWrap').style.display = 'block';
+        syncPinnedCoverUI(book, mode); syncVoiceUI(); renderDeckWaveBar(); renderSegmentBar(); renderActiveCard(false);
+        updateDiscoverDepthUI(); renderTodayFeed();
+        return;
+      }
+    }
+    var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
     seenTitles = waves.reduce(function (acc, w) { return acc.concat((w.cards||[]).map(function (c) { return c.title; })); }, []);
     $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; $('discoverDeckWrap').style.display = 'none'; $('discoverExhaustiveWrap').style.display = 'none'; $('discoverCheatWrap').style.display = 'none'; $('discoverCasesWrap').style.display = 'none'; if ($('discoverQuotesWrap')) $('discoverQuotesWrap').style.display = 'none'; if ($('discoverMindmapWrap')) $('discoverMindmapWrap').style.display = 'none';
     if ($('discModernCheckSlot')) { $('discModernCheckSlot').innerHTML = ''; $('discModernCheckSlot').removeAttribute('data-loaded'); }
@@ -4422,8 +4538,8 @@
     } catch (err) { if (!currentCards.length) alert('Error: ' + ((err&&err.message)||'error')); } finally { hideLoader(); updateDiscoverDepthUI(); renderTodayFeed(); }
   }
   function renderCheatSheet(book, data) { currentCheatData = data; var box = $('discCheatContent'); if (!box || !data) return; box.innerHTML = '<div class="cheat-grid"><div class="cheat-box full stagger-item"><div class="cheat-kicker">1-Sentence Thesis</div><div class="cheat-val" style="font-size:1.02rem;font-weight:800;color:var(--text);">'+escapeHtml(data.thesis)+'</div></div><div class="cheat-box full stagger-item" style="animation-delay:40ms"><div class="cheat-kicker">Core Formula</div><div class="cheat-val" style="color:var(--accent);font-weight:700;">'+escapeHtml(data.core_formula)+'</div></div><div class="cheat-box stagger-item" style="animation-delay:80ms"><div class="cheat-kicker">3 Golden Rules</div><div class="cheat-val">'+(data.golden_rules||[]).map(function (r) { return '• '+escapeHtml(r); }).join('\n')+'</div></div><div class="cheat-box stagger-item" style="animation-delay:120ms"><div class="cheat-kicker">Myths Broken</div><div class="cheat-val">'+(data.myths_broken||[]).map(function (m) { return '✕ '+escapeHtml(m); }).join('\n')+'</div></div><div class="cheat-box stagger-item" style="animation-delay:160ms"><div class="cheat-kicker">Best Paired Book</div><div class="cheat-val">'+escapeHtml(data.best_paired)+'</div></div><div class="cheat-box stagger-item" style="animation-delay:200ms"><div class="cheat-kicker">Skip If...</div><div class="cheat-val">'+escapeHtml(data.skip_if)+'</div></div></div>'; applySmartLinksToContainer(box); }
-  async function openCheatSheet(book, forceRegen) { activeDiscoverDepth = 'cheatsheet'; $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, 'cheatsheet'); updateDiscoverDepthUI(); var cached = forceRegen ? null : await getCheatCacheAsync(book); if (cached) { renderCheatSheet(book, cached); return; } var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } $('discCheatContent').innerHTML = '<div class="skel-card show"><div class="skel-line title"></div><div class="skel-line"></div><div class="skel-line quote"></div></div>'; try { var res = await callGeminiStructured(personalKey, '1-page Cheat Sheet for "'+book.title+'" by '+book.author+'. Return JSON {thesis,core_formula,golden_rules[],myths_broken[],best_paired,skip_if}.', CHEAT_SCHEMA, false, false); saveCheatCache(book, res.data); renderCheatSheet(book, res.data); awardXp(10, 'Cheat Sheet ready (+10 XP)'); } catch (e) { $('discCheatContent').innerHTML = '<div class="empty-state"><div class="empty-state-title">Could not build Cheat Sheet</div></div>'; } }
-  function openDiscoverCardsWave(book, depthMode, wavePos, forceFirstPage) { stopAudio(false); activeLens = 'original'; activeBilingual = false; var mode = depthMode === 'blueprint' ? 'blueprint' : 'spark', waves = getBookDepthWaves(getProfile(), book, mode); if (!waves.length) { generateDiscoverCards(book, mode, false); return; } var wRec = waves[(typeof wavePos === 'number' && waves[wavePos]) ? wavePos : waves.length - 1]; currentBook = book; activeDiscoverDepth = mode; currentCards = wRec.cards.slice(); insightRound = wRec.wave || 1; activeCardIndex = forceFirstPage ? 0 : Math.min(wRec.lastCardIdx||0, currentCards.length - 1); $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, mode); syncVoiceUI(); renderDeckWaveBar(); renderActiveCard(false); if (!deckInTrack) $('deckSection').scrollIntoView({ behavior:'smooth' }); }
+  async function openCheatSheet(book, forceRegen) { activeDiscoverDepth = 'cheatsheet'; $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, 'cheatsheet'); updateDiscoverDepthUI(); var cached = forceRegen ? null : await getCheatCacheAsync(book); if (cached) { setAiProviderBadge('local'); renderCheatSheet(book, cached); return; } if (!forceRegen) { await loadSeedBooks(); var seedCheat = getSeedBookData(book, 'cheatsheet'); if (seedCheat && seedCheat.thesis) { saveCheatCache(book, seedCheat); setAiProviderBadge('seed'); renderCheatSheet(book, seedCheat); return; } } var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } $('discCheatContent').innerHTML = '<div class="skel-card show"><div class="skel-line title"></div><div class="skel-line"></div><div class="skel-line quote"></div></div>'; try { var res = await callGeminiStructured(personalKey, '1-page Cheat Sheet for "'+book.title+'" by '+book.author+'. Return JSON {thesis,core_formula,golden_rules[],myths_broken[],best_paired,skip_if}.', CHEAT_SCHEMA, false, false); saveCheatCache(book, res.data); renderCheatSheet(book, res.data); awardXp(10, 'Cheat Sheet ready (+10 XP)'); } catch (e) { $('discCheatContent').innerHTML = '<div class="empty-state"><div class="empty-state-title">Could not build Cheat Sheet</div></div>'; } }
+  function openDiscoverCardsWave(book, depthMode, wavePos, forceFirstPage) { stopAudio(false); activeLens = 'original'; activeBilingual = false; var mode = depthMode === 'blueprint' ? 'blueprint' : 'spark', waves = getBookDepthWaves(getProfile(), book, mode); if (!waves.length) { generateDiscoverCards(book, mode, false); return; } var wRec = waves[(typeof wavePos === 'number' && waves[wavePos]) ? wavePos : waves.length - 1]; currentBook = book; activeDiscoverDepth = mode; currentCards = wRec.cards.slice(); insightRound = wRec.wave || 1; activeCardIndex = forceFirstPage ? 0 : Math.min(wRec.lastCardIdx||0, currentCards.length - 1); setAiProviderBadge('local'); $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, mode); syncVoiceUI(); renderDeckWaveBar(); renderActiveCard(false); if (!deckInTrack) $('deckSection').scrollIntoView({ behavior:'smooth' }); }
   function switchDiscoverDepth(depth, forceFresh) {
     if (!currentBook) return; haptic(); playNavSound('tab'); stopAudio(false); activeLens = 'original'; activeBilingual = false;
     if (depth === 'quotes') { openQuotesTab(currentBook, Boolean(forceFresh)); return; }
@@ -4524,8 +4640,14 @@
   async function openSummaryForScope(scope, book, forceRegen) {
     var st = getSumState(scope), els = getSumEls(scope); st.runId++; st.generating = false; st.book = { key:book.key||'', title:book.title, author:book.author||'Unknown', sourceUrl:safeHttpUrl(book.sourceUrl), genreId:book.genreId||'' };
     if (forceRegen) clearSummaryCache(st.book); var cached = forceRegen ? null : await getSummaryCacheAsync(st.book);
+    if (!cached && !forceRegen) {
+      await loadSeedBooks();
+      var seedSum = getSeedBookData(st.book, 'exhaustive');
+      if (seedSum && seedSum.overview) { cached = seedSum; saveSummaryCache(st.book, seedSum); setAiProviderBadge('seed'); }
+    }
     if (cached && cached.overview) {
-      st.data = cached; saveSummaryToHistory(st.book, book.genreId?getGenreById(book.genreId).name:((MOODS[currentMood]&&MOODS[currentMood].label)||'Non-Fiction'), (cached.chapters||[]).length, scope, book.genreId||currentGenre.id); renderSummaryView(scope);
+      st.data = cached; if (!seedBooksCache || !getSeedBookData(st.book, 'exhaustive')) setAiProviderBadge('local');
+      saveSummaryToHistory(st.book, book.genreId?getGenreById(book.genreId).name:((MOODS[currentMood]&&MOODS[currentMood].label)||'Non-Fiction'), (cached.chapters||[]).length, scope, book.genreId||currentGenre.id); renderSummaryView(scope);
       var pend = (cached.chapters||[]).filter(function (c) { return !c.content; }).length;
       $(els.status).textContent = pend ? ('Loaded '+((cached.chapters||[]).length-pend)+'/'+cached.chapters.length+' cached chapters.') : ('Loaded offline cache • '+(cached.chapters||[]).length+' chapters.');
       if (pend && uiPrefs && uiPrefs.bgPreGen && navigator.onLine) runSummaryGeneration(scope, st.book, cached, st.runId);
@@ -4628,7 +4750,7 @@
   async function loadAll200Books() { if (genreAutoLoading) { genreAutoLoading = false; renderGenreBooks(false); return; } if (genreBooks.length >= 200) return; haptic(); genreAutoLoading = true; renderGenreBooks(false); var startId = genreLoadRunId; while (genreAutoLoading && startId === genreLoadRunId && genreBooks.length < 200 && genreOffset < 200) { var more = await loadNext20Books(); if (!more) break; await sleep(1050); } if (startId === genreLoadRunId) { genreAutoLoading = false; renderGenreBooks(false); } }
 
   // ===== END OF PART 7 OF 9 (Reply "Part 8" to continue) =====
-  // --- Tab 3: Complete Lab Tools (v8.13: + Reverse MindLib, Pre-Mortem, Voice-to-Card, Synthesis Essay & Sunday Reader) ---
+  // --- Tab 3: Complete Lab Tools (v8.14: Zero-Cost Architecture + All 13 Tools) ---
   function getCombinedBookCatalog(genreFilter) {
     var out = [], seen = new Set(), p = getProfile(), shelf = getShelfMap();
     p.history.slice().sort(function (a, b) {
@@ -4680,7 +4802,7 @@
   function backToLabHub() { haptic(10); playNavSound('modalClose'); if (deckInTrack) unmountDeckFromTrack(); labInHub = true; syncLabHubUI(); window.scrollTo({ top:0, behavior:'smooth' }); }
   function renderLabTab(sub) { if (sub === 'reviews') renderSrsLab(); else if (sub === 'knowledge') renderKnowledgeCentre(); else if (sub === 'drill') { if ($('drillBestNum')) $('drillBestNum').textContent = String(getReadingStats().drillBest || 0); } else if (sub === 'tracks') { syncTrackViewModeUI(); if (!uiPrefs.roadmapTracks) renderTracksLab(false); } else if (sub === 'debate') loadSavedDebates(); else if (sub === 'graph') { renderCustomConChips(); renderConstellations(false); } else if (sub === 'actions') renderLabExperiments(); else if (sub === 'sprint') updateSprintClock(); else if (sub === 'playlists') renderPlaylistsLab(); }
 
-  // --- v8.13 Reverse MindLib (Log a Moment -> Match Your Vault) ---
+  // --- Reverse MindLib (Log a Moment -> Match Your Vault) ---
   function runReverseMindLib() {
     var inp = $('revMomentInput'), box = $('revMomentResults'); if (!inp || !box) return;
     var q = inp.value.trim(); if (q.length < 4) { showToast('Describe a situation first'); return; }
@@ -4705,7 +4827,7 @@
     playNavSound('save'); awardXp(10, 'Matched 2 models from Vault (+10 XP)');
   }
 
-  // --- v8.13 Multi-Book Pre-Mortem Tool ---
+  // --- Multi-Book Pre-Mortem Tool ---
   async function runPreMortem() {
     var inp = $('pmInput'), box = $('pmResults'), btn = $('pmRunBtn'); if (!inp || !box) return;
     var plan = inp.value.trim(); if (plan.length < 10) { showToast('Describe your plan or decision first'); return; }
@@ -4723,7 +4845,7 @@
     finally { if (btn) btn.disabled = false; }
   }
 
-  // --- v8.13 Voice-to-Card Capture (4-Beat) ---
+  // --- Voice-to-Card Capture (4-Beat) ---
   function runVoiceToCard() {
     startDictation('', $('voiceToCardBtn'), async function (spoken) {
       if (!spoken || spoken.trim().length < 8) return;
@@ -4745,7 +4867,7 @@
     });
   }
 
-  // --- v8.13 Cross-Book Synthesis Essay Generator ---
+  // --- Cross-Book Synthesis Essay Generator ---
   async function openSynthesisEssay() {
     var saved = getProfile().saved.slice(0, 5), hls = getHighlights().slice(0, 4);
     if (saved.length + hls.length < 2) { showToast('Save at least 2 cards or highlights first'); return; }
@@ -4764,10 +4886,10 @@
     } catch (e) { $('synthEssayStatus').textContent = 'Could not generate essay right now.'; }
   }
 
-  // --- v8.13 Auto-Assembled Weekly "Sunday Reader" Issue ---
+  // --- Auto-Assembled Weekly "Sunday Reader" Issue ---
   function openSundayReader() {
     playNavSound('modalOpen');
-    var p = getProfile(), st = getReadingStats(), hls = getHighlights().slice(0, 3), due = getDueSrsCards().slice(0, 3);
+    var st = getReadingStats(), hls = getHighlights().slice(0, 3), due = getDueSrsCards().slice(0, 3);
     var wins = getExperiments().filter(function (x) { return x.done; }).slice(0, 2);
     var lowArch = getArchetypeData(st).sort(function (a, b) { return a.pts - b.pts; })[0] || { arch:'Strategist' };
     var recMap = { Strategist:'The Psychology of Money — Morgan Housel', Stoic:'Meditations — Marcus Aurelius', Systems:'Sapiens — Yuval Noah Harari', Behavior:'Atomic Habits — James Clear', Vitalist:'Outlive — Peter Attia' };
@@ -5051,10 +5173,10 @@
   function closeQuickPeek() { if ($('quickPeekPop')) $('quickPeekPop').classList.remove('show'); qpBook = null; }
   function startTimeBudgetSession(mins) { haptic(12); playNavSound('tap'); var due = getDueSrsCards(); if (mins === 5) { if (due.length) { switchMainTab('lab'); openLabTool('reviews'); showToast('5-min session: Clear due Memory Checks!'); } else { switchDashTab('sprints'); showToast('5-min session: Pick a fresh Problem Sprint!'); } } else if (mins === 15) { if (currentBook && currentCards.length) { $('deckSection').scrollIntoView({ behavior:'smooth' }); showToast('15-min session: Finish this deck!'); } else if (getProfile().history.length) openHistoryBook(0, getProfile().history[0].lastDepth || 'spark'); else { switchMainTab('discover'); loadMoodRandom10(currentMood, false); } } else { switchMainTab('lab'); openLabTool('tracks'); showToast('30-min deep dive: Open your active Track!'); } }
   function startMorningWalkQueue() { haptic(12); var p = getProfile(), due = getDueSrsCards(), gems = getGemPool(), q = []; if (gems.length) q.push({ label:'Gem · ' + gems[0].book, verbatim:buildPlainVerbatim(gems[0].title, gems[0].body), voice_style:'warm morning briefing', cacheKey:'walk_gem_'+slugKey(gems[0].title) }); due.slice(0, 2).forEach(function (d, i) { q.push({ label:'Recall · ' + d.book, verbatim:buildPlainVerbatim(d.tag, d.body), voice_style:'crisp cadence', cacheKey:'walk_srs_'+i+'_'+slugKey(d.tag) }); }); if (p.saved.length > 1) q.push({ label:'Vault · ' + p.saved[1].book, verbatim:buildPlainVerbatim(p.saved[1].tag, p.saved[1].body), voice_style:'calm focus', cacheKey:'walk_v_'+slugKey(p.saved[1].tag) }); if (!q.length) { showToast('Save a card or highlight first to build your Walk Queue'); return; } activePlaylistQueue = q; activePlaylistName = 'Morning Walk'; activePlaylistIdx = 0; playPlaylistItem(0); showToast('Morning Walk Queue started (' + q.length + ' items)'); }
-  function openSettings() { stopAudio(false); playNavSound('modalOpen'); $('keyModalInfo').textContent = hasProxyConfigured() ? 'Built-in free access is active on GitHub Pages — no API key needed.' : 'Paste a personal Gemini key below.'; var ex = safeGet('gemini_api_key')||''; $('apiKeyInput').value = ex; $('clearKeyBtn').style.display = ex?'block':'none'; renderOriginBanner(); $('settingsModal').style.display = 'flex'; }
+  function openSettings() { stopAudio(false); playNavSound('modalOpen'); $('keyModalInfo').textContent = hasProxyConfigured() ? 'Built-in zero-cost proxy active: Shared KV cache → Gemini → Cloudflare Workers AI → OpenRouter Free → Groq.' : 'Paste a personal Gemini key below.'; var ex = safeGet('gemini_api_key')||''; $('apiKeyInput').value = ex; $('clearKeyBtn').style.display = ex?'block':'none'; renderOriginBanner(); $('settingsModal').style.display = 'flex'; }
   function closeModals() { playNavSound('modalClose'); togglePinPeekSheet(false); ['settingsModal','audioExportModal','practiceModal','carouselModal','askBookModal','shortsScriptModal','digestModal','playlistPickModal','cmdModal','cardMoreModal','teachBackModal','glossaryModal','masterPlaybookModal','tourModal','manualModal','exportHubModal','labSwitchModal','sketchExportModal','doodleModal','smartMergeModal','deckToolsModal','sundayReaderModal','synthesisEssayModal'].forEach(function (id) { if ($(id)) $(id).style.display = 'none'; }); stopRsvp(); if ($('rsvpOverlay')) $('rsvpOverlay').classList.remove('show'); stopStoryboard(); if ($('storyboardOverlay')) $('storyboardOverlay').classList.remove('show'); closeQuickPeek(); closeListenFocus(); }
 
-  // ===== END OF PART 8 OF 9 (Reply "Part 9" to finish through </html> + sw.js + manifest.json) =====
+  // ===== END OF PART 8 OF 9 (Reply "Part 9" to finish through </html> + worker.js + seed_books.json + sw.js + manifest.json) =====
   // --- GLOBAL EVENT LISTENERS ---
   document.addEventListener('pointerdown', function (e) { if (reducedFx) return; var target = e.target.closest('button, .mood-card, .wave-chip, .depth-action-btn, .bnav-btn, .side-nav-btn, .sheet-action-btn, .case-filter-chip, .pal-swatch, .theme-swatch-card, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn, .goal-book-card, .sk-anim-chip, .sk-paper-chip, .pf-switch-tile, .sel-act-btn, .pc-fs-mode-chip, .pf-subtab-btn, .split-tab-btn'); if (!target || target.disabled) return; var rect = target.getBoundingClientRect(); if (rect.width < 12 || rect.height < 12) return; var size = Math.max(rect.width, rect.height) * 0.8, rip = document.createElement('span'); rip.className = 'ripple-ink'; rip.style.width = size + 'px'; rip.style.height = size + 'px'; rip.style.left = (e.clientX - rect.left - size / 2) + 'px'; rip.style.top = (e.clientY - rect.top - size / 2) + 'px'; target.appendChild(rip); setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580); }, { passive:true });
   document.addEventListener('click', function (e) {
@@ -5062,13 +5184,14 @@
     if (peek && peek.classList.contains('show') && !e.target.closest('#pinPeekSheet, #stickyChapBar')) togglePinPeekSheet(false);
     var sl = e.target.closest && e.target.closest('.smart-link');
     if (sl) { var term = sl.getAttribute('data-slink') || sl.textContent.trim(); if (term) { e.stopPropagation(); haptic(10); playNavSound('tap'); if (pcFsActive) togglePcFullscreen(false); if (deckInTrack) unmountDeckFromTrack(); switchMainTab('lab'); openLabTool('knowledge'); if ($('kcSearchInput')) $('kcSearchInput').value = term; kcFilter = 'all'; document.querySelectorAll('#kcFilterRow .kc-chip').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-kcf') === 'all'); }); renderKcSearchResults(); showToast('Linked across books: "' + term + '"'); } return; }
+    var ttsTierBtn = e.target.closest('.js-tts-tier-btn'); if (ttsTierBtn) { setTtsTier(ttsTierBtn.getAttribute('data-ttstier')); return; }
     var eqBtn = e.target.closest('.eq-style-chip'); if (eqBtn) { setEqStyle(eqBtn.getAttribute('data-eq')); return; }
     var dwBtn = e.target.closest('.js-dwell-btn'); if (dwBtn) { setDwellMode(dwBtn.getAttribute('data-dwell')); return; }
     var labOpen = e.target.closest('[data-labopen]'); if (labOpen) { if ($('labSwitchModal')) $('labSwitchModal').style.display = 'none'; openLabTool(labOpen.getAttribute('data-labopen')); return; }
     var pfBtn = e.target.closest('[data-palf]'); if (pfBtn) { exportPrefsState.palFilter = pfBtn.getAttribute('data-palf'); playNavSound('tap'); renderExportPaletteGrids(); return; }
   });
 
-  // --- v8.13 Chapter Rail Thumb Scrubber Drag & Tap ---
+  // --- Chapter Rail Thumb Scrubber Drag & Tap ---
   (function setupChapterRail() {
     var rail = $('chapterRail'), pill = $('crPill'); if (!rail) return;
     var scrubbing = false;
@@ -5097,7 +5220,7 @@
     rail.addEventListener('pointerup', endScrub); rail.addEventListener('pointercancel', endScrub);
   })();
 
-  // --- v8.13 PC Split-Pane Reading Desk Listeners ---
+  // --- PC Split-Pane Reading Desk Listeners ---
   if ($('discPcSplitBtn')) $('discPcSplitBtn').addEventListener('click', function () { togglePcSplitDesk(); });
   if ($('sumPcSplitBtn')) $('sumPcSplitBtn').addEventListener('click', function () { togglePcSplitDesk(); });
   if ($('pcSplitCloseBtn')) $('pcSplitCloseBtn').addEventListener('click', function () { togglePcSplitDesk(false); });
@@ -5107,7 +5230,7 @@
   if ($('spAskInput')) $('spAskInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && $('spAskSendBtn')) $('spAskSendBtn').click(); });
   if ($('spWikiSearch')) $('spWikiSearch').addEventListener('input', function () { renderSplitWiki($('spWikiSearch').value); });
 
-  // --- v8.13 New Feature Listeners ---
+  // --- Anchor Cues, Recap, Reverse MindLib, Pre-Mortem, Voice-to-Card, Synthesis Essay & Sunday Reader ---
   if ($('anchorCueRow')) $('anchorCueRow').addEventListener('click', function (e) { var b = e.target.closest('[data-cue]'); if (b) runAnchorCue(b.getAttribute('data-cue')); });
   if ($('discRecapBtn')) $('discRecapBtn').addEventListener('click', function () { runBookRecap(currentBook); });
   if ($('revMomentRunBtn')) $('revMomentRunBtn').addEventListener('click', runReverseMindLib);
@@ -5619,13 +5742,13 @@
   }
 
   // Boot Sequence
-  idbOpen(); syncOnlineStatus(); applyTimeOfDayGlow();
+  idbOpen(); loadSeedBooks(); syncOnlineStatus(); applyTimeOfDayGlow();
   var savedQuiz = getQuizCache(); if (savedQuiz && Array.isArray(savedQuiz.results)) { quizAnswers = savedQuiz.answers||{}; quizNote = savedQuiz.note||''; quizResults = savedQuiz.results; quizIsFallback = Boolean(savedQuiz.isFallback); }
   applyComfortSettings(getComfortPrefs());
   applyUiPrefs(getUiPrefs());
   renderThemePicker(); renderExportPaletteGrids(); applyTheme(currentThemeId, true); renderOriginBanner();
   renderSituationPacks(); renderGenreGrid(''); renderCustomShelvesUI(); populateLabDropdowns();
-  syncVoiceUI(); applyMoodTheme(currentMood); updateElevateStatsUI(); renderTodayFeed(); updateQuizHeaderSummary();
+  syncVoiceUI(); syncTtsTierUI(); setAiProviderBadge('local'); applyMoodTheme(currentMood); updateElevateStatsUI(); renderTodayFeed(); updateQuizHeaderSummary();
   syncLabHubUI();
   if ($('mpSpeedBtn')) $('mpSpeedBtn').textContent = currentSpeed + '×';
   requestAnimationFrame(function () { moveGlider('dashTabsBar', 'dashGlider'); });
