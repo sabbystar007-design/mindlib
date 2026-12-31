@@ -539,6 +539,210 @@
     @media (min-width:720px) { .book-list { grid-template-columns:1fr 1fr; } .gbook-list { grid-template-columns:1fr 1fr; } .genre-grid { grid-template-columns:repeat(3,1fr); } }
     @media (min-width:960px) { .side-rail { display:flex; } .mobile-header, .bottom-nav { display:none; } .main-content { margin-left:var(--rail-w); max-width:calc(100% - var(--rail-w)); padding:24px 34px 96px; } .workspace-inner { max-width:980px; margin:0 auto; } .mini-player { left:calc(var(--rail-w) + 28px); right:28px; bottom:14px; max-width:940px; margin:0 auto; } body.has-mini-player .main-content { padding-bottom:165px; } .toast { bottom:32px; left:calc(50% + (var(--rail-w) / 2)); } .genre-grid { grid-template-columns:repeat(4,1fr); } .insight-card, .ghost-card { height:clamp(460px,66vh,640px); } }
     @media (max-width:520px) { .search-bar-elevate { flex-direction:column; } .primary-btn { width:100%; } .ritual-steps { grid-template-columns:1fr; } .drill-hud { grid-template-columns:repeat(2,1fr); } }
+
+    /* ===== MINDLIB v8.14 UI POLISH PACK (ADDITIVE) ===== */
+    body {
+      background: #000000 !important;
+    }
+    .insight-card,
+    .chapter-card,
+    .case-card,
+    .cheat-box,
+    .steelman-card,
+    .audit-card,
+    .backbone-box {
+      background: #0e1318 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    #discoverDepthBar,
+    #genreDepthBar {
+      position: relative;
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+      padding-right: 26px !important;
+    }
+    .insight-card .tts-para.beat-hook {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 12px;
+      line-height: 1.58;
+    }
+    .insight-card .tts-para.golden-callout {
+      margin: 14px 0 !important;
+      padding: 11px 14px !important;
+      border-left: 3px solid var(--accent) !important;
+      background: rgba(56, 189, 248, 0.08) !important;
+      border-radius: 0 10px 10px 0 !important;
+      font-style: italic;
+    }
+    .insight-card .tts-para.beat-move {
+      margin-top: 14px !important;
+      padding: 10px 12px !important;
+      border-radius: 10px !important;
+      background: rgba(34, 197, 94, 0.07) !important;
+      border: 1px solid rgba(34, 197, 94, 0.2) !important;
+    }
+    .insight-card .card-footer {
+      position: relative;
+      overflow: hidden;
+    }
+    .insight-card .card-footer-prog {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      top: auto !important;
+      height: 2.5px !important;
+      background: var(--accent) !important;
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      pointer-events: none;
+    }
+    .ml-phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #0e1318;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 6px auto 0;
+    }
+    .ml-phase-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: mlPulseDot 1.1s ease-in-out infinite;
+    }
+    @keyframes mlPulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+    .ml-inline-error {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #141014;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fecdd3;
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+    .ml-inline-error button {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      background: rgba(251, 113, 133, 0.16);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .ml-audio-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 14px;
+      margin: 10px 0 6px;
+      border-radius: 12px;
+      background: #0e1318;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text, #f8fafc);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ml-audio-summary-bar span:last-child {
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .ml-audio-sheet-wrap.is-collapsed {
+      display: none !important;
+    }
+    .ml-audio-sheet-wrap.is-open {
+      display: block !important;
+      animation: mlSheetIn 0.22s ease-out;
+    }
+    @keyframes mlSheetIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ml-sync-scroll {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      gap: 6px !important;
+      padding-bottom: 6px !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .ml-sync-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .ml-sync-scroll > * {
+      flex: 0 0 auto !important;
+    }
+    #stickyChapBar.is-bg-gen #scbProgBar {
+      background: linear-gradient(90deg, var(--accent), #22c55e, var(--accent)) !important;
+      background-size: 200% 100% !important;
+      animation: mlBgBar 1.4s linear infinite;
+    }
+    @keyframes mlBgBar {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 200% 0%; }
+    }
+    .ml-more-actions-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #0e1318;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text, #f8fafc);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ml-action-hidden {
+      display: none !important;
+    }
+    .ml-action-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.62);
+    }
+    .ml-action-sheet-panel {
+      width: min(100%, 440px);
+      padding: 14px 16px 22px;
+      border-radius: 18px 18px 0 0;
+      background: #0e1318;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .ml-action-sheet-panel button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text, #f8fafc);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -3575,7 +3779,7 @@
         try {
           res = await fetch(req.url, { method:'POST', headers:req.headers, body:JSON.stringify({ contents:[{ parts:[{ text:prompt }] }], generationConfig:genCfg }) });
           var provHeader = res.headers && res.headers.get ? (res.headers.get('X-MindLib-Provider') || '') : '';
-          if (provHeader) setAiProviderBadge(provHeader);
+          if (provHeader) { setAiProviderBadge(provHeader); mlSetProviderTag(provHeader); }
           else if (personalKey) setAiProviderBadge('direct');
           data = await res.json();
         }
@@ -4134,6 +4338,120 @@
   function formatEpubSectionHtml(contentText) { return String(contentText||'').split(/\n+/).map(function (ln) { return '<p>' + escapeXml(cleanDisplayText(ln)) + '</p>'; }).join('\n'); }
   async function generateAndDownloadEpub(opts) { if (!window.JSZip) { showToast('EPUB library loading'); return; } var zip = new window.JSZip(), pal = getExportPalette(), title = opts.title || 'MindLib Edition', chapters = (opts.chapters||[]).filter(function (c) { return c && c.content; }); if (!chapters.length) return; zip.file('mimetype', 'application/epub+zip', { compression:'STORE' }); zip.folder('META-INF').file('container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'); var oebps = zip.folder('OEBPS'); oebps.file('style.css', 'body{font-family:Georgia,serif;line-height:1.68;margin:6%;background:'+pal.bg+';color:'+pal.ink+';}h1,h2{color:'+pal.accent+';}'); var manifest = ['<item id="css" href="style.css" media-type="text/css"/>','<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>','<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'], spine = [], navPoints = [], navLis = []; var coverB64 = await rasterizeSvgCoverToJpegData(title, opts.author||'MindLib', pal, opts.genreId); if (coverB64) { oebps.file('cover.jpg', coverB64, { base64:true }); manifest.push('<item id="cover-img" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>','<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>'); oebps.file('cover.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body style="margin:0;text-align:center;"><img src="cover.jpg" style="max-width:100%;"/></body></html>'); spine.push('<itemref idref="cover"/>'); } chapters.forEach(function (ch, idx) { var fid = 'ch'+(idx+1), fname = fid+'.xhtml'; oebps.file(fname, '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>'+escapeXml(ch.title)+'</title><link rel="stylesheet" href="style.css"/></head><body><h2>'+escapeXml(ch.title)+'</h2>'+formatEpubSectionHtml(ch.content)+'</body></html>'); manifest.push('<item id="'+fid+'" href="'+fname+'" media-type="application/xhtml+xml"/>'); spine.push('<itemref idref="'+fid+'"/>'); navPoints.push('<navPoint id="np'+(idx+1)+'" playOrder="'+(idx+1)+'"><navLabel><text>'+escapeXml(ch.title)+'</text></navLabel><content src="'+fname+'"/></navPoint>'); navLis.push('<li><a href="'+fname+'">'+escapeXml(ch.title)+'</a></li>'); }); oebps.file('nav.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><nav><h1>Contents</h1><ol>'+navLis.join('')+'</ol></nav></html>'); oebps.file('toc.ncx', '<ncx xmlns="http://www.daisy.org/z3986/ncx/" version="2005-1"><navMap>'+navPoints.join('')+'</navMap></ncx>'); oebps.file('content.opf', '<package xmlns="http://www.idpf.org/opf" version="3.0"><manifest>'+manifest.join('')+'</manifest><spine>'+spine.join('')+'</spine></package>'); triggerBlobDownload(await zip.generateAsync({ type:'blob', mimeType:'application/epub+zip' }), slugKey(title)+'.epub'); showToast('EPUB downloaded!'); }
 
+  // --- UI Polish Helpers: Live Phase Timer, Inline Error Banner, Collapsible Audio & Header Overflow ---
+  var _mlPhaseTimer = null, _mlPhaseStart = 0, _mlLastProvider = 'AI';
+  function mlSetProviderTag(tag) {
+    if (tag) _mlLastProvider = String(tag).toUpperCase();
+  }
+  function mlStartPhasePill(label, targetEl) {
+    mlStopPhasePill();
+    _mlPhaseStart = Date.now();
+    var host = targetEl || document.querySelector('#loader .loader-text') || $('searchStatus');
+    if (!host) return;
+    var update = function () {
+      var secs = Math.floor((Date.now() - _mlPhaseStart) / 1000);
+      host.innerHTML = '<span class="ml-phase-pill"><span class="ml-phase-dot"></span>' +
+        escapeHtml(_mlLastProvider + ' · ' + secs + 's · ' + (label || 'Generating...')) + '</span>';
+    };
+    update();
+    _mlPhaseTimer = setInterval(update, 1000);
+  }
+  function mlStopPhasePill() {
+    if (_mlPhaseTimer) { clearInterval(_mlPhaseTimer); _mlPhaseTimer = null; }
+  }
+  function mlShowInlineError(container, msg, retryFn) {
+    if (!container) return;
+    var old = container.querySelector('.ml-inline-error');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement('div');
+    box.className = 'ml-inline-error';
+    box.innerHTML = '<span>' + escapeHtml(msg || 'Could not load right now.') + '</span>' +
+      (typeof retryFn === 'function' ? '<button type="button" class="ml-retry-btn">Retry</button>' : '');
+    if (typeof retryFn === 'function') {
+      box.querySelector('.ml-retry-btn').addEventListener('click', function () {
+        if (box.parentNode) box.parentNode.removeChild(box);
+        retryFn();
+      });
+    }
+    container.prepend(box);
+  }
+  function mlInitCollapsibleAudioBar() {
+    if (document.querySelector('.ml-audio-summary-bar')) return;
+    var allLabels = Array.prototype.slice.call(document.querySelectorAll('div, span, label'));
+    var ttsAnchor = allLabels.find(function (el) {
+      return el.children.length === 0 && /^TTS ENGINE$/i.test((el.textContent || '').trim());
+    });
+    if (!ttsAnchor) return;
+    var panel = ttsAnchor.closest('section, .card, .voice-panel, .tts-panel, .controls-card') || ttsAnchor.parentElement.parentElement;
+    if (!panel) return;
+    panel.classList.add('ml-audio-sheet-wrap', 'is-collapsed');
+    var syncLbl = allLabels.find(function (el) {
+      return el.children.length === 0 && /^TEXT SYNC/i.test((el.textContent || '').trim());
+    });
+    if (syncLbl && syncLbl.parentElement) {
+      var chipBox = syncLbl.nextElementSibling || syncLbl.parentElement.querySelector('div:not(:first-child)');
+      if (chipBox && chipBox.children.length >= 6) chipBox.classList.add('ml-sync-scroll');
+    }
+    var bar = document.createElement('button');
+    bar.type = 'button';
+    bar.className = 'ml-audio-summary-bar';
+    var syncText = function () {
+      var v = (typeof getSelectedVoiceId === 'function' ? getSelectedVoiceId() : 'Voice');
+      var a = (typeof getAnimStyle === 'function' ? getAnimStyle() : 'Glow');
+      var isOpen = panel.classList.contains('is-open');
+      bar.innerHTML = '<span>🎧 ' + escapeHtml(v) + ' · ' + escapeHtml(a) + '</span><span>' + (isOpen ? 'Hide ▴' : 'Customize ▾') + '</span>';
+    };
+    bar.addEventListener('click', function () {
+      var opening = !panel.classList.contains('is-open');
+      panel.classList.toggle('is-open', opening);
+      panel.classList.toggle('is-collapsed', !opening);
+      syncText();
+    });
+    syncText();
+    panel.parentNode.insertBefore(bar, panel);
+  }
+  function mlInitCompactActionCluster() {
+    if (document.querySelector('.ml-more-actions-btn')) return;
+    var moveLabels = ['recap', 'split', 'fullscreen', 'tools'];
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('#deckSection button'));
+    var overflow = buttons.filter(function (b) {
+      var t = (b.textContent || '').replace(/[^\w\s]/g, '').trim().toLowerCase();
+      return moveLabels.indexOf(t) !== -1;
+    });
+    if (overflow.length < 2) return;
+    var anchor = overflow[0];
+    var moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'ml-more-actions-btn';
+    moreBtn.textContent = '⋯';
+    moreBtn.setAttribute('aria-label', 'More book actions');
+    anchor.parentNode.insertBefore(moreBtn, anchor);
+    overflow.forEach(function (b) { b.classList.add('ml-action-hidden'); });
+    moreBtn.addEventListener('click', function () {
+      var old = document.querySelector('.ml-action-sheet');
+      if (old) old.remove();
+      var ov = document.createElement('div');
+      ov.className = 'ml-action-sheet';
+      var panel = document.createElement('div');
+      panel.className = 'ml-action-sheet-panel';
+      overflow.forEach(function (srcBtn) {
+        var clone = document.createElement('button');
+        clone.type = 'button';
+        clone.textContent = srcBtn.textContent.trim();
+        clone.addEventListener('click', function () { ov.remove(); srcBtn.click(); });
+        panel.appendChild(clone);
+      });
+      ov.appendChild(panel);
+      ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+      document.body.appendChild(ov);
+    });
+  }
+  function mlRunUiPolishBoot() {
+    try { mlInitCollapsibleAudioBar(); mlInitCompactActionCluster(); } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mlRunUiPolishBoot);
+  else setTimeout(mlRunUiPolishBoot, 250);
+
   // ===== END OF PART 6 OF 9 (Reply "Part 7" to continue) =====
   // --- Chapter Rail Thumb Scrubber (Exhaustive & Cases) ---
   function renderChapterRailDots(scope, book) {
@@ -4350,8 +4668,8 @@
     var det = $('completedSprintsDetails'), cList = $('completedSprintsList'), cCnt = $('completedSprintsCount');
     if (det && cList && cCnt) { cCnt.textContent = String(completed.length); det.style.display = completed.length ? 'block' : 'none'; cList.innerHTML = completed.map(function (sp) { return '<button type="button" class="sit-card is-done" data-sit="' + sp.id + '" style="border-top-color:' + sp.accent + ';"><span class="sit-tag" style="color:' + sp.accent + ';">' + escapeHtml(sp.tag) + '<span class="sit-done-pill">✓ Done</span></span><div class="sit-title">' + escapeHtml(sp.title) + '</div><div class="sit-sub">Tap to re-read</div></button>'; }).join(''); }
   }
-  async function runSituationPack(packId) { var sp = SITUATION_PACKS.find(function (x) { return x.id === packId; }); if (!sp) return; haptic(); playNavSound('tap'); stopAudio(false); var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } var b = { key:'sit:'+sp.id, title:sp.title+' (Playbook)', author:sp.books, sourceUrl:'', genreId:'' }; currentBook = b; activeDiscoverDepth = 'spark'; activeLens = 'original'; activeBilingual = false; insightRound = 1; $('deckBookTitle').textContent = b.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(b, 'spark', sp.accent); showLoader('Building 5-card Sprint...'); try { var res = await callGeminiStructured(personalKey, 'Create a sharp 5-card sprint "' + sp.title + '" from: ' + sp.books + '.\n' + buildWriterSystemDirective(true) + '\nReturn EXACTLY 5 objects.', CARD_SCHEMA, true, true, showLoader); currentCards = res.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Playbook'), title:sanitizeCardTitle(c.title, sp.title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:String(c.voice_style||'').trim() }; }).filter(function (c) { return c.content; }); activeCardIndex = 0; saveWaveToHistory(b, 'spark', 1, currentCards); markSprintCompleted(sp.id); renderSituationPacks(); syncVoiceUI(); syncDeckShelfUI(b); renderDeckWaveBar(); renderActiveCard(false); $('deckSection').scrollIntoView({ behavior:'smooth' }); awardXp(15, 'Sprint ready (+15 XP)'); } catch (e) { alert('Sprint error: ' + ((e&&e.message)||'error')); } finally { hideLoader(); updateDiscoverDepthUI(); renderTodayFeed(); } }
-  async function runCustomSituationSprint() { var q = ($('customSprintInput') && $('customSprintInput').value.trim()) || ''; if (q.length < 3) { showToast('Type or dictate a problem first'); return; } haptic(); playNavSound('tap'); stopAudio(false); var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } var b = { key:'sit:custom:'+slugKey(q), title:q+' (Sprint)', author:'Custom Multi-Book Playbook', sourceUrl:'', genreId:'' }; currentBook = b; activeDiscoverDepth = 'spark'; activeLens = 'original'; activeBilingual = false; insightRound = 1; $('deckBookTitle').textContent = b.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(b, 'spark', '#38bdf8'); showLoader('Building custom sprint...'); try { var res = await callGeminiStructured(personalKey, 'Pick the 2-3 best real non-fiction books for: "'+q+'". Build a sharp 5-card sprint.\n' + buildWriterSystemDirective(true) + '\nReturn EXACTLY 5 objects.', CARD_SCHEMA, true, true, showLoader); currentCards = res.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Custom Sprint'), title:sanitizeCardTitle(c.title, q+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:String(c.voice_style||'').trim() }; }).filter(function (c) { return c.content; }); activeCardIndex = 0; saveWaveToHistory(b, 'spark', 1, currentCards); if ($('customSprintInput')) $('customSprintInput').value = ''; syncVoiceUI(); syncDeckShelfUI(b); renderDeckWaveBar(); renderActiveCard(false); $('deckSection').scrollIntoView({ behavior:'smooth' }); awardXp(15, 'Custom sprint ready (+15 XP)'); } catch (e) { alert('Custom sprint error: ' + ((e&&e.message)||'error')); } finally { hideLoader(); updateDiscoverDepthUI(); renderTodayFeed(); } }
+  async function runSituationPack(packId) { var sp = SITUATION_PACKS.find(function (x) { return x.id === packId; }); if (!sp) return; haptic(); playNavSound('tap'); stopAudio(false); var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } var b = { key:'sit:'+sp.id, title:sp.title+' (Playbook)', author:sp.books, sourceUrl:'', genreId:'' }; currentBook = b; activeDiscoverDepth = 'spark'; activeLens = 'original'; activeBilingual = false; insightRound = 1; $('deckBookTitle').textContent = b.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(b, 'spark', sp.accent); showLoader('Building 5-card Sprint...'); try { var res = await callGeminiStructured(personalKey, 'Create a sharp 5-card sprint "' + sp.title + '" from: ' + sp.books + '.\n' + buildWriterSystemDirective(true) + '\nReturn EXACTLY 5 objects.', CARD_SCHEMA, true, true, showLoader); currentCards = res.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Playbook'), title:sanitizeCardTitle(c.title, sp.title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:String(c.voice_style||'').trim() }; }).filter(function (c) { return c.content; }); activeCardIndex = 0; saveWaveToHistory(b, 'spark', 1, currentCards); markSprintCompleted(sp.id); renderSituationPacks(); syncVoiceUI(); syncDeckShelfUI(b); renderDeckWaveBar(); renderActiveCard(false); $('deckSection').scrollIntoView({ behavior:'smooth' }); awardXp(15, 'Sprint ready (+15 XP)'); } catch (e) { mlShowInlineError($('deckSection'), 'Sprint error: ' + ((e && e.message) || 'error'), function () { runSituationPack(packId); }); } finally { mlStopPhasePill(); hideLoader(); updateDiscoverDepthUI(); renderTodayFeed(); } }
+  async function runCustomSituationSprint() { var q = ($('customSprintInput') && $('customSprintInput').value.trim()) || ''; if (q.length < 3) { showToast('Type or dictate a problem first'); return; } haptic(); playNavSound('tap'); stopAudio(false); var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } var b = { key:'sit:custom:'+slugKey(q), title:q+' (Sprint)', author:'Custom Multi-Book Playbook', sourceUrl:'', genreId:'' }; currentBook = b; activeDiscoverDepth = 'spark'; activeLens = 'original'; activeBilingual = false; insightRound = 1; $('deckBookTitle').textContent = b.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(b, 'spark', '#38bdf8'); showLoader('Building custom sprint...'); try { var res = await callGeminiStructured(personalKey, 'Pick the 2-3 best real non-fiction books for: "'+q+'". Build a sharp 5-card sprint.\n' + buildWriterSystemDirective(true) + '\nReturn EXACTLY 5 objects.', CARD_SCHEMA, true, true, showLoader); currentCards = res.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Custom Sprint'), title:sanitizeCardTitle(c.title, q+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:String(c.voice_style||'').trim() }; }).filter(function (c) { return c.content; }); activeCardIndex = 0; saveWaveToHistory(b, 'spark', 1, currentCards); if ($('customSprintInput')) $('customSprintInput').value = ''; syncVoiceUI(); syncDeckShelfUI(b); renderDeckWaveBar(); renderActiveCard(false); $('deckSection').scrollIntoView({ behavior:'smooth' }); awardXp(15, 'Custom sprint ready (+15 XP)'); } catch (e) { mlShowInlineError($('deckSection'), 'Custom sprint error: ' + ((e && e.message) || 'error'), runCustomSituationSprint); } finally { mlStopPhasePill(); hideLoader(); updateDiscoverDepthUI(); renderTodayFeed(); } }
 
   function getGemPool() { var p = getProfile(); if (p.saved.length) return p.saved.map(function (s) { return { book:s.book, title:s.tag, body:s.body, mood:s.mood||'', isSaved:true }; }); return [{ book:'Atomic Habits', title:'Tiny systems beat distant goals', body:'You generally do not rise to the level of your goals — you fall to the level of your daily systems.', mood:'Productivity', isSaved:false }]; }
   function renderTodayFeed() { var gems = getGemPool(); if (currentGemIdx >= gems.length) currentGemIdx = 0; var g = gems[currentGemIdx]; if ($('gemBookLabel')) $('gemBookLabel').textContent = g.book || 'Vault'; if ($('gemTitle')) $('gemTitle').textContent = g.title || 'Insight'; if ($('gemBody')) $('gemBody').textContent = String(g.body||'').replace(/[*_#`]+/g,'').replace(/([^\n])\s*([•▪▸])\s+/g,'$1\n$2 ').trim(); if ($('gemOpenCardBtn')) { $('gemOpenCardBtn').style.display = g.isSaved ? 'inline-flex' : 'none'; $('gemOpenCardBtn').onclick = function () { var p = getProfile(), hi = p.history.findIndex(function (h) { return h.title.toLowerCase() === g.book.toLowerCase(); }); if (hi !== -1) openHistoryBook(hi, p.history[hi].lastDepth||'spark'); else openDiscoverBook({ key:'', title:g.book, author:'Unknown', sourceUrl:'' }); }; } var contBox = $('continueReadingList'); if (contBox) { var p = getProfile(), recents = p.history.slice(0, 4); contBox.innerHTML = !recents.length ? '<div class="empty-state"><div class="empty-state-title">No books in progress</div></div>' : recents.map(function (h, hi) { var pct = 15, sub = 'Resume', d = ensureDiscoverEntryDepths(h), depth = 'spark'; if (h.lastDepth === 'exhaustive' || (!d.spark.length && !d.blueprint.length && h.hasExhaustive)) { depth = 'exhaustive'; var chs = (getSummaryCache(h)||{}).chapters||[], done = chs.filter(function (c) { return Boolean(c.content); }).length; pct = chs.length ? Math.round((done/chs.length)*100) : 50; sub = 'Exhaustive • ' + done + '/' + (chs.length||h.chapterCount||'?'); } else { depth = (h.lastDepth === 'blueprint' && d.blueprint.length) ? 'blueprint' : 'spark'; var arr = d[depth]||[]; if (arr.length) { var lw = arr[arr.length-1], tot = (lw.cards&&lw.cards.length)||1; pct = Math.min(100, Math.round((((lw.lastCardIdx||0)+1)/tot)*100)); sub = (depth==='blueprint'?'Blueprint':'Spark') + ' • ' + ((lw.lastCardIdx||0)+1) + '/' + tot; } } return '<div class="cont-row stagger-item" style="animation-delay:'+(hi*40)+'ms" data-cont-idx="' + hi + '" data-cont-depth="' + depth + '"><div class="proc-cover" style="width:36px;height:50px;border-radius:7px;">' + buildProceduralCoverSvg(h.title, h.author, h.genreId?getGenreById(h.genreId).accent:getThemeObj(currentThemeId).accent, h.genreId) + '</div><div class="cont-info"><div class="cont-name">' + escapeHtml(h.title) + renderBookDepthDots(h) + '</div>' + (h.author?'<div class="cont-author">'+escapeHtml(h.author)+'</div>':'') + '<div class="cont-sub-row"><span>' + escapeHtml(sub) + '</span><span>' + pct + '%</span></div><div class="cont-bar"><div class="cont-bar-fill" style="width:' + Math.max(8,pct) + '%;"></div></div></div></div>'; }).join(''); } renderActiveExperimentsStrip(); updateDueCountsUI(); }
@@ -4575,10 +4893,21 @@
     var promptBase = 'Analyze "' + book.title + '" by ' + book.author + ' (mood: "' + currentMood + '").\n' + buildWriterSystemDirective(true) + (seenTitles.length ? ('\nAvoid: ' + seenTitles.slice(-24).join(' | ')) : '');
     try {
       var cards = [];
-      if (mode === 'spark') { var sp = await callGeminiStructured(personalKey, promptBase + '\nReturn EXACTLY 8 items (~120-165 words each).', CARD_SCHEMA, true, isRefresh, showLoader); cards = sp.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Insight'), title:sanitizeCardTitle(c.title, book.title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; }); }
+      if (mode === 'spark') { var sp = await callGeminiStructured(personalKey, promptBase + '\nReturn EXACTLY 8 detailed cards. Each card MUST be 150-200 words long with 3 distinct parts: MIRROR (relatable real-life scenario), core explanation + GOLDEN LINE, and a concrete MOVE. Do not summarize briefly.', CARD_SCHEMA, true, isRefresh, showLoader); cards = sp.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Insight'), title:sanitizeCardTitle(c.title, book.title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; }); }
       else { var bp1 = await callGeminiStructured(personalKey, promptBase + '\nPart 1 (cards 1-5 of 10). End each with "ACTIONABLE IDEAS:" + 3 "• " bullets.', CARD_SCHEMA, true, isRefresh, showLoader); cards = bp1.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Blueprint'), title:sanitizeCardTitle(c.title, book.title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; }); currentCards = cards.slice(); activeCardIndex = 0; saveWaveToHistory(book, 'blueprint', insightRound, currentCards); hideLoader(); $('discoverDeckWrap').style.display = 'block'; syncVoiceUI(); renderActiveCard(false); var bp2 = await callGeminiStructured(personalKey, promptBase + '\nPart 2 (cards 6-10). End each with "ACTIONABLE IDEAS:" + 3 "• " bullets.', CARD_SCHEMA, true, isRefresh); cards = cards.concat(bp2.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Blueprint'), title:sanitizeCardTitle(c.title, book.title+' — '+(cards.length+i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; })); }
       currentCards = cards; if (mode === 'spark') activeCardIndex = 0; saveWaveToHistory(book, mode, insightRound, cards); $('discoverDeckWrap').style.display = 'block'; syncVoiceUI(); renderDeckWaveBar(); renderSegmentBar(); if (mode === 'spark') renderActiveCard(false);
-    } catch (err) { if (!currentCards.length) alert('Error: ' + ((err&&err.message)||'error')); } finally { hideLoader(); updateDiscoverDepthUI(); renderTodayFeed(); }
+    } catch (err) {
+      if (!currentCards.length) {
+        mlShowInlineError($('deckSection'), 'Could not load cards: ' + ((err && err.message) || 'network error'), function () {
+          generateDiscoverCards(book, mode, isRefresh);
+        });
+      }
+    } finally {
+      mlStopPhasePill();
+      hideLoader();
+      updateDiscoverDepthUI();
+      renderTodayFeed();
+    }
   }
   function renderCheatSheet(book, data) { currentCheatData = data; var box = $('discCheatContent'); if (!box || !data) return; box.innerHTML = '<div class="cheat-grid"><div class="cheat-box full stagger-item"><div class="cheat-kicker">1-Sentence Thesis</div><div class="cheat-val" style="font-size:1.02rem;font-weight:800;color:var(--text);">'+escapeHtml(data.thesis)+'</div></div><div class="cheat-box full stagger-item" style="animation-delay:40ms"><div class="cheat-kicker">Core Formula</div><div class="cheat-val" style="color:var(--accent);font-weight:700;">'+escapeHtml(data.core_formula)+'</div></div><div class="cheat-box stagger-item" style="animation-delay:80ms"><div class="cheat-kicker">3 Golden Rules</div><div class="cheat-val">'+(data.golden_rules||[]).map(function (r) { return '• '+escapeHtml(r); }).join('\n')+'</div></div><div class="cheat-box stagger-item" style="animation-delay:120ms"><div class="cheat-kicker">Myths Broken</div><div class="cheat-val">'+(data.myths_broken||[]).map(function (m) { return '✕ '+escapeHtml(m); }).join('\n')+'</div></div><div class="cheat-box stagger-item" style="animation-delay:160ms"><div class="cheat-kicker">Best Paired Book</div><div class="cheat-val">'+escapeHtml(data.best_paired)+'</div></div><div class="cheat-box stagger-item" style="animation-delay:200ms"><div class="cheat-kicker">Skip If...</div><div class="cheat-val">'+escapeHtml(data.skip_if)+'</div></div></div>'; applySmartLinksToContainer(box); }
   async function openCheatSheet(book, forceRegen) { activeDiscoverDepth = 'cheatsheet'; $('deckBookTitle').textContent = book.title; $('deckSection').style.display = 'block'; syncPinnedCoverUI(book, 'cheatsheet'); updateDiscoverDepthUI(); var cached = forceRegen ? null : await getCheatCacheAsync(book); if (cached) { setAiProviderBadge('local'); renderCheatSheet(book, cached); return; } if (!forceRegen) { await loadSeedBooks(); var seedCheat = getSeedBookData(book, 'cheatsheet'); if (seedCheat && seedCheat.thesis) { saveCheatCache(book, seedCheat); setAiProviderBadge('seed'); renderCheatSheet(book, seedCheat); return; } } var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; } $('discCheatContent').innerHTML = '<div class="skel-card show"><div class="skel-line title"></div><div class="skel-line"></div><div class="skel-line quote"></div></div>'; try { var res = await callGeminiStructured(personalKey, '1-page Cheat Sheet for "'+book.title+'" by '+book.author+'. Return JSON {thesis,core_formula,golden_rules[],myths_broken[],best_paired,skip_if}.', CHEAT_SCHEMA, false, false); saveCheatCache(book, res.data); renderCheatSheet(book, res.data); awardXp(10, 'Cheat Sheet ready (+10 XP)'); } catch (e) { $('discCheatContent').innerHTML = '<div class="empty-state"><div class="empty-state-title">Could not build Cheat Sheet</div></div>'; } }
@@ -4655,7 +4984,7 @@
   function startSummaryAudio(scope, itemIdx) { var st = getSumState(scope), it = st.items[itemIdx]; if (!it || !it.content || !it.tok) { var nxt = findNextPlayableSummaryIdx(scope, itemIdx + 1); if (nxt !== -1) startSummaryAudio(scope, nxt); else showToast('No generated text yet'); return; } stopAudio(true); ttsMode = 'summary'; ttsSumScope = scope; ttsSummaryIdx = itemIdx; activeHostEl = $(it.domId); activeTokens = it.tok.tokens; activeSentences = buildSentenceRanges(activeTokens); activeVerbatim = it.tok.verbatim; lastActiveWordIdx = -1; lastLfSentIdx = -1; userScrollPausedUntil = 0; if (activeHostEl) { activeHostEl.setAttribute('data-anim', getAnimStyle()); activeHostEl.setAttribute('data-eq', eqStyle); activeHostEl.classList.add('active-chapter','in-view'); activeHostEl.scrollIntoView({ behavior:'smooth', block:'start' }); } recordReadingActivity('sum_ch:'+slugKey(st.book.title)+':'+itemIdx, st.book.genreId?getGenreById(st.book.genreId).name:((MOODS[currentMood]&&MOODS[currentMood].label)||'Summary')); updateMiniPlayer(true, it.label+' • '+(itemIdx+1)+'/'+st.items.length, st.book.title+' — '+it.title); playItemWithTTS(summaryAudioCacheKey(st.book.title, itemIdx, getSelectedVoiceId()), activeVerbatim, it.voice_style); updateStickyChapterBar(); }
   async function runSummaryGeneration(scope, book, existing, runId) {
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
-    var st = getSumState(scope), els = getSumEls(scope); st.generating = true; $(els.stopBtn).style.display = 'inline-block'; $(els.loadMore).style.display = 'none';
+    var st = getSumState(scope), els = getSumEls(scope); st.generating = true; if ($('stickyChapBar')) $('stickyChapBar').classList.add('is-bg-gen'); mlStartPhasePill('Writing chapters...', $(els.status)); $(els.stopBtn).style.display = 'inline-block'; $(els.loadMore).style.display = 'none';
     var label = book.genreId ? getGenreById(book.genreId).name : ((MOODS[currentMood]&&MOODS[currentMood].label)||'Non-Fiction'), writerRule = buildWriterSystemDirective(false);
     try {
       if (!existing || !existing.overview || !Array.isArray(existing.chapters) || !existing.chapters.length) {
@@ -4665,7 +4994,7 @@
         st.data = { book:book, genreId:book.genreId||'', overview_title:sanitizeCardTitle(d.overview_title,'Overview'), overview_voice:String(d.overview_voice||'clear engaging pace'), overview:String(d.overview||'').trim(), backbone:d.backbone||null, chapters:(Array.isArray(d.chapters)?d.chapters:[]).slice(0,12).map(function (c, i) { return { num:Number(c.num)||(i+1), title:sanitizeCardTitle(c.title,'Chapter '+(i+1)), content:'', voice_style:'', logic_bridge:'', misapplication:'', evidence_tag:'', checkpoint_q:'', checkpoint_a:'', diagram_nodes:[] }; }), synthesis_title:sanitizeCardTitle(d.synthesis_title,'Synthesis & Playbook'), synthesis_voice:String(d.synthesis_voice||'decisive closing pace'), synthesis:String(d.synthesis||'').trim(), steelman:String(d.steelman||'').trim(), audit_questions:Array.isArray(d.audit_questions)?d.audit_questions.slice(0,3):[] };
         saveSummaryCache(book, st.data); saveSummaryToHistory(book, label, st.data.chapters.length, scope, book.genreId||currentGenre.id); renderSummaryView(scope);
       } else { st.data = existing; renderSummaryView(scope); }
-      var batchSize = 1;
+      var batchSize = 2;
       while (runId === st.runId && st.generating) {
         var pending = []; for (var ci = 0; ci < st.data.chapters.length; ci++) if (!st.data.chapters[ci].content) { pending.push(ci); if (pending.length >= batchSize) break; } if (!pending.length) break;
         $(els.status).textContent = 'Stage 2/2: Writing '+pending.map(function (i) { return 'Ch '+st.data.chapters[i].num; }).join(', ')+'...';
@@ -4678,7 +5007,7 @@
       }
       if (runId === st.runId) { var rem = st.data.chapters.filter(function (c) { return !c.content; }).length; $(els.status).textContent = rem ? ('Paused: '+(st.data.chapters.length-rem)+'/'+st.data.chapters.length+' saved.') : ('Complete! All '+st.data.chapters.length+' chapters saved offline.'); if (!rem) triggerCelebration($('goalRingWrap'), 'Full monograph complete!'); }
     } catch (err) { if (runId === st.runId) $(els.status).textContent = 'Paused: '+((err&&err.message)||'error')+' — tap Resume below.'; }
-    finally { if (runId === st.runId) { st.generating = false; $(els.stopBtn).style.display = 'none'; var left = st.data ? (st.data.chapters||[]).filter(function (c) { return !c.content; }).length : 0; $(els.loadMore).style.display = left ? 'block' : 'none'; if (left) $(els.loadMore).textContent = 'Resume Remaining ' + left + ' Chapter(s)'; if (scope==='discover') updateDiscoverDepthUI(); renderGenreBooks(false); } }
+    finally { if (runId === st.runId) { st.generating = false; mlStopPhasePill(); if ($('stickyChapBar')) $('stickyChapBar').classList.remove('is-bg-gen'); $(els.stopBtn).style.display = 'none'; var left = st.data ? (st.data.chapters||[]).filter(function (c) { return !c.content; }).length : 0; $(els.loadMore).style.display = left ? 'block' : 'none'; if (left) $(els.loadMore).textContent = 'Resume Remaining ' + left + ' Chapter(s)'; if (scope==='discover') updateDiscoverDepthUI(); renderGenreBooks(false); } }
   }
   async function openSummaryForScope(scope, book, forceRegen) {
     var st = getSumState(scope), els = getSumEls(scope); st.runId++; st.generating = false; st.book = { key:book.key||'', title:book.title, author:book.author||'Unknown', sourceUrl:safeHttpUrl(book.sourceUrl), genreId:book.genreId||'' };
