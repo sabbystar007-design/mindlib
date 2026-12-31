@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mindlib-shell-v22';
-const APP_ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
+const CACHE_NAME = 'mindlib-shell-v24';
+const APP_ASSETS = ['./', './index.html', './manifest.json', './icon.png', './seed_books.json'];
 const BYPASS_HOSTS = [
   'mindlib-proxy.sabbystar007.workers.dev',
   'generativelanguage.googleapis.com',
