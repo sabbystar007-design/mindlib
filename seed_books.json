@@ -1,0 +1,19 @@
+{
+  "atomic_habits": {
+    "cheatsheet": {
+      "thesis": "Small, repeatable environmental changes compound into major identity shifts over time.",
+      "core_formula": "Cue → Craving → Response → Reward (make good loops obvious, attractive, easy, and satisfying).",
+      "golden_rules": [
+        "Focus on daily systems rather than distant goal targets.",
+        "Shrink a new habit until it takes under two minutes to start.",
+        "Design your environment so the right action has the lowest friction."
+      ],
+      "myths_broken": [
+        "Big results require massive single bursts of willpower.",
+        "Missing one day ruins a streak permanently."
+      ],
+      "best_paired": "Deep Work by Cal Newport",
+      "skip_if": "You already have rock-solid daily systems and need high-level strategy instead."
+    }
+  }
+}
