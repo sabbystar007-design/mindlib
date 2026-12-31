@@ -3515,16 +3515,55 @@
   function repairJsonControlChars(str) { var out = '', inStr = false, esc = false; for (var i = 0; i < str.length; i++) { var ch = str[i]; if (inStr) { if (esc) { out += ch; esc = false; } else if (ch === '\\') { out += ch; esc = true; } else if (ch === '"') { out += ch; inStr = false; } else if (ch === '\n') { out += '\\n'; } else if (ch === '\r') { out += '\\r'; } else if (ch === '\t') { out += '\\t'; } else if (ch.charCodeAt(0) < 32) { out += ' '; } else { out += ch; } } else { out += ch; if (ch === '"') inStr = true; } } return out; }
   function tryParseJson(rawText, expectArray) {
     var stripped = stripMarkdownFences(rawText), attempts = [stripped], openCh = expectArray ? '[' : '{', closeCh = expectArray ? ']' : '}';
-    var first = stripped.indexOf(openCh), last = stripped.lastIndexOf(closeCh); if (first !== -1 && last > first) attempts.push(stripped.slice(first, last + 1));
+    var first = stripped.indexOf(openCh), last = stripped.lastIndexOf(closeCh);
+    if (first !== -1 && last > first) attempts.push(stripped.slice(first, last + 1));
+    var fObj = stripped.indexOf('{'), lObj = stripped.lastIndexOf('}');
+    if (expectArray && fObj !== -1 && lObj > fObj) attempts.push(stripped.slice(fObj, lObj + 1));
     for (var i = 0; i < attempts.length; i++) {
       var variants = [attempts[i], repairJsonControlChars(attempts[i])];
       for (var v = 0; v < variants.length; v++) {
-        try { var parsed = JSON.parse(variants[v]); if (expectArray) { if (Array.isArray(parsed) && parsed.length) return parsed; if (parsed && Array.isArray(parsed.cards) && parsed.cards.length) return parsed.cards; } else if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed; } catch (e) {}
+        try {
+          var parsed = JSON.parse(variants[v]);
+          if (expectArray) {
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+            if (parsed && typeof parsed === 'object') {
+              var keys = ['cards', 'cases', 'stories', 'items', 'chapters', 'quotes', 'data', 'results'];
+              for (var k = 0; k < keys.length; k++) {
+                if (Array.isArray(parsed[keys[k]]) && parsed[keys[k]].length) return parsed[keys[k]];
+              }
+              var firstArrKey = Object.keys(parsed).find(function (ok) { return Array.isArray(parsed[ok]) && parsed[ok].length; });
+              if (firstArrKey) return parsed[firstArrKey];
+            }
+          } else if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            return parsed;
+          }
+        } catch (e) {}
       }
     }
     return null;
   }
-  function salvageCompleteCards(raw) { var rep = repairJsonControlChars(String(raw||'')), cards = [], inStr = false, esc = false, depth = 0, st = -1; for (var i = 0; i < rep.length; i++) { var ch = rep[i]; if (inStr) { if (esc) { esc = false; } else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; } if (ch === '"') inStr = true; else if (ch === '{') { if (depth === 0) st = i; depth++; } else if (ch === '}' && depth > 0) { depth--; if (depth === 0 && st !== -1) { try { var obj = JSON.parse(rep.slice(st, i + 1)); if (obj && typeof obj === 'object' && (obj.content || obj.argument || obj.claim || obj.outcome || obj.book_a_view || obj.quote)) cards.push(obj); } catch (e) {} st = -1; } } } return cards; }
+  function salvageCompleteCards(raw) {
+    var rep = repairJsonControlChars(String(raw||'')), cards = [], inStr = false, esc = false, depth = 0, st = -1;
+    for (var i = 0; i < rep.length; i++) {
+      var ch = rep[i];
+      if (inStr) { if (esc) { esc = false; } else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+      if (ch === '"') inStr = true;
+      else if (ch === '{') { if (depth === 0) st = i; depth++; }
+      else if (ch === '}' && depth > 0) {
+        depth--;
+        if (depth === 0 && st !== -1) {
+          try {
+            var obj = JSON.parse(rep.slice(st, i + 1));
+            if (obj && typeof obj === 'object' && (obj.content || obj.argument || obj.claim || obj.outcome || obj.book_a_view || obj.quote || obj.setup || obj.title)) {
+              cards.push(obj);
+            }
+          } catch (e) {}
+          st = -1;
+        }
+      }
+    }
+    return cards;
+  }
   async function callGeminiStructured(personalKey, prompt, schema, expectArray, isCreative, statusCb) {
     var lastError = 'Service busy. Please try again.', bestSalvaged = [];
     for (var m = 0; m < MODEL_CONFIGS.length; m++) {
@@ -3553,18 +3592,22 @@
           if (res.status === 400 && /responseSchema|response_schema|thinkingConfig|thinking_config|thinkingLevel/i.test(errMsg)) { if (/responseSchema|response_schema/i.test(errMsg)) useSchema = false; if (/thinking/i.test(errMsg)) useThink = false; continue; }
           if (res.status === 429) {
             if (statusCb) statusCb('Quota hit — switching to next model/provider...');
-            await sleep(900);
+            await sleep(500);
             break;
           }
           if (res.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg)) {
             if (statusCb) statusCb('Model busy — switching...');
-            await sleep(1200 * attempt); continue;
+            await sleep(700 * attempt); break;
           }
           break;
         }
         var cand = data.candidates && data.candidates[0], finishReason = (cand && cand.finishReason) || 'UNKNOWN';
         var rawText = ((cand && cand.content && cand.content.parts) || []).filter(function (p) { return !p.thought && typeof p.text === 'string'; }).map(function (p) { return p.text; }).join('');
-        if (!rawText.trim()) { lastError = 'Empty response'; await sleep(700); continue; }
+        if (!rawText.trim()) {
+          var blk = data && data.promptFeedback && data.promptFeedback.blockReason;
+          lastError = blk ? ('Blocked: ' + blk) : ('Empty response (' + finishReason + ')');
+          await sleep(500); continue;
+        }
         var parsed = tryParseJson(rawText, expectArray);
         if (parsed) {
           if (!res.headers || !res.headers.get || !res.headers.get('X-MindLib-Provider')) setAiProviderBadge(personalKey ? 'direct' : 'gemini');
@@ -4089,7 +4132,7 @@
   function finalizePdfFooters(doc, margin, runningTitle) { var pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight(), total = doc.internal.getNumberOfPages(), c = getPdfColors('#38bdf8'); for (var pg = 1; pg <= total; pg++) { doc.setPage(pg); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(c.muted[0],c.muted[1],c.muted[2]); doc.text('SUAESTHETIC  \u2022  MINDLIB', margin, pageH - 30); doc.text('Page ' + pg + ' of ' + total, pageW - margin, pageH - 30, { align:'right' }); } }
   async function rasterizeSvgCoverToJpegData(title, author, pal, genreId) { return new Promise(function (resolve) { var svgStr = buildProceduralCoverSvg(title, author, pal.accent, genreId), img = new Image(); img.onload = function () { var c = document.createElement('canvas'); c.width = 600; c.height = 840; c.getContext('2d').drawImage(img, 0, 0, 600, 840); resolve(c.toDataURL('image/jpeg', 0.92).split(',')[1] || ''); }; img.onerror = function () { resolve(''); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr); }); }
   function formatEpubSectionHtml(contentText) { return String(contentText||'').split(/\n+/).map(function (ln) { return '<p>' + escapeXml(cleanDisplayText(ln)) + '</p>'; }).join('\n'); }
-  async function generateAndDownloadEpub(opts) { if (!window.JSZip) { showToast('EPUB library loading'); return; } var zip = new window.JSZip(), pal = getExportPalette(), title = opts.title || 'MindLib Edition', chapters = (opts.chapters||[]).filter(function (c) { return c && c.content; }); if (!chapters.length) return; zip.file('mimetype', 'application/epub+zip', { compression:'STORE' }); zip.folder('META-INF').file('container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'); var oebps = zip.folder('OEBPS'); oebps.file('style.css', 'body{font-family:Georgia,serif;line-height:1.68;margin:6%;background:'+pal.bg+';color:'+pal.ink+';}h1,h2{color:'+pal.accent+';}'); var manifest = ['<item id="css" href="style.css" media-type="text/css"/>','<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>','<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'], spine = [], navPoints = [], navLis = []; var coverB64 = await rasterizeSvgCoverToJpegData(title, opts.author||'MindLib', pal, opts.genreId); if (coverB64) { oebps.file('cover.jpg', coverB64, { base64:true }); manifest.push('<item id="cover-img" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>','<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>'); oebps.file('cover.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body style="margin:0;text-align:center;"><img src="cover.jpg" style="max-width:100%;"/></body></html>'); spine.push('<itemref idref="cover"/>'); } chapters.forEach(function (ch, idx) { var fid = 'ch'+(idx+1), fname = fid+'.xhtml'; oebps.file(fname, '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>'+escapeXml(ch.title)+'</title><link rel="stylesheet" href="style.css"/></head><body><h2>'+escapeXml(ch.title)+'</h2>'+formatEpubSectionHtml(ch.content)+'</body></html>'); manifest.push('<item id="'+fid+'" href="'+fname+'" media-type="application/xhtml+xml"/>'); spine.push('<itemref idref="'+fid+'"/>'); navPoints.push('<navPoint id="np'+(idx+1)+'" playOrder="'+(idx+1)+'"><navLabel><text>'+escapeXml(ch.title)+'</text></navLabel><content src="'+fname+'"/></navPoint>'); navLis.push('<li><a href="'+fname+'">'+escapeXml(ch.title)+'</a></li>'); }); oebps.file('nav.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><nav><h1>Contents</h1><ol>'+navLis.join('')+'</ol></nav></html>'); oebps.file('toc.ncx', '<ncx xmlns="http://www.daisy.org/z3986/ncx/" version="2005-1"><navMap>'+navPoints.join('')+'</navMap></ncx>'); oebps.file('content.opf', '<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><manifest>'+manifest.join('')+'</manifest><spine>'+spine.join('')+'</spine></package>'); triggerBlobDownload(await zip.generateAsync({ type:'blob', mimeType:'application/epub+zip' }), slugKey(title)+'.epub'); showToast('EPUB downloaded!'); }
+  async function generateAndDownloadEpub(opts) { if (!window.JSZip) { showToast('EPUB library loading'); return; } var zip = new window.JSZip(), pal = getExportPalette(), title = opts.title || 'MindLib Edition', chapters = (opts.chapters||[]).filter(function (c) { return c && c.content; }); if (!chapters.length) return; zip.file('mimetype', 'application/epub+zip', { compression:'STORE' }); zip.folder('META-INF').file('container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'); var oebps = zip.folder('OEBPS'); oebps.file('style.css', 'body{font-family:Georgia,serif;line-height:1.68;margin:6%;background:'+pal.bg+';color:'+pal.ink+';}h1,h2{color:'+pal.accent+';}'); var manifest = ['<item id="css" href="style.css" media-type="text/css"/>','<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>','<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'], spine = [], navPoints = [], navLis = []; var coverB64 = await rasterizeSvgCoverToJpegData(title, opts.author||'MindLib', pal, opts.genreId); if (coverB64) { oebps.file('cover.jpg', coverB64, { base64:true }); manifest.push('<item id="cover-img" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>','<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>'); oebps.file('cover.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body style="margin:0;text-align:center;"><img src="cover.jpg" style="max-width:100%;"/></body></html>'); spine.push('<itemref idref="cover"/>'); } chapters.forEach(function (ch, idx) { var fid = 'ch'+(idx+1), fname = fid+'.xhtml'; oebps.file(fname, '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>'+escapeXml(ch.title)+'</title><link rel="stylesheet" href="style.css"/></head><body><h2>'+escapeXml(ch.title)+'</h2>'+formatEpubSectionHtml(ch.content)+'</body></html>'); manifest.push('<item id="'+fid+'" href="'+fname+'" media-type="application/xhtml+xml"/>'); spine.push('<itemref idref="'+fid+'"/>'); navPoints.push('<navPoint id="np'+(idx+1)+'" playOrder="'+(idx+1)+'"><navLabel><text>'+escapeXml(ch.title)+'</text></navLabel><content src="'+fname+'"/></navPoint>'); navLis.push('<li><a href="'+fname+'">'+escapeXml(ch.title)+'</a></li>'); }); oebps.file('nav.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><nav><h1>Contents</h1><ol>'+navLis.join('')+'</ol></nav></html>'); oebps.file('toc.ncx', '<ncx xmlns="http://www.daisy.org/z3986/ncx/" version="2005-1"><navMap>'+navPoints.join('')+'</navMap></ncx>'); oebps.file('content.opf', '<package xmlns="http://www.idpf.org/opf" version="3.0"><manifest>'+manifest.join('')+'</manifest><spine>'+spine.join('')+'</spine></package>'); triggerBlobDownload(await zip.generateAsync({ type:'blob', mimeType:'application/epub+zip' }), slugKey(title)+'.epub'); showToast('EPUB downloaded!'); }
 
   // ===== END OF PART 6 OF 9 (Reply "Part 7" to continue) =====
   // --- Chapter Rail Thumb Scrubber (Exhaustive & Cases) ---
@@ -4412,7 +4455,7 @@
     }
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
     if (skel) skel.style.display = 'grid'; $('discCasesStatus').textContent = 'Extracting experiments, failures, historical & modern cases...'; $('discCasesList').innerHTML = '';
-    try { var res = await callGeminiStructured(personalKey, 'Extract 8 to 10 concrete real-world stories, experiments, failures, or historical cases DIRECTLY from "' + book.title + '" by ' + book.author + '. Return JSON array of {title, category (experiment/failure/historical/modern), chapter_ref, evidence_tag, surprise_score (1-10), setup, turning_point, outcome, moral, mirror_case}.', CASES_SCHEMA, true, false, function (m) { $('discCasesStatus').textContent = m; }); currentCases = res.data.filter(function (c) { return c && c.title && c.outcome; }); saveCasesCache(book, currentCases); $('discCasesStatus').textContent = 'Saved offline • ' + currentCases.length + ' cases extracted.'; renderCasesList(); awardXp(20, 'Cases & Stories ready (+20 XP)'); }
+    try { var res = await callGeminiStructured(personalKey, 'Extract 6 concrete real-world stories, experiments, failures, or historical cases DIRECTLY from "' + book.title + '" by ' + book.author + '. Return JSON array of {title, category (experiment/failure/historical/modern), chapter_ref, evidence_tag, surprise_score (1-10), setup, turning_point, outcome, moral, mirror_case}.', CASES_SCHEMA, true, false, function (m) { $('discCasesStatus').textContent = m; }); currentCases = res.data.filter(function (c) { return c && c.title && c.outcome; }); saveCasesCache(book, currentCases); $('discCasesStatus').textContent = 'Saved offline • ' + currentCases.length + ' cases extracted.'; renderCasesList(); awardXp(20, 'Cases & Stories ready (+20 XP)'); }
     catch (e) { $('discCasesStatus').textContent = 'Could not extract cases: ' + ((e && e.message) || 'error'); $('discCasesList').innerHTML = '<div class="empty-state"><div class="empty-state-title">Try again in a moment</div></div>'; }
     finally { if (skel) skel.style.display = 'none'; }
   }
@@ -4622,7 +4665,7 @@
         st.data = { book:book, genreId:book.genreId||'', overview_title:sanitizeCardTitle(d.overview_title,'Overview'), overview_voice:String(d.overview_voice||'clear engaging pace'), overview:String(d.overview||'').trim(), backbone:d.backbone||null, chapters:(Array.isArray(d.chapters)?d.chapters:[]).slice(0,12).map(function (c, i) { return { num:Number(c.num)||(i+1), title:sanitizeCardTitle(c.title,'Chapter '+(i+1)), content:'', voice_style:'', logic_bridge:'', misapplication:'', evidence_tag:'', checkpoint_q:'', checkpoint_a:'', diagram_nodes:[] }; }), synthesis_title:sanitizeCardTitle(d.synthesis_title,'Synthesis & Playbook'), synthesis_voice:String(d.synthesis_voice||'decisive closing pace'), synthesis:String(d.synthesis||'').trim(), steelman:String(d.steelman||'').trim(), audit_questions:Array.isArray(d.audit_questions)?d.audit_questions.slice(0,3):[] };
         saveSummaryCache(book, st.data); saveSummaryToHistory(book, label, st.data.chapters.length, scope, book.genreId||currentGenre.id); renderSummaryView(scope);
       } else { st.data = existing; renderSummaryView(scope); }
-      var batchSize = 2;
+      var batchSize = 1;
       while (runId === st.runId && st.generating) {
         var pending = []; for (var ci = 0; ci < st.data.chapters.length; ci++) if (!st.data.chapters[ci].content) { pending.push(ci); if (pending.length >= batchSize) break; } if (!pending.length) break;
         $(els.status).textContent = 'Stage 2/2: Writing '+pending.map(function (i) { return 'Ch '+st.data.chapters[i].num; }).join(', ')+'...';
