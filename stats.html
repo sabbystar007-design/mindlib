@@ -30,10 +30,7 @@
       --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -48,13 +45,8 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .app {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 18px 16px 40px;
-    }
+    .app { max-width: 680px; margin: 0 auto; padding: 18px 16px 40px; }
 
-    /* Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -64,12 +56,7 @@
       padding-top: env(safe-area-inset-top);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
     .brand-icon {
       width: 42px;
@@ -117,26 +104,10 @@
       animation: pulse 2s infinite ease-in-out;
     }
 
-    .live-pill.offline {
-      color: var(--rose);
-      background: var(--rose-bg);
-      border-color: rgba(251, 113, 133, 0.3);
-    }
+    .live-pill.offline { color: var(--rose); background: var(--rose-bg); border-color: rgba(251, 113, 133, 0.3); }
+    .live-pill.offline .live-dot { background: var(--rose); box-shadow: 0 0 8px var(--rose); animation: none; }
 
-    .live-pill.offline .live-dot {
-      background: var(--rose);
-      box-shadow: 0 0 8px var(--rose);
-      animation: none;
-    }
-
-    .subtitle {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .refresh-btn {
       display: inline-flex;
@@ -151,26 +122,14 @@
       font-weight: 750;
       cursor: pointer;
       box-shadow: 0 4px 18px rgba(56, 189, 248, 0.28);
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.15s ease;
       flex-shrink: 0;
     }
 
-    .refresh-btn:active {
-      transform: scale(0.95);
-    }
+    .refresh-btn:active { transform: scale(0.95); }
+    .refresh-btn.loading svg { animation: spin 0.8s linear infinite; }
 
-    .refresh-btn.loading svg {
-      animation: spin 0.8s linear infinite;
-    }
-
-    /* Quick nav strip */
-    .quick-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .quick-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
 
     .back-link {
       display: inline-flex;
@@ -184,12 +143,6 @@
       border-radius: var(--radius-pill);
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      transition: border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .back-link:hover {
-      color: var(--text);
-      border-color: var(--border-active);
     }
 
     .auto-toggle {
@@ -204,16 +157,10 @@
       border-radius: var(--radius-pill);
       padding: 6px 12px;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
-    .auto-toggle.active {
-      color: var(--cyan-bright);
-      background: rgba(56, 189, 248, 0.1);
-      border-color: var(--border-active);
-    }
+    .auto-toggle.active { color: var(--cyan-bright); background: rgba(56, 189, 248, 0.1); border-color: var(--border-active); }
 
-    /* Error Banner */
     .error-banner {
       display: none;
       background: var(--rose-bg);
@@ -226,13 +173,7 @@
       line-height: 1.45;
     }
 
-    /* Hero KPI Grid */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 
     .kpi {
       background: var(--surface);
@@ -244,44 +185,12 @@
       backdrop-filter: blur(12px);
     }
 
-    .kpi::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.05), transparent 55%);
-      pointer-events: none;
-    }
+    .kpi::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(56, 189, 248, 0.05), transparent 55%); pointer-events: none; }
+    .kpi-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 25px; font-weight: 800; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--text); }
+    .kpi-value.cyan { color: var(--cyan-bright); }
+    .kpi-sub { font-size: 11px; color: var(--text-dim); margin-top: 6px; font-variant-numeric: tabular-nums; }
 
-    .kpi-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .kpi-value {
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-      color: var(--text);
-    }
-
-    .kpi-value.cyan {
-      color: var(--cyan-bright);
-    }
-
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--text-dim);
-      margin-top: 6px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Section Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -291,143 +200,28 @@
       backdrop-filter: blur(12px);
     }
 
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .section-title { font-size: 10.5px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: 7px; }
+    .section-meta { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 
-    .section-title {
-      font-size: 10.5px;
-      font-weight: 750;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
+    .meter { margin-bottom: 13px; }
+    .meter:last-child { margin-bottom: 0; }
+    .meter-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; margin-bottom: 6px; }
+    .meter-name { color: #cfe0f5; font-weight: 600; }
+    .meter-num { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .bar-track { height: 8px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.06); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.04); }
+    .bar-fill { height: 100%; width: 0%; border-radius: var(--radius-pill); background: linear-gradient(90deg, #0ea5e9, #5ad0ff); box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #fcd34d); }
+    .bar-fill.danger { background: linear-gradient(90deg, #e11d48, #fb7185); }
 
-    .section-meta {
-      font-size: 11px;
-      color: var(--text-dim);
-      font-variant-numeric: tabular-nums;
-    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pill-tab { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); color: var(--text-muted); font-size: 11.5px; font-weight: 600; padding: 6px 12px; border-radius: var(--radius-pill); cursor: pointer; }
+    .pill-tab.active { color: #ffffff; background: rgba(56, 189, 248, 0.14); border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.22); }
 
-    /* Meter Bars */
-    .meter {
-      margin-bottom: 13px;
-    }
-
-    .meter:last-child {
-      margin-bottom: 0;
-    }
-
-    .meter-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 12.5px;
-      margin-bottom: 6px;
-    }
-
-    .meter-name {
-      color: #cfe0f5;
-      font-weight: 600;
-    }
-
-    .meter-num {
-      color: var(--text-muted);
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .bar-track {
-      height: 8px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.06);
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.04);
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(90deg, #0ea5e9, #5ad0ff);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
-      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .bar-fill.warn {
-      background: linear-gradient(90deg, #f59e0b, #fcd34d);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
-    }
-
-    .bar-fill.danger {
-      background: linear-gradient(90deg, #e11d48, #fb7185);
-      box-shadow: 0 0 12px rgba(251, 113, 133, 0.4);
-    }
-
-    /* Segmented Filter Tabs */
-    .filter-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .pill-tab {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .pill-tab.active {
-      color: #ffffff;
-      background: rgba(56, 189, 248, 0.14);
-      border-color: var(--cyan);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
-    }
-
-    /* Provider Cards */
-    .prov-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .prov-card {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .prov-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .prov-identity {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .prov-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .prov-card { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 13px; display: flex; flex-direction: column; gap: 8px; }
+    .prov-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .prov-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
     .prov-dot {
       width: 30px;
@@ -443,276 +237,49 @@
       flex-shrink: 0;
     }
 
-    .prov-name {
-      font-size: 14px;
-      font-weight: 700;
-      text-transform: capitalize;
-    }
+    .prov-name { font-size: 14px; font-weight: 700; text-transform: capitalize; }
+    .prov-role { font-size: 11px; color: var(--text-dim); }
 
-    .prov-role {
-      font-size: 11px;
-      color: var(--text-dim);
-    }
+    .badge { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 9px; border-radius: var(--radius-pill); border: 1px solid transparent; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .badge.ok { color: var(--emerald); background: var(--emerald-bg); border-color: rgba(52, 211, 153, 0.28); }
+    .badge.idle { color: var(--text-muted); background: rgba(255, 255, 255, 0.05); border-color: var(--border); }
+    .badge.warn { color: var(--amber); background: var(--amber-bg); border-color: rgba(251, 191, 36, 0.3); }
+    .badge.err { color: var(--rose); background: var(--rose-bg); border-color: rgba(251, 113, 133, 0.32); }
 
-    .badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 4px 9px;
-      border-radius: var(--radius-pill);
-      border: 1px solid transparent;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
+    .prov-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 11px; color: #b7cae0; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.06); padding: 3px 8px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+    .chip strong { color: var(--text); font-weight: 700; }
+    .chip.model { color: #a9dfff; background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.2); }
 
-    .badge.ok {
-      color: var(--emerald);
-      background: var(--emerald-bg);
-      border-color: rgba(52, 211, 153, 0.28);
-    }
+    .prov-err { font-size: 11px; color: #fda4af; background: rgba(251, 113, 133, 0.08); border: 1px solid rgba(251, 113, 133, 0.2); border-radius: 9px; padding: 6px 9px; word-break: break-word; }
+    .err-time { color: #fda4af; opacity: 0.78; font-weight: 500; margin-left: 6px; font-variant-numeric: tabular-nums; }
 
-    .badge.idle {
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.05);
-      border-color: var(--border);
-    }
+    .model-list { margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(148, 179, 214, 0.1); display: flex; flex-direction: column; gap: 7px; }
+    .model-row { background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(148, 179, 214, 0.1); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+    .model-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; color: #cfe8ff; }
 
-    .badge.warn {
-      color: var(--amber);
-      background: var(--amber-bg);
-      border-color: rgba(251, 191, 36, 0.3);
-    }
+    .search-box { position: relative; margin-bottom: 12px; }
+    .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
+    .search-input { width: 100%; background: #070b11; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 10px 36px; color: var(--text); font-size: 13px; outline: none; }
+    .search-input:focus { border-color: var(--cyan); }
+    .search-input::placeholder { color: var(--text-dim); }
 
-    .badge.err {
-      color: var(--rose);
-      background: var(--rose-bg);
-      border-color: rgba(251, 113, 133, 0.32);
-    }
+    .book-list { display: flex; flex-direction: column; gap: 8px; }
+    .book-item { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 13px; }
+    .book-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .book-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; color: var(--text); word-break: break-word; }
+    .book-size { font-size: 13px; font-weight: 800; color: var(--cyan-bright); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .book-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+    .depth-tag { font-size: 10.5px; font-weight: 600; color: #a9dfff; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.22); padding: 2px 7px; border-radius: 7px; text-transform: capitalize; }
+    .prov-tag { font-size: 10px; font-weight: 600; color: var(--text-muted); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); padding: 2px 7px; border-radius: 7px; text-transform: uppercase; }
+    .book-share { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.05); overflow: hidden; margin-top: 9px; }
+    .book-share > span { display: block; height: 100%; background: linear-gradient(90deg, #0ea5e9, #5ad0ff); border-radius: 99px; }
 
-    .prov-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .empty-state { text-align: center; padding: 22px 12px; color: var(--text-dim); font-size: 12.5px; }
+    .footer { text-align: center; margin-top: 22px; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(127, 148, 176, 0.45); user-select: none; }
 
-    .chip {
-      font-size: 11px;
-      color: #b7cae0;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .chip strong {
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .chip.model {
-      color: #a9dfff;
-      background: rgba(56, 189, 248, 0.08);
-      border-color: rgba(56, 189, 248, 0.2);
-    }
-
-    .prov-err {
-      font-size: 11px;
-      color: #fda4af;
-      background: rgba(251, 113, 133, 0.08);
-      border: 1px solid rgba(251, 113, 133, 0.2);
-      border-radius: 9px;
-      padding: 6px 9px;
-      word-break: break-word;
-    }
-
-    .err-time {
-      color: #fda4af;
-      opacity: 0.78;
-      font-weight: 500;
-      margin-left: 6px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Per-Model Breakdown */
-    .model-list {
-      margin-top: 4px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(148, 179, 214, 0.1);
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .model-row {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(148, 179, 214, 0.1);
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .model-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #cfe8ff;
-    }
-
-    /* Search Input */
-    .search-box {
-      position: relative;
-      margin-bottom: 12px;
-    }
-
-    .search-box svg {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-dim);
-      pointer-events: none;
-    }
-
-    .search-input {
-      width: 100%;
-      background: #070b11;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px 10px 36px;
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .search-input:focus {
-      border-color: var(--cyan);
-    }
-
-    .search-input::placeholder {
-      color: var(--text-dim);
-    }
-
-    /* Book Rows */
-    .book-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .book-item {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 13px;
-      transition: border-color 0.18s ease;
-    }
-
-    .book-item:hover {
-      border-color: rgba(56, 189, 248, 0.3);
-    }
-
-    .book-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .book-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .book-size {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--cyan-bright);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .book-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 7px;
-    }
-
-    .depth-tag {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: #a9dfff;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      padding: 2px 7px;
-      border-radius: 7px;
-      text-transform: capitalize;
-    }
-
-    .prov-tag {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      padding: 2px 7px;
-      border-radius: 7px;
-      text-transform: uppercase;
-    }
-
-    .book-share {
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.05);
-      overflow: hidden;
-      margin-top: 9px;
-    }
-
-    .book-share > span {
-      display: block;
-      height: 100%;
-      background: linear-gradient(90deg, #0ea5e9, #5ad0ff);
-      border-radius: 99px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 22px 12px;
-      color: var(--text-dim);
-      font-size: 12.5px;
-    }
-
-    /* Footer */
-    .footer {
-      text-align: center;
-      margin-top: 22px;
-      font-size: 10.5px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: rgba(127, 148, 176, 0.45);
-      user-select: none;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.88); }
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.88); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -760,89 +327,55 @@
 
     <div id="errorBanner" class="error-banner"></div>
 
-    <!-- Hero KPI Cards -->
     <section class="hero-grid">
       <div class="kpi">
         <div class="kpi-label">Daily Quota Reset</div>
         <div id="resetCountdown" class="kpi-value cyan">--:--:--</div>
         <div class="kpi-sub">00:00 UTC • 05:30 AM IST</div>
       </div>
-
       <div class="kpi">
         <div class="kpi-label">KV Cache Hits Today</div>
         <div id="kvHits" class="kpi-value">0</div>
         <div id="kvHitRate" class="kpi-sub">0% hit rate • 0 reads</div>
       </div>
-
       <div class="kpi">
         <div class="kpi-label">Vault Storage Used</div>
         <div id="kvStorageHero" class="kpi-value">0 KB</div>
         <div id="kvEntriesSub" class="kpi-sub">0 cached entries</div>
       </div>
-
       <div class="kpi">
         <div class="kpi-label">Active Providers</div>
-        <div id="activeProvCount" class="kpi-value">0 / 6</div>
+        <div id="activeProvCount" class="kpi-value">0 / 5</div>
         <div id="activeProvSub" class="kpi-sub">0 requests served today</div>
       </div>
     </section>
 
-    <!-- Cloudflare KV Free Tier -->
     <section class="card">
       <div class="section-head">
-        <div class="section-title">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-            <ellipse cx="12" cy="5" rx="9" ry="3" stroke="#38bdf8" stroke-width="2"/>
-            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" stroke="#38bdf8" stroke-width="2"/>
-            <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" stroke="#38bdf8" stroke-width="2"/>
-          </svg>
-          Cloudflare KV Free Tier
-        </div>
+        <div class="section-title">Cloudflare KV Free Tier</div>
         <span id="dayLabel" class="section-meta">--</span>
       </div>
-
       <div class="meter">
-        <div class="meter-top">
-          <span class="meter-name">Storage</span>
-          <span id="kvStorageText" class="meter-num">0 KB / 1 GB</span>
-        </div>
+        <div class="meter-top"><span class="meter-name">Storage</span><span id="kvStorageText" class="meter-num">0 KB / 1 GB</span></div>
         <div class="bar-track"><div id="kvStorageBar" class="bar-fill"></div></div>
       </div>
-
       <div class="meter">
-        <div class="meter-top">
-          <span class="meter-name">Reads Today</span>
-          <span id="kvReadsText" class="meter-num">0 / 100,000</span>
-        </div>
+        <div class="meter-top"><span class="meter-name">Reads Today</span><span id="kvReadsText" class="meter-num">0 / 100,000</span></div>
         <div class="bar-track"><div id="kvReadsBar" class="bar-fill"></div></div>
       </div>
-
       <div class="meter">
-        <div class="meter-top">
-          <span class="meter-name">Writes Today</span>
-          <span id="kvWritesText" class="meter-num">0 / 1,000</span>
-        </div>
+        <div class="meter-top"><span class="meter-name">Writes Today</span><span id="kvWritesText" class="meter-num">0 / 1,000</span></div>
         <div class="bar-track"><div id="kvWritesBar" class="bar-fill"></div></div>
       </div>
-
       <div class="meter">
-        <div class="meter-top">
-          <span class="meter-name">List Calls Today</span>
-          <span id="kvListsText" class="meter-num">0 / 1,000</span>
-        </div>
+        <div class="meter-top"><span class="meter-name">List Calls Today</span><span id="kvListsText" class="meter-num">0 / 1,000</span></div>
         <div class="bar-track"><div id="kvListsBar" class="bar-fill"></div></div>
       </div>
     </section>
 
-    <!-- API Providers -->
     <section class="card">
       <div class="section-head">
-        <div class="section-title">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
-          API Providers &amp; Fallbacks
-        </div>
+        <div class="section-title">API Providers &amp; Fallbacks</div>
         <span class="section-meta">Priority Order</span>
       </div>
       <div id="providersList" class="prov-grid">
@@ -850,19 +383,11 @@
       </div>
     </section>
 
-    <!-- Cached Books in KV -->
     <section class="card">
       <div class="section-head">
-        <div class="section-title">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="#38bdf8" stroke-width="2"/>
-          </svg>
-          Cached Books in KV Vault
-        </div>
+        <div class="section-title">Cached Books in KV Vault</div>
         <span id="booksCountLabel" class="section-meta">0 books</span>
       </div>
-
       <div class="search-box">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
           <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
@@ -870,13 +395,11 @@
         </svg>
         <input id="bookSearch" class="search-input" type="search" placeholder="Filter cached books by title, depth, or provider…" oninput="renderBooks()" />
       </div>
-
       <div class="filter-pills" id="sortPills">
         <button class="pill-tab active" data-sort="size" onclick="setSort('size')">Largest</button>
         <button class="pill-tab" data-sort="entries" onclick="setSort('entries')">Most Keys</button>
         <button class="pill-tab" data-sort="recent" onclick="setSort('recent')">Recent</button>
       </div>
-
       <div id="booksList" class="book-list">
         <div class="empty-state">No cached books loaded yet.</div>
       </div>
@@ -887,14 +410,13 @@
 
   <script>
     const STATS_URL = 'https://' + ['mindlib-proxy', 'sabbystar007', 'workers', 'dev'].join('.') + '/stats';
-    const PROVIDER_ORDER = ['gemini', 'mistral', 'groq', 'openrouter', 'sambanova', 'workers'];
+    const PROVIDER_ORDER = ['gemini', 'groq', 'openrouter', 'sambanova', 'workers'];
     const PROVIDER_META = {
       gemini: { label: 'Gemini', role: 'Primary • Flash / Flash-Lite Pools', badge: 'G' },
-      mistral: { label: 'Mistral', role: 'Fallback 1 • Small / Ministral 8B', badge: 'M' },
-      groq: { label: 'Groq', role: 'Fallback 2 • GPT-OSS 120B / 20B', badge: 'Q' },
-      openrouter: { label: 'OpenRouter', role: 'Fallback 3 • Free Router', badge: 'R' },
-      sambanova: { label: 'SambaNova', role: 'Fallback 4 • GPT-OSS 120B / Gemma 4', badge: 'S' },
-      workers: { label: 'Workers AI', role: 'Fallback 5 • Llama 3.3 70B', badge: 'W' }
+      groq: { label: 'Groq', role: 'Fallback 1 • GPT-OSS 120B / 20B', badge: 'Q' },
+      openrouter: { label: 'OpenRouter', role: 'Fallback 2 • Free Router', badge: 'R' },
+      sambanova: { label: 'SambaNova', role: 'Fallback 3 • GPT-OSS 120B / Gemma 4', badge: 'S' },
+      workers: { label: 'Workers AI', role: 'Fallback 4 • Llama 3.3 70B', badge: 'W' }
     };
 
     let lastData = null;
@@ -909,9 +431,7 @@
       return b + ' B';
     }
 
-    function fmtNum(n) {
-      return Number(n || 0).toLocaleString('en-US');
-    }
+    function fmtNum(n) { return Number(n || 0).toLocaleString('en-US'); }
 
     function fmtCompact(n) {
       n = Number(n || 0);
@@ -984,12 +504,8 @@
     }
 
     setInterval(() => {
-      if (nextResetMs) {
-        document.getElementById('resetCountdown').textContent = fmtCountdown(nextResetMs - Date.now());
-      }
-      if (lastData && lastData.providers) {
-        renderProviders(lastData.providers);
-      }
+      if (nextResetMs) document.getElementById('resetCountdown').textContent = fmtCountdown(nextResetMs - Date.now());
+      if (lastData && lastData.providers) renderProviders(lastData.providers);
     }, 1000);
 
     function renderProviders(providers) {
@@ -1016,22 +532,11 @@
 
           let badgeCls = 'idle';
           let badgeTxt = 'Idle';
-          if (cdMs > 0) {
-            badgeCls = 'err';
-            badgeTxt = `Cooldown ${fmtCountdown(cdMs)}`;
-          } else if (isExhausted) {
-            badgeCls = 'err';
-            badgeTxt = 'Exhausted';
-          } else if (p.lastStatus === 'ok') {
-            badgeCls = 'ok';
-            badgeTxt = 'Healthy';
-          } else if (p.lastStatus === 'cooldown') {
-            badgeCls = 'warn';
-            badgeTxt = 'Rate Limited';
-          } else if (p.lastStatus === 'error' || (p.err > 0 && p.ok === 0)) {
-            badgeCls = 'warn';
-            badgeTxt = 'Error';
-          }
+          if (cdMs > 0) { badgeCls = 'err'; badgeTxt = `Cooldown ${fmtCountdown(cdMs)}`; }
+          else if (isExhausted) { badgeCls = 'err'; badgeTxt = 'Exhausted'; }
+          else if (p.lastStatus === 'ok') { badgeCls = 'ok'; badgeTxt = 'Healthy'; }
+          else if (p.lastStatus === 'cooldown') { badgeCls = 'warn'; badgeTxt = 'Rate Limited'; }
+          else if (p.lastStatus === 'error' || (p.err > 0 && p.ok === 0)) { badgeCls = 'warn'; badgeTxt = 'Error'; }
 
           const chips = [
             `<span class="chip">OK <strong>${fmtNum(p.ok)}</strong></span>`,
@@ -1039,9 +544,7 @@
             `<span class="chip">429 <strong>${fmtNum(p.r429)}</strong></span>`
           ];
 
-          if (p.lastModel) {
-            chips.push(`<span class="chip model">${esc(p.lastModel)}</span>`);
-          }
+          if (p.lastModel) chips.push(`<span class="chip model">${esc(p.lastModel)}</span>`);
           if (p.limits && (p.limits.remReq || p.limits.limReq)) {
             chips.push(`<span class="chip">Req <strong>${esc(p.limits.remReq || '?')}</strong>${p.limits.limReq ? '/' + esc(p.limits.limReq) : ''}</span>`);
           }
@@ -1218,7 +721,7 @@
         liveTxt.textContent = 'Offline';
         upd.textContent = 'Sync failed';
         errBox.style.display = 'block';
-        errBox.textContent = `Could not reach /stats (${e.message}). Make sure the updated worker.js with the /stats route is deployed and active in Cloudflare.`;
+        errBox.textContent = `Could not reach /stats (${e.message}). Make sure the updated worker.js is deployed and active in Cloudflare.`;
       } finally {
         btn.classList.remove('loading');
       }
