@@ -1,0 +1,236 @@
+<style>
+  .ml-stats-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px;
+    background: #000;
+    color: #e6f1ff;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .ml-stats-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .ml-stats-btn {
+    background: #14b8ff;
+    color: #000;
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ml-stats-card {
+    background: #0c1118;
+    border: 1px solid #1e2a3a;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .ml-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ml-stat-label { font-size: 11px; color: #7f94b0; text-transform: uppercase; letter-spacing: 0.06em; }
+  .ml-stat-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .ml-bar {
+    height: 7px;
+    background: #182230;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .ml-bar > span { display: block; height: 100%; background: #14b8ff; }
+  .ml-prov {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #182230;
+    font-size: 13px;
+  }
+  .ml-prov:last-child { border-bottom: 0; }
+  .ml-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+  .ml-ok { background: #0d3b2e; color: #38f2a6; }
+  .ml-warn { background: #3b2d0d; color: #ffca4f; }
+  .ml-err { background: #3d1218; color: #ff6b7a; }
+  .ml-book-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #182230;
+    font-size: 13px;
+  }
+  .ml-book-row:last-child { border-bottom: 0; }
+  .ml-muted { color: #7f94b0; font-size: 11px; }
+</style>
+
+<section id="mlStatsTab" class="ml-stats-wrap">
+  <div class="ml-stats-head">
+    <div>
+      <div style="font-size:18px;font-weight:700;">Live Quota &amp; KV Cache</div>
+      <div id="mlStatsUpdated" class="ml-muted">Not loaded yet</div>
+    </div>
+    <button class="ml-stats-btn" onclick="loadMindLibStats()">↻ Refresh</button>
+  </div>
+
+  <div class="ml-stats-card">
+    <div class="ml-stats-grid">
+      <div>
+        <div class="ml-stat-label">Daily Quota Reset (UTC)</div>
+        <div id="mlResetCountdown" class="ml-stat-val">--:--:--</div>
+        <div class="ml-muted">Resets 00:00 UTC (05:30 AM IST)</div>
+      </div>
+      <div>
+        <div class="ml-stat-label">KV Cache Hits Today</div>
+        <div id="mlKvHits" class="ml-stat-val">0</div>
+        <div id="mlKvKeys" class="ml-muted">0 cached entries</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ml-stats-card">
+    <div class="ml-stat-label" style="margin-bottom:8px;">Cloudflare KV Free Tier</div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;">
+      <span>Storage</span><span id="mlKvStorageText">0 KB / 1 GB</span>
+    </div>
+    <div class="ml-bar"><span id="mlKvStorageBar" style="width:0%"></span></div>
+
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:10px;">
+      <span>Writes Today</span><span id="mlKvWritesText">0 / 1,000</span>
+    </div>
+    <div class="ml-bar"><span id="mlKvWritesBar" style="width:0%"></span></div>
+
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:10px;">
+      <span>List Calls Today</span><span id="mlKvListsText">0 / 1,000</span>
+    </div>
+    <div class="ml-bar"><span id="mlKvListsBar" style="width:0%"></span></div>
+  </div>
+
+  <div class="ml-stats-card">
+    <div class="ml-stat-label" style="margin-bottom:6px;">API Providers (Today)</div>
+    <div id="mlProvidersList" class="ml-muted">Tap Refresh to load live provider data.</div>
+  </div>
+
+  <div class="ml-stats-card">
+    <div class="ml-stat-label" style="margin-bottom:6px;">Cached Books in KV (by Size)</div>
+    <div id="mlBooksList" class="ml-muted">No cached books loaded yet.</div>
+  </div>
+</section>
+
+<script>
+  const MINDLIB_STATS_URL = 'https://' + ['mindlib-proxy', 'sabbystar007', 'workers', 'dev'].join('.') + '/stats';
+  let mlNextResetMs = 0;
+
+  function fmtBytes(b) {
+    if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    return (b / 1024).toFixed(1) + ' KB';
+  }
+
+  function fmtCountdown(ms) {
+    if (ms <= 0) return '00:00:00';
+    const s = Math.floor(ms / 1000);
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    return `${h}:${m}:${sec}`;
+  }
+
+  setInterval(() => {
+    if (mlNextResetMs) {
+      const el = document.getElementById('mlResetCountdown');
+      if (el) el.textContent = fmtCountdown(mlNextResetMs - Date.now());
+    }
+  }, 1000);
+
+  async function loadMindLibStats() {
+    const upd = document.getElementById('mlStatsUpdated');
+    upd.textContent = 'Loading...';
+    try {
+      const res = await fetch(MINDLIB_STATS_URL);
+      const data = await res.json();
+      mlNextResetMs = data.nextUtcResetMs || 0;
+
+      const u = data.kv.usageToday || {};
+      const lim = data.kv.limits || {};
+      document.getElementById('mlKvHits').textContent = u.hits || 0;
+      document.getElementById('mlKvKeys').textContent = `${data.kv.totalKeys || 0} cached entries`;
+
+      document.getElementById('mlKvStorageText').textContent = `${fmtBytes(data.kv.totalBytes || 0)} / 1 GB`;
+      document.getElementById('mlKvStorageBar').style.width =
+        Math.min(100, ((data.kv.totalBytes || 0) / (lim.storageBytes || 1)) * 100).toFixed(2) + '%';
+
+      document.getElementById('mlKvWritesText').textContent = `${u.writes || 0} / 1,000`;
+      document.getElementById('mlKvWritesBar').style.width =
+        Math.min(100, ((u.writes || 0) / 1000) * 100).toFixed(1) + '%';
+
+      document.getElementById('mlKvListsText').textContent = `${u.lists || 0} / 1,000`;
+      document.getElementById('mlKvListsBar').style.width =
+        Math.min(100, ((u.lists || 0) / 1000) * 100).toFixed(1) + '%';
+
+      // Providers
+      const pWrap = document.getElementById('mlProvidersList');
+      const now = Date.now();
+      pWrap.innerHTML = Object.entries(data.providers || {})
+        .map(([name, p]) => {
+          const cdLeft = p.cooldownUntil && p.cooldownUntil > now ? fmtCountdown(p.cooldownUntil - now) : '';
+          const badgeCls = cdLeft || p.lastStatus === 'exhausted' ? 'ml-err' : (p.err > 0 && p.ok === 0 ? 'ml-warn' : 'ml-ok');
+          const badgeTxt = cdLeft ? `Cooldown ${cdLeft}` : (p.lastStatus || 'idle').toUpperCase();
+          const limTxt = p.limits && (p.limits.remReq || p.limits.remTok)
+            ? ` · Rem: ${p.limits.remReq || '?'} req / ${p.limits.remTok || '?'} tok`
+            : '';
+          const errTxt = p.lastErr ? ` · Last: ${p.lastErr}` : '';
+          return `
+            <div class="ml-prov">
+              <div>
+                <div style="font-weight:600;text-transform:capitalize;">${name}</div>
+                <div class="ml-muted">OK: ${p.ok} · Err: ${p.err} · 429: ${p.r429}${limTxt}${errTxt}</div>
+              </div>
+              <span class="ml-badge ${badgeCls}">${badgeTxt}</span>
+            </div>`;
+        })
+        .join('');
+
+      // Books in KV
+      const bWrap = document.getElementById('mlBooksList');
+      const books = data.kv.books || [];
+      if (!books.length) {
+        bWrap.innerHTML = '<div class="ml-muted">No cached books found yet.</div>';
+      } else {
+        bWrap.innerHTML = books
+          .map((b) => {
+            const depths = Object.entries(b.depths || {})
+              .map(([d, c]) => `${d} (${c})`)
+              .join(', ');
+            return `
+              <div class="ml-book-row">
+                <div>
+                  <div style="font-weight:600;">${b.title}</div>
+                  <div class="ml-muted">${depths || 'Other'}</div>
+                </div>
+                <div style="text-align:right;white-space:nowrap;">
+                  <div style="font-weight:700;">${fmtBytes(b.bytes)}</div>
+                  <div class="ml-muted">${b.entries} key(s)</div>
+                </div>
+              </div>`;
+          })
+          .join('');
+      }
+
+      upd.textContent = 'Updated ' + new Date().toLocaleTimeString();
+    } catch (e) {
+      upd.textContent = 'Error loading /stats: ' + e.message;
+    }
+  }
+
+  loadMindLibStats();
+</script>
