@@ -15,7 +15,6 @@
       --border-active: rgba(56, 189, 248, 0.55);
       --cyan: #38bdf8;
       --cyan-bright: #5ad0ff;
-      --cyan-glow: rgba(56, 189, 248, 0.18);
       --emerald: #34d399;
       --emerald-bg: rgba(52, 211, 153, 0.12);
       --amber: #fbbf24;
@@ -372,7 +371,7 @@
       box-shadow: 0 0 12px rgba(251, 113, 133, 0.4);
     }
 
-    /* Segmented Filter Tabs (MindLib Depth Pill Style) */
+    /* Segmented Filter Tabs */
     .filter-pills {
       display: flex;
       gap: 6px;
@@ -510,6 +509,12 @@
     .chip strong {
       color: var(--text);
       font-weight: 700;
+    }
+
+    .chip.model {
+      color: #a9dfff;
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.2);
     }
 
     .prov-err {
@@ -739,7 +744,7 @@
 
       <div class="kpi">
         <div class="kpi-label">Active Providers</div>
-        <div id="activeProvCount" class="kpi-value">0 / 4</div>
+        <div id="activeProvCount" class="kpi-value">0 / 6</div>
         <div id="activeProvSub" class="kpi-sub">0 requests served today</div>
       </div>
     </section>
@@ -825,7 +830,7 @@
           <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
           <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </svg>
-        <input id="bookSearch" class="search-input" type="search" placeholder="Filter cached books by title or depth…" oninput="renderBooks()" />
+        <input id="bookSearch" class="search-input" type="search" placeholder="Filter cached books by title, depth, or provider…" oninput="renderBooks()" />
       </div>
 
       <div class="filter-pills" id="sortPills">
@@ -844,11 +849,14 @@
 
   <script>
     const STATS_URL = 'https://' + ['mindlib-proxy', 'sabbystar007', 'workers', 'dev'].join('.') + '/stats';
+    const PROVIDER_ORDER = ['gemini', 'mistral', 'groq', 'openrouter', 'sambanova', 'workers'];
     const PROVIDER_META = {
-      gemini: { label: 'Gemini', role: 'Primary • Flash Preview', badge: 'G' },
-      groq: { label: 'Groq', role: 'Fallback 1 • GPT-OSS 120B', badge: 'Q' },
-      openrouter: { label: 'OpenRouter', role: 'Fallback 2 • Free Router', badge: 'R' },
-      workers: { label: 'Workers AI', role: 'Fallback 3 • Llama 3.3 70B', badge: 'W' }
+      gemini: { label: 'Gemini', role: 'Primary • Flash / Flash-Lite Pools', badge: 'G' },
+      mistral: { label: 'Mistral', role: 'Fallback 1 • Small / Ministral 8B', badge: 'M' },
+      groq: { label: 'Groq', role: 'Fallback 2 • GPT-OSS 120B / 20B', badge: 'Q' },
+      openrouter: { label: 'OpenRouter', role: 'Fallback 3 • Free Router', badge: 'R' },
+      sambanova: { label: 'SambaNova', role: 'Fallback 4 • GPT-OSS 120B / Gemma 4', badge: 'S' },
+      workers: { label: 'Workers AI', role: 'Fallback 5 • Llama 3.3 70B', badge: 'W' }
     };
 
     let lastData = null;
@@ -936,14 +944,12 @@
     function renderProviders(providers) {
       const wrap = document.getElementById('providersList');
       const now = Date.now();
-      const order = ['gemini', 'groq', 'openrouter', 'workers'];
       let activeCount = 0;
       let totalServed = 0;
 
-      wrap.innerHTML = order
-        .filter((name) => providers[name])
+      wrap.innerHTML = PROVIDER_ORDER
         .map((name) => {
-          const p = providers[name];
+          const p = providers[name] || { ok: 0, err: 0, r429: 0, lastErr: '', lastModel: '', lastStatus: 'idle', cooldownUntil: 0, limits: null };
           const meta = PROVIDER_META[name] || { label: name, role: 'Provider', badge: name[0].toUpperCase() };
           const cdMs = p.cooldownUntil && p.cooldownUntil > now ? p.cooldownUntil - now : 0;
           const isExhausted = p.lastStatus === 'exhausted';
@@ -963,6 +969,9 @@
           } else if (p.lastStatus === 'ok') {
             badgeCls = 'ok';
             badgeTxt = 'Healthy';
+          } else if (p.lastStatus === 'cooldown') {
+            badgeCls = 'warn';
+            badgeTxt = 'Rate Limited';
           } else if (p.lastStatus === 'error' || (p.err > 0 && p.ok === 0)) {
             badgeCls = 'warn';
             badgeTxt = 'Error';
@@ -974,6 +983,9 @@
             `<span class="chip">429 <strong>${fmtNum(p.r429)}</strong></span>`
           ];
 
+          if (p.lastModel) {
+            chips.push(`<span class="chip model">${esc(p.lastModel)}</span>`);
+          }
           if (p.limits && (p.limits.remReq || p.limits.limReq)) {
             chips.push(`<span class="chip">Req <strong>${esc(p.limits.remReq || '?')}</strong>${p.limits.limReq ? '/' + esc(p.limits.limReq) : ''}</span>`);
           }
@@ -1002,7 +1014,7 @@
         })
         .join('');
 
-      document.getElementById('activeProvCount').textContent = `${activeCount} / ${order.length}`;
+      document.getElementById('activeProvCount').textContent = `${activeCount} / ${PROVIDER_ORDER.length}`;
       document.getElementById('activeProvSub').textContent = `${fmtNum(totalServed)} request(s) served today`;
     }
 
@@ -1017,7 +1029,12 @@
       let filtered = allBooks.filter((b) => {
         if (!query) return true;
         const depthsText = Object.keys(b.depths || {}).join(' ').toLowerCase();
-        return (b.title || '').toLowerCase().includes(query) || depthsText.includes(query);
+        const provText = Object.keys(b.providers || {}).join(' ').toLowerCase();
+        return (
+          (b.title || '').toLowerCase().includes(query) ||
+          depthsText.includes(query) ||
+          provText.includes(query)
+        );
       });
 
       filtered = filtered.slice().sort((a, b) => {
