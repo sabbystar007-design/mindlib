@@ -527,6 +527,44 @@
       word-break: break-word;
     }
 
+    .err-time {
+      color: #fda4af;
+      opacity: 0.78;
+      font-weight: 500;
+      margin-left: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Per-Model Breakdown */
+    .model-list {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 179, 214, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .model-row {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(148, 179, 214, 0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .model-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cfe8ff;
+    }
+
     /* Search Input */
     .search-box {
       position: relative;
@@ -875,6 +913,13 @@
       return Number(n || 0).toLocaleString('en-US');
     }
 
+    function fmtCompact(n) {
+      n = Number(n || 0);
+      if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+      return String(n);
+    }
+
     function fmtCountdown(ms) {
       if (ms <= 0) return '00:00:00';
       const s = Math.floor(ms / 1000);
@@ -891,6 +936,12 @@
       if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
       if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
       return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function fmtClockTs(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' • ' + relTime(ts);
     }
 
     function esc(str) {
@@ -949,7 +1000,12 @@
 
       wrap.innerHTML = PROVIDER_ORDER
         .map((name) => {
-          const p = providers[name] || { ok: 0, err: 0, r429: 0, lastErr: '', lastModel: '', lastStatus: 'idle', cooldownUntil: 0, limits: null };
+          const p = providers[name] || {
+            ok: 0, err: 0, r429: 0, lastErr: '', lastErrTs: 0,
+            lastModel: '', lastStatus: 'idle', cooldownUntil: 0,
+            promptTok: 0, outTok: 0, totalTok: 0, lastTok: 0,
+            limits: null, models: {}
+          };
           const meta = PROVIDER_META[name] || { label: name, role: 'Provider', badge: name[0].toUpperCase() };
           const cdMs = p.cooldownUntil && p.cooldownUntil > now ? p.cooldownUntil - now : 0;
           const isExhausted = p.lastStatus === 'exhausted';
@@ -992,9 +1048,36 @@
           if (p.limits && (p.limits.remTok || p.limits.limTok)) {
             chips.push(`<span class="chip">Tok <strong>${esc(p.limits.remTok || '?')}</strong>${p.limits.limTok ? '/' + esc(p.limits.limTok) : ''}</span>`);
           }
+          if (p.totalTok > 0) {
+            chips.push(`<span class="chip">Used <strong>${fmtCompact(p.totalTok)}</strong> tok (In ${fmtCompact(p.promptTok)} / Out ${fmtCompact(p.outTok)})</span>`);
+          }
           if (p.limits && p.limits.resetReq) {
             chips.push(`<span class="chip">Reset <strong>${esc(p.limits.resetReq)}</strong></span>`);
           }
+
+          const modelEntries = Object.entries(p.models || {});
+          const modelsHtml = modelEntries.length
+            ? `<div class="model-list">${modelEntries.map(([mName, ms]) => {
+                const mCd = ms.cooldownUntil && ms.cooldownUntil > now ? ms.cooldownUntil - now : 0;
+                const mBadge = mCd > 0 ? `Cooldown ${fmtCountdown(mCd)}` : (ms.lastStatus || 'idle').toUpperCase();
+                const mCls = mCd > 0 ? 'err' : (ms.lastStatus === 'ok' ? 'ok' : (ms.err > 0 ? 'warn' : 'idle'));
+                return `
+                  <div class="model-row">
+                    <div class="model-top">
+                      <span>${esc(mName)}</span>
+                      <span class="badge ${mCls}" style="font-size:9.5px;padding:2px 7px;">${esc(mBadge)}</span>
+                    </div>
+                    <div class="prov-stats">
+                      <span class="chip">OK <strong>${fmtNum(ms.ok)}</strong></span>
+                      <span class="chip">Err <strong>${fmtNum(ms.err)}</strong></span>
+                      <span class="chip">429 <strong>${fmtNum(ms.r429)}</strong></span>
+                      ${ms.totalTok > 0 ? `<span class="chip">Tok <strong>${fmtCompact(ms.totalTok)}</strong> (In ${fmtCompact(ms.promptTok)} / Out ${fmtCompact(ms.outTok)})</span>` : ''}
+                      ${ms.lastTok > 0 ? `<span class="chip">Last <strong>${fmtCompact(ms.lastTok)}</strong> tok</span>` : ''}
+                    </div>
+                    ${ms.lastErr ? `<div class="prov-err">Last: ${esc(ms.lastErr)} ${ms.lastErrTs ? `<span class="err-time">${esc(fmtClockTs(ms.lastErrTs))}</span>` : ''}</div>` : ''}
+                  </div>`;
+              }).join('')}</div>`
+            : '';
 
           return `
             <div class="prov-card">
@@ -1009,7 +1092,8 @@
                 <span class="badge ${badgeCls}">${esc(badgeTxt)}</span>
               </div>
               <div class="prov-stats">${chips.join('')}</div>
-              ${p.lastErr ? `<div class="prov-err">Last error: ${esc(p.lastErr)}</div>` : ''}
+              ${p.lastErr ? `<div class="prov-err">Last error: ${esc(p.lastErr)} ${p.lastErrTs ? `<span class="err-time">${esc(fmtClockTs(p.lastErrTs))}</span>` : ''}</div>` : ''}
+              ${modelsHtml}
             </div>`;
         })
         .join('');
