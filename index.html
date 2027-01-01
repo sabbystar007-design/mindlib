@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MindLib v8.14 — Zero-Cost Architecture, Dark Contrast Fix, Chapter Rail, Split Desk &amp; Scroll-Sound Fix</title>
+  <title>MindLib v8.16 — Stacks Tab, Collapsible Rail, Toggleable Folio Dock &amp; Organized Lab</title>
   <meta name="theme-color" content="#0b101a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -665,6 +665,126 @@
     }
     .kv-pill.prov { color: var(--success); border-color: rgba(34,197,94,0.35); }
     .kv-pill.size { color: var(--muted); }
+
+    /* ===== v8.16: 5TH BOTTOM TAB (STACKS), COLLAPSIBLE RAIL, FOLIO TOGGLE & ORGANIZED LAB ===== */
+    .bnav-btn { position:relative; }
+    .bnav-dot {
+      position:absolute; top:5px; right:22%;
+      width:7px; height:7px; border-radius:50%;
+      background:var(--success); border:1.5px solid var(--bg-elevated);
+      display:none;
+    }
+    .bnav-btn.has-new .bnav-dot { display:block; }
+
+    /* Stacks Reading-First Shelf */
+    .stacks-header-strip {
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+      background:linear-gradient(135deg, var(--surface) 0%, var(--today-grad-end) 100%);
+      border:1px solid var(--border-strong); border-top:2px solid var(--accent);
+      border-radius:var(--radius-lg); padding:13px 15px; margin-bottom:11px;
+    }
+    .stacks-title { font-family:var(--display-font); font-size:1.18rem; font-weight:800; color:var(--text); }
+    .stacks-sub { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+    .stacks-controls {
+      background:var(--surface); border:1px solid var(--border-strong);
+      border-radius:16px; padding:11px 12px; margin-bottom:12px;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .stacks-chip-row { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+    .stacks-chip-row::-webkit-scrollbar { display:none; }
+    .stacks-chip {
+      flex-shrink:0; background:var(--surface-inset); border:1px solid var(--border-strong);
+      color:var(--muted); padding:5px 11px; border-radius:999px; font-size:0.68rem; font-weight:700;
+      white-space:nowrap;
+    }
+    .stacks-chip.active { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+    .stacks-grid { display:grid; grid-template-columns:1fr; gap:10px; }
+    @media (min-width:720px) { .stacks-grid { grid-template-columns:1fr 1fr; } }
+    .stacks-card {
+      background:var(--surface); border:1px solid var(--border-strong);
+      border-left:3px solid var(--accent); border-radius:16px; padding:12px 13px;
+      display:flex; gap:11px; align-items:flex-start; color:var(--text);
+      transition:border-color 0.2s ease, transform 0.2s var(--spring);
+    }
+    .stacks-card:hover { border-color:var(--accent); transform:translateY(-1px); }
+    .stacks-cover { width:50px; height:70px; border-radius:8px; overflow:hidden; flex-shrink:0; cursor:pointer; border:1px solid rgba(255,255,255,0.16); }
+    .stacks-cover svg { width:100%; height:100%; display:block; }
+    .stacks-body { min-width:0; flex:1; display:flex; flex-direction:column; gap:5px; }
+    .stacks-top-row { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .stacks-book-title { font-family:var(--display-font); font-size:0.94rem; font-weight:800; color:var(--text); line-height:1.25; cursor:pointer; }
+    .stacks-book-meta { font-size:0.67rem; color:var(--muted); display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .stacks-ready-pill {
+      flex-shrink:0; font-size:0.6rem; font-weight:800; padding:2px 7px; border-radius:999px;
+      background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.38); color:var(--success);
+      font-variant-numeric:tabular-nums;
+    }
+    .stacks-ready-pill.partial { background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.4); color:var(--warn); }
+    .stacks-ready-bar { width:100%; height:4px; background:var(--surface-inset); border-radius:99px; overflow:hidden; }
+    .stacks-ready-fill { height:100%; background:linear-gradient(90deg, var(--accent-dark), var(--accent)); border-radius:99px; }
+    .stacks-depth-row { display:flex; gap:5px; flex-wrap:wrap; margin-top:2px; }
+    .stacks-depth-btn {
+      position:relative; overflow:hidden; background:var(--surface-inset);
+      border:1px solid var(--border-strong); border-radius:9px;
+      padding:4px 8px 6px; font-size:0.63rem; font-weight:800; color:var(--text);
+      display:inline-flex; align-items:center; gap:4px;
+    }
+    .stacks-depth-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .stacks-depth-mini-bar {
+      position:absolute; left:0; right:0; bottom:0; height:2.5px; background:rgba(255,255,255,0.08);
+    }
+    .stacks-depth-mini-bar > span { display:block; height:100%; background:var(--accent); }
+    .stacks-depth-btn.is-full .stacks-depth-mini-bar > span { background:var(--success); }
+
+    /* PC Floating Book Cover Dock Toggle */
+    .folio-head-row { display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:-2px; }
+    .folio-hide-btn {
+      background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--muted);
+      border-radius:7px; padding:1px 6px; font-size:0.6rem; font-weight:800;
+    }
+    .folio-hide-btn:hover { color:var(--text); border-color:var(--accent); }
+    body.pc-folio-hidden .pc-folio-dock { display:none !important; }
+    .pc-folio-restore-chip {
+      display:none; position:fixed; right:20px; bottom:116px; z-index:68;
+      background:var(--nav-bg); backdrop-filter:blur(12px);
+      border:1px solid var(--border-strong); border-radius:999px;
+      padding:7px 12px; font-size:0.68rem; font-weight:800; color:var(--accent);
+      box-shadow:var(--elev-2); align-items:center; gap:5px;
+    }
+    @media (min-width:1280px) {
+      body.pc-folio-hidden.has-open-book .pc-folio-restore-chip { display:inline-flex; }
+    }
+    body.pc-fs-mode .pc-folio-restore-chip, body.zen-mode .pc-folio-restore-chip, body.pc-split-desk .pc-folio-restore-chip { display:none !important; }
+
+    /* Collapsible PC Left Side Rail (Icons Only) */
+    .rail-collapse-btn {
+      margin-left:auto; width:28px; height:28px; flex-shrink:0;
+      border-radius:9px; background:var(--surface); border:1px solid var(--border-strong);
+      color:var(--muted); font-size:0.85rem; font-weight:800;
+      display:inline-flex; align-items:center; justify-content:center;
+    }
+    .rail-collapse-btn:hover { color:var(--accent); border-color:var(--accent); }
+    @media (min-width:960px) {
+      .side-rail { transition:width 0.22s ease, padding 0.22s ease; }
+      .main-content, .sticky-chap-bar, .mini-player { transition:margin-left 0.22s ease, left 0.22s ease; }
+      body.rail-collapsed { --rail-w:72px; }
+      body.rail-collapsed .side-rail { padding:16px 10px; align-items:center; }
+      body.rail-collapsed .rail-brand { flex-direction:column; gap:8px; padding:2px 0 12px; width:100%; align-items:center; }
+      body.rail-collapsed .rail-brand-text,
+      body.rail-collapsed .side-nav-btn span,
+      body.rail-collapsed .side-nav-btn .nav-pill-count,
+      body.rail-collapsed .rail-stats-card,
+      body.rail-collapsed .kbd-box { display:none !important; }
+      body.rail-collapsed .rail-collapse-btn { margin-left:0; }
+      body.rail-collapsed .side-nav-btn { justify-content:center; padding:10px; }
+      body.rail-collapsed .side-nav-btn svg { flex-shrink:0; }
+    }
+
+    /* Organized Lab Hub */
+    .lab-search-row { display:flex; gap:7px; align-items:center; margin-bottom:2px; }
+    .lab-bucket-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+    .lab-bucket-count { font-size:0.6rem; font-weight:800; color:var(--accent); background:var(--glow); padding:1px 7px; border-radius:999px; }
+    .lab-tile.is-filtered-out { display:none !important; }
+    .lab-bucket-section.is-empty { display:none !important; }
   </style>
 </head>
 <body>
@@ -944,8 +1064,12 @@
   </div>
 </div>
 
-<!-- Desktop Pinned Folio Dock -->
+<!-- v8.16: Desktop Pinned Folio Dock (Now Toggleable Show/Hide) -->
 <aside id="pcFolioDock" class="pc-folio-dock" aria-label="Pinned book folio">
+  <div class="folio-head-row">
+    <span style="font-size:0.56rem;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:0.08em;">Book</span>
+    <button type="button" id="folioHideBtn" class="folio-hide-btn" title="Hide cover sticker">✕</button>
+  </div>
   <button type="button" id="folioPinCover" class="pinned-cover-card" data-depth="spark" title="Tap to flip cover">
     <svg class="pin-ring-svg" viewBox="0 0 100 136" preserveAspectRatio="none">
       <rect class="pin-ring-fg" id="folioRingRect" x="2" y="2" width="96" height="132" rx="11" stroke-dasharray="456" stroke-dashoffset="456"/>
@@ -967,25 +1091,28 @@
     <button type="button" class="pc-folio-btn" id="folioNoteBtn">Notes</button>
   </div>
 </aside>
+<button type="button" id="pcFolioRestoreChip" class="pc-folio-restore-chip" title="Show cover sticker">📘 Cover</button>
 
 <div class="app-shell">
-  <!-- PC Desktop Left Rail -->
+  <!-- PC Desktop Left Rail (Collapsible to Icons Only) -->
   <aside class="side-rail">
     <div>
       <div class="rail-brand">
         <div class="brand-mark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></div>
-        <div><div class="brand-name">MindLib</div><div class="brand-tag">SUAESTHETIC</div></div>
+        <div class="rail-brand-text"><div class="brand-name">MindLib</div><div class="brand-tag">SUAESTHETIC</div></div>
+        <button type="button" id="railCollapseBtn" class="rail-collapse-btn" title="Collapse sidebar to icons" aria-label="Toggle sidebar">‹</button>
       </div>
       <nav class="side-nav">
-        <button type="button" class="side-nav-btn active js-nav-btn" data-view="discover"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Discover</span></button>
-        <button type="button" class="side-nav-btn js-nav-btn" data-view="genres"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Genres</span><span class="nav-pill-count">30</span></button>
-        <button type="button" class="side-nav-btn js-nav-btn" data-view="lab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L4.8 19a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.5V3"/></svg><span>Lab Hub</span><span class="nav-pill-count due" id="sideDueNum">0</span></button>
-        <button type="button" class="side-nav-btn js-nav-btn" data-view="profile"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span><span class="nav-pill-count" id="sideSavedNum">0</span></button>
-        <button type="button" class="side-nav-btn" id="sideKnowledgeBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>Knowledge</span></button>
-        <button type="button" class="side-nav-btn" id="sideSundayBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg><span>Sunday Reader</span></button>
-        <button type="button" class="side-nav-btn" id="sideCmdBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Quick Jump</span><span class="nav-pill-count">⌘K</span></button>
-        <button type="button" class="side-nav-btn" id="sideManualBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>User Manual</span></button>
-        <button type="button" class="side-nav-btn" id="sideKeyBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>API Access</span></button>
+        <button type="button" class="side-nav-btn active js-nav-btn" data-view="discover" title="Discover"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Discover</span></button>
+        <button type="button" class="side-nav-btn js-nav-btn" data-view="genres" title="Genres"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Genres</span><span class="nav-pill-count">30</span></button>
+        <button type="button" class="side-nav-btn js-nav-btn" data-view="stacks" title="Stacks — Ready-to-read cached books"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h5"/></svg><span>Stacks</span><span class="nav-pill-count" id="sideStacksCount">—</span></button>
+        <button type="button" class="side-nav-btn js-nav-btn" data-view="lab" title="Lab Hub"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L4.8 19a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.5V3"/></svg><span>Lab Hub</span><span class="nav-pill-count due" id="sideDueNum">0</span></button>
+        <button type="button" class="side-nav-btn js-nav-btn" data-view="profile" title="Profile"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span><span class="nav-pill-count" id="sideSavedNum">0</span></button>
+        <button type="button" class="side-nav-btn" id="sideKnowledgeBtn" title="Knowledge Centre"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>Knowledge</span></button>
+        <button type="button" class="side-nav-btn" id="sideSundayBtn" title="Sunday Reader"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg><span>Sunday Reader</span></button>
+        <button type="button" class="side-nav-btn" id="sideCmdBtn" title="Quick Jump"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Quick Jump</span><span class="nav-pill-count">⌘K</span></button>
+        <button type="button" class="side-nav-btn" id="sideManualBtn" title="User Manual"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>User Manual</span></button>
+        <button type="button" class="side-nav-btn" id="sideKeyBtn" title="API Access"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>API Access</span></button>
       </nav>
       <div class="rail-stats-card">
         <div class="rail-stats-head"><span class="rail-stats-title">Daily Goal</span><span class="rail-streak-pill" id="sideStreakNum">0d streak</span></div>
@@ -1592,19 +1719,58 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: LAB BENTO HUB ==================== -->
+      <!-- ==================== TAB 3 (NEW 5TH TAB): STACKS (READING-FIRST CACHED SHELF) ==================== -->
+      <section id="stacksView" class="tab-panel">
+        <div class="stacks-header-strip">
+          <div>
+            <div class="stacks-title">Stacks</div>
+            <div class="stacks-sub" id="stacksSummarySub">Instant-ready books on your shelf • Tap any depth to open</div>
+          </div>
+          <button type="button" id="stacksRefreshBtn" class="wave-chip accent">↻ Sync</button>
+        </div>
+        <div class="stacks-controls">
+          <input type="text" id="stacksSearchInput" placeholder="Search instant-ready books or authors..." />
+          <div class="stacks-chip-row" id="stacksDepthPills">
+            <button type="button" class="stacks-chip active" data-stdepth="all">All</button>
+            <button type="button" class="stacks-chip" data-stdepth="quick">Quick Reads</button>
+            <button type="button" class="stacks-chip" data-stdepth="deep">Deep Dives</button>
+            <button type="button" class="stacks-chip" data-stdepth="stories">Stories &amp; Lines</button>
+            <button type="button" class="stacks-chip" data-stdepth="visuals">Visuals</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="stacksCompleteFilter" class="clean-select" style="flex:1;min-width:125px;padding:7px 9px;font-size:0.75rem;">
+              <option value="all">All Status</option>
+              <option value="complete">Complete Only</option>
+              <option value="partial">In Progress</option>
+            </select>
+            <select id="stacksSortSelect" class="clean-select" style="flex:1;min-width:135px;padding:7px 9px;font-size:0.75rem;">
+              <option value="recent">Sort: Recently Added</option>
+              <option value="ready">Sort: Almost Done</option>
+              <option value="longest">Sort: Longest Reads</option>
+              <option value="az">Sort: A–Z</option>
+            </select>
+          </div>
+        </div>
+        <div id="stacksStatus" class="summary-gen-status"></div>
+        <div id="stacksGrid" class="stacks-grid"></div>
+      </section>
+
+      <!-- ==================== TAB 4: ORGANIZED LAB BENTO HUB ==================== -->
       <section id="labView" class="tab-panel">
         <div class="profile-header-bar"><div class="profile-page-title">MindLib Lab</div><button type="button" class="pill-btn home-pill js-nav-btn" data-view="discover">⌂ Home</button></div>
         <div class="lab-tool-bar" id="labToolBar"><button type="button" id="labBackToHubBtn" class="wave-chip accent">← All Lab Tools</button><span id="labActiveToolTitle" class="lab-tool-title">Memory Checks</span><button type="button" id="labSwitchToolBtn" class="wave-chip">Switch ▾</button></div>
         <div class="lab-hub" id="labHubView">
+          <div class="lab-search-row">
+            <input type="text" id="labToolSearchInput" placeholder="Find a Lab tool (e.g. debate, timer, recall, tracks)..." style="padding:8px 12px;font-size:0.8rem;" />
+          </div>
           <div class="lab-pinned-row"><button type="button" class="wave-chip accent" data-labopen="reviews">🧠 Due Checks (<span id="hubDueCount">0</span>)</button><button type="button" class="wave-chip" data-labopen="kvcache">🗄 KV Cache</button><button type="button" class="wave-chip" data-labopen="tracks">🗺 200 Tracks</button><button type="button" class="wave-chip" data-labopen="actions">✅ Action Lab</button><button type="button" class="wave-chip" data-labopen="knowledge">🔍 Second Brain</button><button type="button" class="wave-chip" id="sundayExamQuickBtn">📝 Sunday Exam</button></div>
-          <div><div class="lab-bucket-title">Recall &amp; Drills</div><div class="lab-bento-grid"><button type="button" class="lab-tile" data-labopen="reviews"><div class="lab-tile-top"><span>🧠</span><span class="nav-pill-count due" id="labDueCount">0</span></div><div class="lab-tile-name">Memory Checks</div><div class="lab-tile-sub">SM-2 &amp; Cloze deletion recall</div></button><button type="button" class="lab-tile" data-labopen="drill"><div class="lab-tile-top"><span>⚡</span></div><div class="lab-tile-name">60s Drill</div><div class="lab-tile-sub">Rapid-fire Fact or Myth blitz</div></button><button type="button" class="lab-tile" data-labopen="knowledge"><div class="lab-tile-top"><span>📚</span></div><div class="lab-tile-name">Knowledge Centre</div><div class="lab-tile-sub">Search, Wiki A–Z &amp; Reverse MindLib</div></button></div></div>
-          <div><div class="lab-bucket-title">Explore &amp; Synthesize</div><div class="lab-bento-grid"><button type="button" class="lab-tile" data-labopen="tracks"><div class="lab-tile-top"><span>🗺</span><span class="nav-pill-count">200</span></div><div class="lab-tile-name">Guided Tracks</div><div class="lab-tile-sub">Unique-book mastery roadmaps</div></button><button type="button" class="lab-tile" data-labopen="compare"><div class="lab-tile-top"><span>⚖</span></div><div class="lab-tile-name">Compare Matrix</div><div class="lab-tile-sub">Side-by-side 2–3 book breakdown</div></button><button type="button" class="lab-tile" data-labopen="graph"><div class="lab-tile-top"><span>✦</span></div><div class="lab-tile-name">Constellations</div><div class="lab-tile-sub">Fuse mental models across genres</div></button><button type="button" class="lab-tile" data-labopen="kvcache"><div class="lab-tile-top"><span>🗄</span><span class="nav-pill-count" id="labKvCountBadge">—</span></div><div class="lab-tile-name">KV Cache</div><div class="lab-tile-sub">All cached books, timestamps &amp; filters</div></button></div></div>
-          <div><div class="lab-bucket-title">Debate &amp; Strategy</div><div class="lab-bento-grid"><button type="button" class="lab-tile" data-labopen="debate"><div class="lab-tile-top"><span>🎙</span></div><div class="lab-tile-name">Book vs. Book</div><div class="lab-tile-sub">Dual-voice audio clash + verdict</div></button><button type="button" class="lab-tile" data-labopen="council"><div class="lab-tile-top"><span>🏛</span></div><div class="lab-tile-name">3-Author Council</div><div class="lab-tile-sub">Ask one dilemma to 3 thinkers</div></button><button type="button" class="lab-tile" data-labopen="premortem"><div class="lab-tile-top"><span>🔮</span></div><div class="lab-tile-name">Pre-Mortem</div><div class="lab-tile-sub">Spot failure modes before acting</div></button></div></div>
-          <div><div class="lab-bucket-title">Execute &amp; Create</div><div class="lab-bento-grid"><button type="button" class="lab-tile" data-labopen="actions"><div class="lab-tile-top"><span>✅</span></div><div class="lab-tile-name">Action Lab</div><div class="lab-tile-sub">Swipe wins + 1–5 ROI rating</div></button><button type="button" class="lab-tile" data-labopen="sprint"><div class="lab-tile-top"><span>⏱</span></div><div class="lab-tile-name">Focus Timer</div><div class="lab-tile-sub">Breathing ring + ambient mix</div></button><button type="button" class="lab-tile" data-labopen="playlists"><div class="lab-tile-top"><span>♪</span></div><div class="lab-tile-name">Playlists</div><div class="lab-tile-sub">Custom audio queues across books</div></button><button type="button" class="lab-tile" data-labopen="distill"><div class="lab-tile-top"><span>📋</span></div><div class="lab-tile-name">Distill &amp; Voice</div><div class="lab-tile-sub">Notes or voice to 4-beat cards</div></button></div></div>
+          <div class="lab-bucket-section" data-bucket="recall"><div class="lab-bucket-head"><div class="lab-bucket-title" style="margin:0;">Recall &amp; Drills</div><span class="lab-bucket-count">3 tools</span></div><div class="lab-bento-grid"><button type="button" class="lab-tile" data-labopen="reviews" data-lkw="memory checks srs cloze recall review flashcards"><div class="lab-tile-top"><span>🧠</span><span class="nav-pill-count due" id="labDueCount">0</span></div><div class="lab-tile-name">Memory Checks</div><div class="lab-tile-sub">SM-2 &amp; Cloze deletion recall</div></button><button type="button" class="lab-tile" data-labopen="drill" data-lkw="60s drill rapid fire quiz fact myth blitz"><div class="lab-tile-top"><span>⚡</span></div><div class="lab-tile-name">60s Drill</div><div class="lab-tile-sub">Rapid-fire Fact or Myth blitz</div></button><button type="button" class="lab-tile" data-labopen="knowledge" data-lkw="knowledge centre search wiki principles mashup contradiction reverse"><div class="lab-tile-top"><span>📚</span></div><div class="lab-tile-name">Knowledge Centre</div><div class="lab-tile-sub">Search, Wiki A–Z &amp; Reverse MindLib</div></button></div></div>
+          <div class="lab-bucket-section" data-bucket="explore"><div class="lab-bucket-head"><div class="lab-bucket-title" style="margin:0;">Explore &amp; Synthesize</div><span class="lab-bucket-count">4 tools</span></div><div class="lab-bento-grid"><button type="button" class="lab-tile" data-labopen="tracks" data-lkw="200 guided tracks roadmap mastery path"><div class="lab-tile-top"><span>🗺</span><span class="nav-pill-count">200</span></div><div class="lab-tile-name">Guided Tracks</div><div class="lab-tile-sub">Unique-book mastery roadmaps</div></button><button type="button" class="lab-tile" data-labopen="compare" data-lkw="compare matrix side by side books table"><div class="lab-tile-top"><span>⚖</span></div><div class="lab-tile-name">Compare Matrix</div><div class="lab-tile-sub">Side-by-side 2–3 book breakdown</div></button><button type="button" class="lab-tile" data-labopen="graph" data-lkw="constellations mental models graph fuse ideas"><div class="lab-tile-top"><span>✦</span></div><div class="lab-tile-name">Constellations</div><div class="lab-tile-sub">Fuse mental models across genres</div></button><button type="button" class="lab-tile" data-labopen="kvcache" data-lkw="kv cache stats provider diagnostics timestamps"><div class="lab-tile-top"><span>🗄</span><span class="nav-pill-count" id="labKvCountBadge">—</span></div><div class="lab-tile-name">KV Cache</div><div class="lab-tile-sub">All cached books, timestamps &amp; filters</div></button></div></div>
+          <div class="lab-bucket-section" data-bucket="strategy"><div class="lab-bucket-head"><div class="lab-bucket-title" style="margin:0;">Debate &amp; Strategy</div><span class="lab-bucket-count">3 tools</span></div><div class="lab-bento-grid"><button type="button" class="lab-tile" data-labopen="debate" data-lkw="book vs book audio debate clash podcast"><div class="lab-tile-top"><span>🎙</span></div><div class="lab-tile-name">Book vs. Book</div><div class="lab-tile-sub">Dual-voice audio clash + verdict</div></button><button type="button" class="lab-tile" data-labopen="council" data-lkw="3 author council dilemma thinkers advice"><div class="lab-tile-top"><span>🏛</span></div><div class="lab-tile-name">3-Author Council</div><div class="lab-tile-sub">Ask one dilemma to 3 thinkers</div></button><button type="button" class="lab-tile" data-labopen="premortem" data-lkw="pre-mortem failure modes risk decision"><div class="lab-tile-top"><span>🔮</span></div><div class="lab-tile-name">Pre-Mortem</div><div class="lab-tile-sub">Spot failure modes before acting</div></button></div></div>
+          <div class="lab-bucket-section" data-bucket="execute"><div class="lab-bucket-head"><div class="lab-bucket-title" style="margin:0;">Execute &amp; Create</div><span class="lab-bucket-count">4 tools</span></div><div class="lab-bento-grid"><button type="button" class="lab-tile" data-labopen="actions" data-lkw="action lab experiments wins roi"><div class="lab-tile-top"><span>✅</span></div><div class="lab-tile-name">Action Lab</div><div class="lab-tile-sub">Swipe wins + 1–5 ROI rating</div></button><button type="button" class="lab-tile" data-labopen="sprint" data-lkw="focus timer sprint pomodoro ambient noise"><div class="lab-tile-top"><span>⏱</span></div><div class="lab-tile-name">Focus Timer</div><div class="lab-tile-sub">Breathing ring + ambient mix</div></button><button type="button" class="lab-tile" data-labopen="playlists" data-lkw="playlists audio queue cross-book"><div class="lab-tile-top"><span>♪</span></div><div class="lab-tile-name">Playlists</div><div class="lab-tile-sub">Custom audio queues across books</div></button><button type="button" class="lab-tile" data-labopen="distill" data-lkw="distill voice to card notes paste"><div class="lab-tile-top"><span>📋</span></div><div class="lab-tile-name">Distill &amp; Voice</div><div class="lab-tile-sub">Notes or voice to 4-beat cards</div></button></div></div>
         </div>
 
-        <!-- v8.15 NEW LAB TAB: KV CACHED BOOKS -->
+        <!-- v8.15 LAB TAB: KV CACHED BOOKS (Admin / Diagnostics View) -->
         <div id="lab_kvcache" class="lab-panel">
           <div class="lab-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
@@ -1648,7 +1814,6 @@
 
         <div id="lab_reviews" class="lab-panel"><div class="lab-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;"><h3 style="margin:0;">Spaced-Repetition Memory Checks</h3><button type="button" class="wave-chip accent ai-req" id="sundayExamStartBtn">📝 Sunday Exam (10)</button></div><div class="lab-card-sub">Tap to reveal, then <strong>swipe right</strong> for Remembered (+15 XP) or <strong>swipe left</strong> for Forgot.</div><div id="srsReviewArea"></div></div></div>
         <div id="lab_knowledge" class="lab-panel">
-          <!-- v8.13 Reverse MindLib: Moment -> Mental Model Matcher -->
           <div class="lab-card">
             <h3>🔄 Reverse MindLib (Log a Moment)</h3>
             <div class="lab-card-sub">Describe a real situation from your day — MindLib matches it against your saved Vault &amp; History to surface your 2 most relevant models.</div>
@@ -1666,7 +1831,6 @@
           <details class="lab-acc"><summary><span>⚖ Contradiction Finder</span><span>▾</span></summary><div class="form-grid-2"><input type="text" id="kcContraBookA" placeholder="Book A" value="Atomic Habits" /><input type="text" id="kcContraBookB" placeholder="Book B" value="Four Thousand Weeks" /></div><button type="button" class="primary-btn full ai-req" id="kcContraRunBtn">Find Contradictions ⚡</button><div id="kcContraResult" style="margin-top:10px;"></div></details>
           <details class="lab-acc"><summary><span>Idea Clusters</span><span>▾</span></summary><div id="kcClustersBox" style="display:flex;flex-wrap:wrap;gap:6px;"></div></details>
         </div>
-        <!-- v8.13 Multi-Book Pre-Mortem Tool -->
         <div id="lab_premortem" class="lab-panel">
           <div class="lab-card">
             <h3>🔮 Multi-Book Pre-Mortem</h3>
@@ -1691,7 +1855,7 @@
         <div id="lab_distill" class="lab-panel"><div class="lab-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;"><h3>Distill Anything &amp; Voice-to-Card</h3><div style="display:flex;gap:5px;"><button type="button" class="wave-chip accent" id="voiceToCardBtn">🎤 Voice-to-Card</button><button type="button" class="wave-chip" id="pasteDistillBtn">📋 Paste</button></div></div><div class="form-grid-2"><input type="text" id="distillTitleInput" placeholder="Title..." /><input type="text" id="distillAuthorInput" placeholder="Author..." /></div><div class="input-with-mic" style="align-items:flex-start;"><textarea id="distillRawText" style="min-height:135px;"></textarea><button type="button" class="mic-btn" id="distillMicBtn" style="height:44px;">🎤</button></div><button type="button" id="distillRunBtn" class="primary-btn full ai-req">Distill Into MindLib Cards ✨</button><div id="distillStatus" class="summary-gen-status"></div></div></div>
       </section>
 
-      <!-- ==================== TAB 4: COMPACT 4-TAB PROFILE ==================== -->
+      <!-- ==================== TAB 5: COMPACT 4-TAB PROFILE ==================== -->
       <section id="profileView" class="tab-panel">
         <div class="profile-header-bar"><div class="profile-page-title">Profile &amp; Mastery</div><div style="display:flex;gap:5px;"><button type="button" id="profileManualBtn" class="pill-btn">? Manual</button><button type="button" id="profileWeeklyDigestBtn" class="pill-btn">📊 Wrapped</button><button type="button" id="profileHomeBtn" class="pill-btn home-pill">⌂ Home</button></div></div>
 
@@ -1724,7 +1888,6 @@
           <button type="button" class="pf-subtab-btn" data-pftab="data">⚙ Account</button>
         </div>
 
-        <!-- SUB-TAB 1: OVERVIEW -->
         <div class="pf-pane active" id="pfPane_overview">
           <div class="comp-index-card">
             <div>
@@ -1760,7 +1923,6 @@
           </details>
         </div>
 
-        <!-- SUB-TAB 2: LIBRARY -->
         <div class="pf-pane" id="pfPane_library">
           <details class="pf-acc" open>
             <summary><span>Your Library &amp; Highlights</span><span class="pf-acc-val">Spines / List</span></summary>
@@ -1791,7 +1953,6 @@
           </details>
         </div>
 
-        <!-- SUB-TAB 3: CUSTOMIZE -->
         <div class="pf-pane" id="pfPane_customize">
           <details class="pf-acc" open>
             <summary><span>Live Book Animation &amp; Sounds</span><span class="pf-acc-val" id="pfAnimSummaryVal">Liquid Ink</span></summary>
@@ -1877,7 +2038,6 @@
           </details>
         </div>
 
-        <!-- SUB-TAB 4: ACCOUNT & DATA -->
         <div class="pf-pane" id="pfPane_data">
           <details class="pf-acc" open>
             <summary><span>Goal, Reminder &amp; API Access</span></summary>
@@ -1932,12 +2092,13 @@
   </main>
 </div>
 
-<!-- Glassmorphic Floating 4-Tab Mobile Bottom Nav -->
+<!-- Glassmorphic Floating 5-Tab Mobile Bottom Nav (Stacks Added as 5th Tab) -->
 <nav class="bottom-nav" id="bottomNav">
-  <button type="button" class="bnav-btn active js-nav-btn" data-view="discover"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Discover</span></button>
-  <button type="button" class="bnav-btn js-nav-btn" data-view="genres"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Genres</span></button>
-  <button type="button" class="bnav-btn js-nav-btn" data-view="lab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L4.8 19a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.5V3"/></svg><span>Lab</span></button>
-  <button type="button" class="bnav-btn js-nav-btn" data-view="profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  <button type="button" class="bnav-btn active js-nav-btn" data-view="discover"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Discover</span></button>
+  <button type="button" class="bnav-btn js-nav-btn" data-view="genres"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Genres</span></button>
+  <button type="button" class="bnav-btn js-nav-btn" data-view="stacks" id="bnavStacksBtn"><span class="bnav-dot" aria-hidden="true"></span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h5"/></svg><span>Stacks</span></button>
+  <button type="button" class="bnav-btn js-nav-btn" data-view="lab"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L4.8 19a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.5V3"/></svg><span>Lab</span></button>
+  <button type="button" class="bnav-btn js-nav-btn" data-view="profile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
 </nav>
 
 <!-- Polished Compact Mini Audio Player -->
@@ -2024,7 +2185,7 @@
     balanced: { pauseMult: 1.0,  tailHoldSec: 0.14, sentHoldSec: 0.75 },
     unrushed: { pauseMult: 1.42, tailHoldSec: 0.28, sentHoldSec: 1.25 }
   };
-  var MAIN_TAB_ORDER = ['discover', 'genres', 'lab', 'profile'];
+  var MAIN_TAB_ORDER = ['discover', 'genres', 'stacks', 'lab', 'profile'];
   var LAB_TOOL_LABELS = {
     reviews:'Memory Checks', kvcache:'KV Cache', knowledge:'Knowledge Centre', drill:'60s Drill', tracks:'Guided Tracks (200)',
     compare:'Compare Matrix', debate:'Book vs. Book', council:'3-Author Council', premortem:'Pre-Mortem',
@@ -2438,7 +2599,7 @@
   async function getQuotesCacheAsync(b, cnt) { var k = quotesStorageKey(b, cnt), r = await idbGet('cases', k); return (r && Array.isArray(r.data) && r.data.length) ? r.data : safeParse(safeGet(k), null); }
   function saveQuotesCache(b, cnt, arr) { var k = quotesStorageKey(b, cnt); idbPut('cases', { id:k, data:arr, updatedAt:Date.now() }); safeSet(k, JSON.stringify(arr)); }
 
-  // Profile-Switchable UI Preferences (10 live book animations, nav sounds, broadsheet, gestures)
+  // Profile-Switchable UI Preferences (10 live book animations, nav sounds, broadsheet, gestures, rail & folio dock)
   function getUiPrefs() {
     var s = safeParse(safeGet('mindlib_ui_prefs'), null);
     if (s && typeof s === 'object') return {
@@ -2453,6 +2614,8 @@
       wmParallax: s.wmParallax !== false,
       bgPreGen: Boolean(s.bgPreGen),
       broadsheet: Boolean(s.broadsheet),
+      railCollapsed: Boolean(s.railCollapsed),
+      folioHidden: Boolean(s.folioHidden),
       bookAnim: s.bookAnim || 'liquid',
       sketchAnim: s.sketchAnim || 'ink',
       sketchPaper: s.sketchPaper || 'default',
@@ -2468,7 +2631,8 @@
     return {
       editorialCovers:true, goalShelves:true, compactTopPill:true, roadmapTracks:false,
       ambientOrbs:true, genrePaper:true, audioReactive:true, selBar:true, wmParallax:true,
-      bgPreGen:false, broadsheet:false, bookAnim:'liquid', sketchAnim:'ink', sketchPaper:'default',
+      bgPreGen:false, broadsheet:false, railCollapsed:false, folioHidden:false,
+      bookAnim:'liquid', sketchAnim:'ink', sketchPaper:'default',
       tabAnim:'spring', launchAnim:'cinematic', voiceToneEq:'studio',
       navSoundPack:'off', navSoundVol:0.22,
       gestDoubleTap:'save', gestLongPress:'peek', gestEdgeTap:'flip'
@@ -2495,6 +2659,12 @@
     document.body.classList.toggle('genre-paper-tex', Boolean(uiPrefs.genrePaper));
     document.body.classList.toggle('audio-reactive-glow', Boolean(uiPrefs.audioReactive));
     document.body.classList.toggle('broadsheet-2col', Boolean(uiPrefs.broadsheet));
+    document.body.classList.toggle('rail-collapsed', Boolean(uiPrefs.railCollapsed));
+    document.body.classList.toggle('pc-folio-hidden', Boolean(uiPrefs.folioHidden));
+    if ($('railCollapseBtn')) {
+      $('railCollapseBtn').textContent = uiPrefs.railCollapsed ? '›' : '‹';
+      $('railCollapseBtn').title = uiPrefs.railCollapsed ? 'Expand sidebar' : 'Collapse sidebar to icons';
+    }
     document.body.setAttribute('data-tabanim', uiPrefs.tabAnim || 'spring');
     if ($('appSplashOverlay')) $('appSplashOverlay').setAttribute('data-launch', uiPrefs.launchAnim || 'cinematic');
     syncBookAnimAttr(uiPrefs.bookAnim || 'liquid');
@@ -2534,6 +2704,8 @@
   // v8.15: Separate book screen origin tracker & Lab KV Cache state
   var bookScreenOrigin = null;
   var kvCacheState = { loading:false, loaded:false, books:[], totalKeys:0, totalBytes:0, truncated:false, lastFetched:0, search:'', depth:'all', provider:'all', sort:'newest' };
+  // v8.16: Reading-first Stacks tab state
+  var stacksState = { search:'', depth:'all', complete:'all', sort:'recent', lastSeenCount:Number(safeGet('mindlib_stacks_seen') || 0) };
   var currentQuotes = [], quotesCount = 10, quotesTagFilter = 'all', quotesShowContext = true, quoteReelIdx = 0;
   var currentCases = [], casesFilterCat = 'all', casesSpoiler = true, casesSort = 'order', casesViewMode = 'timeline';
   var currentMindmap = null, mmLayout = 'radial', mmZoom = 1, pcFsActive = false, pcFsHintTimer = null, pcSplitActive = false, activeSplitTab = 'notes';
@@ -3021,6 +3193,21 @@
     } catch (e) {}
   }
 
+  // --- v8.16: Collapsible PC Left Rail & Toggleable Book Cover Sticker ---
+  function toggleRailCollapsed(force) {
+    var p = getUiPrefs();
+    p.railCollapsed = typeof force === 'boolean' ? force : !p.railCollapsed;
+    saveUiPrefs(p);
+    playNavSound('tap');
+  }
+  function togglePcFolioDock(forceHidden) {
+    var p = getUiPrefs();
+    p.folioHidden = typeof forceHidden === 'boolean' ? forceHidden : !p.folioHidden;
+    saveUiPrefs(p);
+    playNavSound('tap');
+    showToast(p.folioHidden ? 'Cover sticker hidden' : 'Cover sticker shown');
+  }
+
   // --- Tap-to-Peek Pinned Sheet (Fixed: Early Return Prevents Scroll-Sound Bug) ---
   function togglePinPeekSheet(force) {
     var sheet = $('pinPeekSheet'); if (!sheet) return;
@@ -3057,12 +3244,13 @@
         labInHub: labInHub,
         profileSubTab: activeProfileSubTab,
         scrollY: window.scrollY || 0,
-        label: originLabel || (activeMainTab === 'genres' ? 'Genres' : (activeMainTab === 'lab' ? (LAB_TOOL_LABELS[activeLabTab] || 'Lab') : (activeMainTab === 'profile' ? 'Profile' : 'Discover')))
+        label: originLabel || (activeMainTab === 'genres' ? 'Genres' : (activeMainTab === 'stacks' ? 'Stacks' : (activeMainTab === 'lab' ? (LAB_TOOL_LABELS[activeLabTab] || 'Lab') : (activeMainTab === 'profile' ? 'Profile' : 'Discover'))))
       };
     }
     var lblEl = $('bookScreenOriginLabel');
     if (lblEl) lblEl.textContent = 'From ' + ((bookScreenOrigin && bookScreenOrigin.label) || originLabel || 'Menu');
     document.body.classList.add('book-reader-open');
+    document.body.classList.add('has-open-book');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
   function closeBookScreen() {
@@ -3072,6 +3260,7 @@
     togglePinPeekSheet(false);
     if (pcFsActive) togglePcFullscreen(false);
     document.body.classList.remove('book-reader-open');
+    document.body.classList.remove('has-open-book');
     if ($('deckSection')) $('deckSection').style.display = 'none';
     var orig = bookScreenOrigin;
     bookScreenOrigin = null;
@@ -3355,7 +3544,7 @@
   function toggleZenMode(force) { var on = typeof force === 'boolean' ? force : !document.body.classList.contains('zen-mode'); document.body.classList.toggle('zen-mode', on); playNavSound(on ? 'modalOpen' : 'modalClose'); if (on) showToast('Zen Focus Mode ON (Esc or Z to exit)'); }
   function switchMainTab(tab, slideDir) {
     haptic(); playNavSound('tab'); togglePinPeekSheet(false); if (pcFsActive) togglePcFullscreen(false);
-    var target = (tab === 'genres' || tab === 'profile' || tab === 'lab') ? tab : 'discover';
+    var target = (tab === 'genres' || tab === 'stacks' || tab === 'profile' || tab === 'lab') ? tab : 'discover';
     if (target === 'discover' && deckInTrack) unmountDeckFromTrack();
     if (target !== 'discover') document.body.classList.remove('book-reader-open');
     var prevIdx = MAIN_TAB_ORDER.indexOf(activeMainTab), nextIdx = MAIN_TAB_ORDER.indexOf(target);
@@ -3363,14 +3552,15 @@
     activeMainTab = target; safeSet('mindlib_last_tab', target);
     document.body.classList.remove('zen-mode', 'chrome-hidden');
     document.querySelectorAll('.js-nav-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === target); });
-    ['discover', 'genres', 'lab', 'profile'].forEach(function (id) {
+    ['discover', 'genres', 'stacks', 'lab', 'profile'].forEach(function (id) {
       var p = $(id + 'View'); if (!p) return;
       p.classList.remove('slide-left', 'slide-right', 'tab-anim-drag'); p.style.transform = '';
       var isActive = id === target; p.classList.toggle('active', isActive);
       if (isActive && dir && !reducedFx) { void p.offsetWidth; p.classList.add(dir === 'right' ? 'slide-right' : 'slide-left'); }
     });
-    if ($('todayBanner')) $('todayBanner').style.display = (target === 'profile' || target === 'lab') ? 'none' : 'flex';
+    if ($('todayBanner')) $('todayBanner').style.display = (target === 'profile' || target === 'lab' || target === 'stacks') ? 'none' : 'flex';
     if (target === 'genres') { applyGenreTheme(currentGenre); if (!genreBooks.length && !genreLoading && typeof loadGenreInitial === 'function') loadGenreInitial(currentGenre, currentGenreSort, false); }
+    else if (target === 'stacks') { clearAccentOverrides(); if (typeof renderStacksView === 'function') renderStacksView(false); }
     else if (target === 'profile') { clearAccentOverrides(); if (typeof refreshProfileView === 'function') refreshProfileView(); }
     else if (target === 'lab') { clearAccentOverrides(); if (typeof syncLabHubUI === 'function') syncLabHubUI(); }
     else { clearAccentOverrides(); applyMoodTheme(currentMood); if (typeof renderTodayFeed === 'function') renderTodayFeed(); if (typeof renderGoalShelves === 'function') renderGoalShelves(); requestAnimationFrame(function () { moveGlider('dashTabsBar', 'dashGlider'); }); }
@@ -3935,7 +4125,7 @@
   function syncMediaSession(title, artist) {
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: title || 'MindLib', artist: artist || 'SUAESTHETIC', album: 'MindLib v8.14' });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: title || 'MindLib', artist: artist || 'SUAESTHETIC', album: 'MindLib v8.16' });
       navigator.mediaSession.playbackState = ttsState === 'playing' ? 'playing' : 'paused';
       navigator.mediaSession.setActionHandler('play', function () { togglePlayPauseUnified(true); });
       navigator.mediaSession.setActionHandler('pause', function () { togglePlayPauseUnified(false); });
@@ -5145,7 +5335,188 @@
   async function loadAll200Books() { if (genreAutoLoading) { genreAutoLoading = false; renderGenreBooks(false); return; } if (genreBooks.length >= 200) return; haptic(); genreAutoLoading = true; renderGenreBooks(false); var startId = genreLoadRunId; while (genreAutoLoading && startId === genreLoadRunId && genreBooks.length < 200 && genreOffset < 200) { var more = await loadNext20Books(); if (!more) break; await sleep(1050); } if (startId === genreLoadRunId) { genreAutoLoading = false; renderGenreBooks(false); } }
 
   // ===== END OF PART 7 OF 9 (Reply "Part 8" to continue) =====
-  // --- Tab 3: Complete Lab Tools (v8.15: KV Cache Tab + All 13 Tools) ---
+  // --- Tab 3: Reading-First Stacks Shelf (v8.16) + Complete Lab Tools ---
+  function formatStacksAge(ts) {
+    var n = Number(ts) || 0;
+    if (!n) return 'Recently cached';
+    var diffMin = Math.floor((Date.now() - n) / 60000);
+    if (diffMin < 1) return 'Just now';
+    if (diffMin < 60) return diffMin + 'm ago';
+    var diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return diffHr + 'h ago';
+    var diffD = Math.floor(diffHr / 24);
+    if (diffD < 30) return diffD + 'd ago';
+    return new Date(n).toLocaleDateString(undefined, { month:'short', day:'numeric' });
+  }
+  function normalizeStacksDepthKey(rawKey) {
+    var k = String(rawKey || '').toLowerCase();
+    if (/exhaustive|chapter|summary|monograph/.test(k)) return 'exhaustive';
+    if (/blueprint/.test(k)) return 'blueprint';
+    if (/cheat/.test(k)) return 'cheatsheet';
+    if (/case|story|stories/.test(k)) return 'cases';
+    if (/quote/.test(k)) return 'quotes';
+    if (/mindmap|map/.test(k)) return 'mindmap';
+    return 'spark';
+  }
+  function stacksDepthLabel(depthKey) {
+    return {
+      spark:'Spark', blueprint:'Blueprint', exhaustive:'Exhaustive',
+      cheatsheet:'Cheat Sheet', cases:'Cases', quotes:'Quotes', mindmap:'Mindmap'
+    }[depthKey] || 'Spark';
+  }
+  function stacksDepthBucket(depthKey) {
+    if (depthKey === 'exhaustive') return 'deep';
+    if (depthKey === 'cases' || depthKey === 'quotes') return 'stories';
+    if (depthKey === 'mindmap') return 'visuals';
+    return 'quick';
+  }
+  function estimateStacksDepthPct(depthKey, entryCount, bookObj) {
+    var cnt = Math.max(1, Number(entryCount) || 1);
+    if (bookObj && depthKey === 'exhaustive') {
+      var sc = getSummaryCache(bookObj);
+      if (sc && Array.isArray(sc.chapters) && sc.chapters.length) {
+        var done = sc.chapters.filter(function (c) { return Boolean(c && c.content); }).length;
+        return { pct: Math.round((done / sc.chapters.length) * 100), meta: done + '/' + sc.chapters.length + ' ch' };
+      }
+    }
+    if (depthKey === 'blueprint') return { pct: cnt >= 2 ? 100 : 50, meta: cnt >= 2 ? 'Full' : 'Part 1' };
+    if (depthKey === 'exhaustive') return { pct: cnt >= 4 ? 100 : Math.min(90, cnt * 25), meta: cnt + ' sec' };
+    if (depthKey === 'spark' || depthKey === 'cheatsheet' || depthKey === 'mindmap' || depthKey === 'cases' || depthKey === 'quotes') {
+      return { pct: 100, meta: 'Ready' };
+    }
+    return { pct: 100, meta: 'Ready' };
+  }
+  function updateStacksNewDot(totalCount) {
+    var dotBtn = $('bnavStacksBtn'), sideCnt = $('sideStacksCount');
+    if (sideCnt) sideCnt.textContent = kvCacheState.loaded ? String(totalCount) : '—';
+    if (dotBtn) dotBtn.classList.toggle('has-new', totalCount > (stacksState.lastSeenCount || 0));
+  }
+  function buildMergedStacksBooks() {
+    var map = {}, p = getProfile();
+    function ensureRec(title, author, genreId, ts) {
+      var cleanT = String(title || '').trim();
+      if (!cleanT || /^(general|legacy)\s*\/\s*unlabeled$/i.test(cleanT)) return null;
+      var k = slugKey(cleanT);
+      if (!map[k]) map[k] = { title:cleanT, author:author || 'Non-Fiction', genreId:genreId || '', firstTs:Number(ts)||0, lastTs:Number(ts)||0, depths:{} };
+      var rec = map[k];
+      if (!rec.author || rec.author === 'Non-Fiction') { if (author) rec.author = author; }
+      if (!rec.genreId && genreId) rec.genreId = genreId;
+      if (ts && (!rec.firstTs || ts < rec.firstTs)) rec.firstTs = Number(ts);
+      if (ts && ts > rec.lastTs) rec.lastTs = Number(ts);
+      return rec;
+    }
+    (kvCacheState.books || []).forEach(function (bk) {
+      var rec = ensureRec(bk.title, bk.author || '', '', bk.lastTs || bk.firstTs || 0);
+      if (!rec) return;
+      Object.keys(bk.depths || {}).forEach(function (dk) {
+        var norm = normalizeStacksDepthKey(dk);
+        var info = estimateStacksDepthPct(norm, bk.depths[dk], rec);
+        if (!rec.depths[norm] || info.pct >= rec.depths[norm].pct) rec.depths[norm] = info;
+      });
+    });
+    (p.history || []).forEach(function (h) {
+      var rec = ensureRec(h.title, h.author || '', h.genreId || '', h.updatedAt || 0);
+      if (!rec) return;
+      var d = ensureDiscoverEntryDepths(h);
+      if (d.spark.length && !rec.depths.spark) rec.depths.spark = { pct:100, meta:'Ready' };
+      if (d.blueprint.length && !rec.depths.blueprint) {
+        var bpLen = (d.blueprint[d.blueprint.length - 1].cards || []).length;
+        rec.depths.blueprint = { pct: bpLen >= 8 ? 100 : 50, meta: bpLen >= 8 ? 'Full' : 'Part 1' };
+      }
+      if (hasCachedSummary(h)) rec.depths.exhaustive = estimateStacksDepthPct('exhaustive', 4, h);
+      if (hasCachedCases(h) && !rec.depths.cases) rec.depths.cases = { pct:100, meta:'Ready' };
+      if (hasCachedQuotes(h) && !rec.depths.quotes) rec.depths.quotes = { pct:100, meta:'Ready' };
+      if (hasCachedCheat(h) && !rec.depths.cheatsheet) rec.depths.cheatsheet = { pct:100, meta:'Ready' };
+      if (hasCachedMindmap(h) && !rec.depths.mindmap) rec.depths.mindmap = { pct:100, meta:'Ready' };
+    });
+    return Object.keys(map).map(function (k) {
+      var r = map[k], dKeys = Object.keys(r.depths);
+      var avgPct = dKeys.length ? Math.round(dKeys.reduce(function (a, dk) { return a + r.depths[dk].pct; }, 0) / dKeys.length) : 100;
+      r.depthKeys = dKeys;
+      r.readyPct = avgPct;
+      r.isComplete = dKeys.length > 0 && dKeys.every(function (dk) { return r.depths[dk].pct >= 100; });
+      return r;
+    });
+  }
+  function renderStacksGrid() {
+    var grid = $('stacksGrid'); if (!grid) return;
+    var all = buildMergedStacksBooks();
+    updateStacksNewDot(all.length);
+    var q = String(stacksState.search || '').trim().toLowerCase();
+    var df = stacksState.depth || 'all', cf = stacksState.complete || 'all', sort = stacksState.sort || 'recent';
+    var rows = all.filter(function (bk) {
+      if (q && (bk.title + ' ' + (bk.author || '')).toLowerCase().indexOf(q) === -1) return false;
+      if (df !== 'all' && !bk.depthKeys.some(function (dk) { return stacksDepthBucket(dk) === df; })) return false;
+      if (cf === 'complete' && !bk.isComplete) return false;
+      if (cf === 'partial' && bk.isComplete) return false;
+      return true;
+    });
+    rows.sort(function (a, b) {
+      if (sort === 'ready') return (b.readyPct - a.readyPct) || (b.lastTs - a.lastTs);
+      if (sort === 'longest') return (b.depthKeys.length - a.depthKeys.length) || ((b.depths.exhaustive ? 1 : 0) - (a.depths.exhaustive ? 1 : 0));
+      if (sort === 'az') return a.title.localeCompare(b.title);
+      return (b.lastTs || 0) - (a.lastTs || 0);
+    });
+    if ($('stacksSummarySub')) {
+      $('stacksSummarySub').textContent = all.length + ' instant-ready book' + (all.length === 1 ? '' : 's') + (kvCacheState.lastFetched ? (' • Synced ' + formatStacksAge(kvCacheState.lastFetched)) : ' • Tap Sync for shared shelf');
+    }
+    if ($('stacksStatus')) {
+      $('stacksStatus').textContent = kvCacheState.loading ? 'Syncing your shelf...' : ('Showing ' + rows.length + ' of ' + all.length + ' books');
+    }
+    if (!rows.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-state-title">' + (kvCacheState.loading ? 'Syncing Stacks...' : 'No books match this filter') + '</div><div class="empty-state-sub">Open a book or tap Sync to load instant-ready summaries.</div></div>';
+      return;
+    }
+    var orderPref = ['exhaustive', 'spark', 'blueprint', 'cases', 'quotes', 'cheatsheet', 'mindmap'];
+    grid.innerHTML = rows.map(function (bk) {
+      var sortedDepths = bk.depthKeys.slice().sort(function (x, y) { return orderPref.indexOf(x) - orderPref.indexOf(y); });
+      var primaryDepth = sortedDepths[0] || 'spark';
+      var gObj = bk.genreId ? getGenreById(bk.genreId) : null;
+      var coverSvg = buildProceduralCoverSvg(bk.title, bk.author, gObj ? gObj.accent : getThemeObj(currentThemeId).accent, bk.genreId || 'self-help');
+      var depthBtns = sortedDepths.map(function (dk) {
+        var inf = bk.depths[dk];
+        return '<button type="button" class="stacks-depth-btn' + (inf.pct >= 100 ? ' is-full' : '') + '" data-stopen-t="' + escapeAttr(bk.title) + '" data-stopen-a="' + escapeAttr(bk.author || '') + '" data-stopen-g="' + escapeAttr(bk.genreId || '') + '" data-stopen-d="' + escapeAttr(dk) + '">' +
+          '<span>' + escapeHtml(stacksDepthLabel(dk)) + '</span>' +
+          '<span style="color:var(--muted);font-weight:700;">' + inf.pct + '%</span>' +
+          '<span class="stacks-depth-mini-bar"><span style="width:' + Math.max(8, inf.pct) + '%;"></span></span>' +
+        '</button>';
+      }).join('');
+      return '<article class="stacks-card stagger-item">' +
+        '<div class="stacks-cover" data-stopen-t="' + escapeAttr(bk.title) + '" data-stopen-a="' + escapeAttr(bk.author || '') + '" data-stopen-g="' + escapeAttr(bk.genreId || '') + '" data-stopen-d="' + escapeAttr(primaryDepth) + '">' + coverSvg + '</div>' +
+        '<div class="stacks-body">' +
+          '<div class="stacks-top-row">' +
+            '<div class="stacks-book-title" data-stopen-t="' + escapeAttr(bk.title) + '" data-stopen-a="' + escapeAttr(bk.author || '') + '" data-stopen-g="' + escapeAttr(bk.genreId || '') + '" data-stopen-d="' + escapeAttr(primaryDepth) + '">' + escapeHtml(bk.title) + '</div>' +
+            '<span class="stacks-ready-pill' + (bk.readyPct < 100 ? ' partial' : '') + '">' + bk.readyPct + '% ready</span>' +
+          '</div>' +
+          '<div class="stacks-book-meta"><span>' + escapeHtml(bk.author || 'Non-Fiction') + '</span><span>•</span><span>' + escapeHtml(formatStacksAge(bk.lastTs)) + '</span></div>' +
+          '<div class="stacks-ready-bar"><div class="stacks-ready-fill" style="width:' + Math.max(8, bk.readyPct) + '%;"></div></div>' +
+          '<div class="stacks-depth-row">' + depthBtns + '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+  async function renderStacksView(forceRefresh) {
+    renderStacksGrid();
+    if (!kvCacheState.loaded || forceRefresh) {
+      await fetchKvCacheBooks(Boolean(forceRefresh));
+      renderStacksGrid();
+    }
+    var total = buildMergedStacksBooks().length;
+    stacksState.lastSeenCount = total;
+    safeSet('mindlib_stacks_seen', String(total));
+    updateStacksNewDot(total);
+  }
+  function openStackBookDepth(title, author, genreId, depth) {
+    if (!title) return;
+    var orig = { tab:'stacks', labTool:activeLabTab, labInHub:labInHub, profileSubTab:activeProfileSubTab, scrollY:window.scrollY || 0, label:'Stacks' };
+    if (deckInTrack) unmountDeckFromTrack();
+    switchMainTab('discover');
+    currentBook = { key:'', title:title, author:author || 'Unknown', sourceUrl:'', genreId:genreId || '' };
+    openBookScreen('Stacks', orig);
+    switchDiscoverDepth(depth || 'spark', false);
+  }
+
+  // --- Lab KV Cache Tab (Admin / Diagnostics View) ---
   function formatKvBytes(b) {
     var n = Number(b) || 0;
     if (n < 1024) return n + ' B';
@@ -5247,11 +5618,13 @@
       kvCacheState.loaded = true;
       kvCacheState.lastFetched = Date.now();
       populateKvProviderFilter(kvCacheState.books);
+      updateStacksNewDot(buildMergedStacksBooks().length);
     } catch (e) {
       if ($('kvCacheStatus')) $('kvCacheStatus').textContent = 'Could not load KV cache: ' + ((e && e.message) || 'network error');
     } finally {
       kvCacheState.loading = false;
       renderKvCacheList();
+      if (activeMainTab === 'stacks') renderStacksGrid();
     }
   }
   function renderKvCacheLab(forceRefresh) { fetchKvCacheBooks(Boolean(forceRefresh)); }
@@ -5302,6 +5675,21 @@
     if (ttl) ttl.textContent = LAB_TOOL_LABELS[activeLabTab] || 'Lab Tool';
     document.querySelectorAll('#labView .lab-panel').forEach(function (p) { p.classList.toggle('active', !labInHub && p.id === 'lab_' + activeLabTab); });
     updateDueCountsUI(); if (!labInHub) renderLabTab(activeLabTab);
+  }
+  function filterLabHubTools(query) {
+    var q = String(query || '').trim().toLowerCase();
+    document.querySelectorAll('#labHubView .lab-bucket-section').forEach(function (sec) {
+      var vis = 0;
+      sec.querySelectorAll('.lab-tile').forEach(function (tile) {
+        var hay = ((tile.textContent || '') + ' ' + (tile.getAttribute('data-lkw') || '')).toLowerCase();
+        var match = !q || hay.indexOf(q) !== -1;
+        tile.classList.toggle('is-filtered-out', !match);
+        if (match) vis++;
+      });
+      sec.classList.toggle('is-empty', vis === 0);
+      var cnt = sec.querySelector('.lab-bucket-count');
+      if (cnt) cnt.textContent = vis + (vis === 1 ? ' tool' : ' tools');
+    });
   }
   function openLabTool(sub) { haptic(10); playNavSound('tap'); if (deckInTrack && sub !== 'tracks') unmountDeckFromTrack(); activeLabTab = sub || 'reviews'; labInHub = false; safeSet('mindlib_last_lab_tool', activeLabTab); syncLabHubUI(); window.scrollTo({ top:0, behavior:'smooth' }); }
   function backToLabHub() { haptic(10); playNavSound('modalClose'); if (deckInTrack) unmountDeckFromTrack(); labInHub = true; syncLabHubUI(); window.scrollTo({ top:0, behavior:'smooth' }); }
@@ -5643,7 +6031,7 @@
   function openTour() { tourSlideIdx = 0; renderTourSlide(); playNavSound('modalOpen'); $('tourModal').style.display = 'flex'; }
   function renderManualContent(q) { var term = String(q||'').trim().toLowerCase(), hits = MANUAL_SECTIONS.filter(function (s) { return !term || s.title.toLowerCase().indexOf(term) !== -1 || s.body.toLowerCase().indexOf(term) !== -1; }); $('manualContentList').innerHTML = hits.length ? hits.map(function (s) { return '<div class="manual-sec"><h5>'+escapeHtml(s.title)+'</h5><p style="white-space:pre-line;">'+escapeHtml(s.body)+'</p></div>'; }).join('') : '<div style="color:var(--muted);padding:12px;">No manual sections match.</div>'; }
   function openManual() { $('manualSearchInput').value = ''; renderManualContent(''); playNavSound('modalOpen'); $('manualModal').style.display = 'flex'; }
-  function buildCommandItems(query) { var q = String(query||'').trim().toLowerCase(), items = [{ label:'? Open User Manual', tag:'Help', act:openManual }, { label:'Discover Home', tag:'Tab', act:function(){switchMainTab('discover');} }, { label:'📰 Sunday Reader Issue', tag:'Digest', act:openSundayReader }, { label:'🎧 Open Listening Focus', tag:'Audio', act:openListenFocus }, { label:'🧩 Lab Bento Hub', tag:'Lab', act:function(){switchMainTab('lab');backToLabHub();} }, { label:'🗄 Lab — KV Cache Books', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('kvcache');} }, { label:'🔄 Reverse MindLib', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('knowledge');} }, { label:'🔮 Multi-Book Pre-Mortem', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('premortem');} }, { label:'📝 Sunday Retrieval Exam', tag:'Quiz', act:function(){switchMainTab('lab');openLabTool('drill');startSpeedDrill(10);} }, { label:'30 Genres', tag:'Tab', act:function(){switchMainTab('genres');} }, { label:'Lab — 200 Guided Tracks', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('tracks');} }, { label:'Lab — Memory Checks', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('reviews');} }, { label:'Lab — 60s Drill', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('drill');} }, { label:'Lab — Compare Matrix', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('compare');} }, { label:'Lab — Book vs. Book', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('debate');} }, { label:'Lab — 3-Author Council', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('council');} }, { label:'Lab — Constellations', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('graph');} }, { label:'Lab — Focus Sprint Timer', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('sprint');} }, { label:'Lab — Playlists', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('playlists');} }, { label:'Lab — Distill & Voice', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('distill');} }, { label:'Wrapped Digest (4-Slide)', tag:'Wrap', act:openWeeklyDigest }, { label:'Export Quotes EPUB', tag:'EPUB', act:exportQuoteBookEpub }, { label:'Profile, Themes & Animations', tag:'Tab', act:function(){switchMainTab('profile');} }]; getProfile().history.slice(0,12).forEach(function (h, hi) { items.push({ label:h.title, tag:'History', act:function(){openHistoryBook(hi, h.lastDepth||'spark');} }); }); GENRES.forEach(function (g) { items.push({ label:g.icon+' '+g.name, tag:'Genre', act:function(){switchMainTab('genres');loadGenreInitial(g,currentGenreSort,false);} }); }); return items.filter(function (it) { return !q || it.label.toLowerCase().indexOf(q) !== -1 || it.tag.toLowerCase().indexOf(q) !== -1; }).slice(0, 24); }
+  function buildCommandItems(query) { var q = String(query||'').trim().toLowerCase(), items = [{ label:'? Open User Manual', tag:'Help', act:openManual }, { label:'Discover Home', tag:'Tab', act:function(){switchMainTab('discover');} }, { label:'📚 Stacks (Ready-to-Read Shelf)', tag:'Tab', act:function(){switchMainTab('stacks');} }, { label:'📰 Sunday Reader Issue', tag:'Digest', act:openSundayReader }, { label:'🎧 Open Listening Focus', tag:'Audio', act:openListenFocus }, { label:'🧩 Lab Bento Hub', tag:'Lab', act:function(){switchMainTab('lab');backToLabHub();} }, { label:'🗄 Lab — KV Cache Books', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('kvcache');} }, { label:'🔄 Reverse MindLib', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('knowledge');} }, { label:'🔮 Multi-Book Pre-Mortem', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('premortem');} }, { label:'📝 Sunday Retrieval Exam', tag:'Quiz', act:function(){switchMainTab('lab');openLabTool('drill');startSpeedDrill(10);} }, { label:'30 Genres', tag:'Tab', act:function(){switchMainTab('genres');} }, { label:'Lab — 200 Guided Tracks', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('tracks');} }, { label:'Lab — Memory Checks', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('reviews');} }, { label:'Lab — 60s Drill', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('drill');} }, { label:'Lab — Compare Matrix', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('compare');} }, { label:'Lab — Book vs. Book', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('debate');} }, { label:'Lab — 3-Author Council', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('council');} }, { label:'Lab — Constellations', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('graph');} }, { label:'Lab — Focus Sprint Timer', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('sprint');} }, { label:'Lab — Playlists', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('playlists');} }, { label:'Lab — Distill & Voice', tag:'Lab', act:function(){switchMainTab('lab');openLabTool('distill');} }, { label:'Wrapped Digest (4-Slide)', tag:'Wrap', act:openWeeklyDigest }, { label:'Export Quotes EPUB', tag:'EPUB', act:exportQuoteBookEpub }, { label:'Profile, Themes & Animations', tag:'Tab', act:function(){switchMainTab('profile');} }]; getProfile().history.slice(0,12).forEach(function (h, hi) { items.push({ label:h.title, tag:'History', act:function(){openHistoryBook(hi, h.lastDepth||'spark');} }); }); GENRES.forEach(function (g) { items.push({ label:g.icon+' '+g.name, tag:'Genre', act:function(){switchMainTab('genres');loadGenreInitial(g,currentGenreSort,false);} }); }); return items.filter(function (it) { return !q || it.label.toLowerCase().indexOf(q) !== -1 || it.tag.toLowerCase().indexOf(q) !== -1; }).slice(0, 24); }
   function renderCommandResults() { var box = $('cmdResultsList'), items = buildCommandItems($('cmdSearchInput').value); box.innerHTML = items.map(function (it, i) { return '<button type="button" class="cmd-item" data-cmdi="'+i+'"><span>'+escapeHtml(it.label)+'</span><span class="cmd-tag">'+escapeHtml(it.tag)+'</span></button>'; }).join(''); box._items = items; }
   function openCommandPalette() { $('cmdSearchInput').value = ''; renderCommandResults(); playNavSound('modalOpen'); $('cmdModal').style.display = 'flex'; setTimeout(function () { try { $('cmdSearchInput').focus(); } catch (e) {} }, 60); }
 
@@ -5684,7 +6072,7 @@
 
   // ===== END OF PART 8 OF 9 (Reply "Part 9" to finish through </html>) =====
   // --- GLOBAL EVENT LISTENERS ---
-  document.addEventListener('pointerdown', function (e) { if (reducedFx) return; var target = e.target.closest('button, .mood-card, .wave-chip, .depth-action-btn, .bnav-btn, .side-nav-btn, .sheet-action-btn, .case-filter-chip, .pal-swatch, .theme-swatch-card, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn, .goal-book-card, .sk-anim-chip, .sk-paper-chip, .pf-switch-tile, .sel-act-btn, .pc-fs-mode-chip, .pf-subtab-btn, .split-tab-btn'); if (!target || target.disabled) return; var rect = target.getBoundingClientRect(); if (rect.width < 12 || rect.height < 12) return; var size = Math.max(rect.width, rect.height) * 0.8, rip = document.createElement('span'); rip.className = 'ripple-ink'; rip.style.width = size + 'px'; rip.style.height = size + 'px'; rip.style.left = (e.clientX - rect.left - size / 2) + 'px'; rip.style.top = (e.clientY - rect.top - size / 2) + 'px'; target.appendChild(rip); setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580); }, { passive:true });
+  document.addEventListener('pointerdown', function (e) { if (reducedFx) return; var target = e.target.closest('button, .mood-card, .wave-chip, .depth-action-btn, .bnav-btn, .side-nav-btn, .sheet-action-btn, .case-filter-chip, .pal-swatch, .theme-swatch-card, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn, .goal-book-card, .sk-anim-chip, .sk-paper-chip, .pf-switch-tile, .sel-act-btn, .pc-fs-mode-chip, .pf-subtab-btn, .split-tab-btn, .stacks-chip, .stacks-depth-btn'); if (!target || target.disabled) return; var rect = target.getBoundingClientRect(); if (rect.width < 12 || rect.height < 12) return; var size = Math.max(rect.width, rect.height) * 0.8, rip = document.createElement('span'); rip.className = 'ripple-ink'; rip.style.width = size + 'px'; rip.style.height = size + 'px'; rip.style.left = (e.clientX - rect.left - size / 2) + 'px'; rip.style.top = (e.clientY - rect.top - size / 2) + 'px'; target.appendChild(rip); setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580); }, { passive:true });
   document.addEventListener('click', function (e) {
     var peek = $('pinPeekSheet');
     if (peek && peek.classList.contains('show') && !e.target.closest('#pinPeekSheet, #stickyChapBar')) togglePinPeekSheet(false);
@@ -5695,6 +6083,33 @@
     var dwBtn = e.target.closest('.js-dwell-btn'); if (dwBtn) { setDwellMode(dwBtn.getAttribute('data-dwell')); return; }
     var labOpen = e.target.closest('[data-labopen]'); if (labOpen) { if ($('labSwitchModal')) $('labSwitchModal').style.display = 'none'; openLabTool(labOpen.getAttribute('data-labopen')); return; }
     var pfBtn = e.target.closest('[data-palf]'); if (pfBtn) { exportPrefsState.palFilter = pfBtn.getAttribute('data-palf'); playNavSound('tap'); renderExportPaletteGrids(); return; }
+  });
+
+  // --- v8.16: Collapsible PC Left Rail, Toggleable Book Cover Sticker, Stacks Tab & Lab Search ---
+  if ($('railCollapseBtn')) $('railCollapseBtn').addEventListener('click', function () { toggleRailCollapsed(); });
+  if ($('folioHideBtn')) $('folioHideBtn').addEventListener('click', function () { togglePcFolioDock(true); });
+  if ($('pcFolioRestoreChip')) $('pcFolioRestoreChip').addEventListener('click', function () { togglePcFolioDock(false); });
+  if ($('labToolSearchInput')) $('labToolSearchInput').addEventListener('input', function () { filterLabHubTools($('labToolSearchInput').value); });
+
+  if ($('stacksRefreshBtn')) $('stacksRefreshBtn').addEventListener('click', function () { playNavSound('tap'); renderStacksView(true); });
+  if ($('stacksSearchInput')) $('stacksSearchInput').addEventListener('input', function () { stacksState.search = $('stacksSearchInput').value; renderStacksGrid(); });
+  if ($('stacksDepthPills')) $('stacksDepthPills').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-stdepth]'); if (!b) return;
+    playNavSound('tap');
+    stacksState.depth = b.getAttribute('data-stdepth') || 'all';
+    document.querySelectorAll('#stacksDepthPills .stacks-chip').forEach(function (x) { x.classList.toggle('active', x === b); });
+    renderStacksGrid();
+  });
+  if ($('stacksCompleteFilter')) $('stacksCompleteFilter').addEventListener('change', function () { stacksState.complete = $('stacksCompleteFilter').value || 'all'; renderStacksGrid(); });
+  if ($('stacksSortSelect')) $('stacksSortSelect').addEventListener('change', function () { stacksState.sort = $('stacksSortSelect').value || 'recent'; renderStacksGrid(); });
+  if ($('stacksGrid')) $('stacksGrid').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-stopen-t]'); if (!t) return;
+    openStackBookDepth(
+      t.getAttribute('data-stopen-t'),
+      t.getAttribute('data-stopen-a') || '',
+      t.getAttribute('data-stopen-g') || '',
+      t.getAttribute('data-stopen-d') || 'spark'
+    );
   });
 
   // --- v8.15: Separate Book Screen Back Button & Lab KV Cache Controls ---
@@ -5862,7 +6277,7 @@
   (function setupMainTabSwipe() {
     var root = $('mainSwipeRoot'), edgeL = $('tabEdgeLeft'), edgeR = $('tabEdgeRight'), ptrPill = $('ptrPill'); if (!root) return;
     var sx = 0, sy = 0, tracking = false, lockedHoriz = false, ptrStartY = 0, ptrActive = false;
-    var SKIP_SEL = 'input,textarea,select,.card-stage,.insight-card,.situation-strip,.toc-strip,.lens-strip,.spine-shelf,.constellation-box,.mm-canvas-box,.cmp-table-wrap,.case-filter-row,.sketchbook-grid,.srs-swipe-card,.exp-swipe-row,.read-next-dock,.lab-pinned-row,.kc-filter-row,.goal-shelf-row,.sk-anim-bar,.sk-paper-bar,.era-timeline,.depth-regen-bar,.pp-depths,.anchor-cue-row,.chapter-rail';
+    var SKIP_SEL = 'input,textarea,select,.card-stage,.insight-card,.situation-strip,.toc-strip,.lens-strip,.spine-shelf,.constellation-box,.mm-canvas-box,.cmp-table-wrap,.case-filter-row,.sketchbook-grid,.srs-swipe-card,.exp-swipe-row,.read-next-dock,.lab-pinned-row,.kc-filter-row,.goal-shelf-row,.sk-anim-bar,.sk-paper-bar,.era-timeline,.depth-regen-bar,.pp-depths,.anchor-cue-row,.chapter-rail,.stacks-chip-row';
     root.addEventListener('touchstart', function (e) { if (e.touches.length !== 1 || document.body.classList.contains('zen-mode') || document.body.classList.contains('book-reader-open')) { tracking = false; ptrActive = false; return; } if (window.scrollY <= 4 && activeMainTab === 'discover' && !e.target.closest('button,input,textarea,.card-stage')) { ptrStartY = e.touches[0].clientY; ptrActive = true; } else ptrActive = false; if (e.target.closest(SKIP_SEL)) { tracking = false; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true; lockedHoriz = false; }, { passive:true });
     root.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (!t) return; if (ptrActive && ptrPill) { var dyPtr = t.clientY - ptrStartY; if (dyPtr > 38 && window.scrollY <= 4) { ptrPill.classList.add('show'); ptrPill.style.top = Math.min(28, Math.round(dyPtr * 0.25) - 6) + 'px'; if ($('ptrText')) $('ptrText').textContent = dyPtr > 95 ? 'Release to shuffle picks' : 'Pull to shuffle'; } } if (!tracking || reducedFx) return; var dx = t.clientX - sx, dy = t.clientY - sy; if (!lockedHoriz) { if (Math.abs(dy) > Math.abs(dx) * 1.1 && Math.abs(dx) < 16) { tracking = false; return; } if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.3) lockedHoriz = true; else return; } var panel = $(activeMainTab + 'View'); if (!panel) return; var idx = MAIN_TAB_ORDER.indexOf(activeMainTab), atStart = dx > 0 && idx === 0, atEnd = dx < 0 && idx === MAIN_TAB_ORDER.length - 1, damp = (atStart || atEnd) ? 0.14 : 0.32; panel.classList.add('tab-anim-drag'); panel.style.transform = 'translateX(' + (dx * damp).toFixed(1) + 'px)'; if (edgeL) edgeL.classList.toggle('show', dx > 42 && !atStart); if (edgeR) edgeR.classList.toggle('show', dx < -42 && !atEnd); }, { passive:true });
     root.addEventListener('touchend', function (e) { var t = (e.changedTouches && e.changedTouches[0]), panel = $(activeMainTab + 'View'); if (panel) { panel.classList.remove('tab-anim-drag'); panel.style.transform = ''; } if (edgeL) edgeL.classList.remove('show'); if (edgeR) edgeR.classList.remove('show'); if (ptrActive && ptrPill) { var dyPtr = t ? (t.clientY - ptrStartY) : 0; ptrPill.classList.remove('show'); ptrPill.style.top = '-48px'; ptrActive = false; if (dyPtr > 95 && window.scrollY <= 4 && activeMainTab === 'discover' && !discoverLoading) { tracking = false; loadMoodRandom10(currentMood, true); return; } } if (!tracking || !t) return; tracking = false; lockedHoriz = false; var dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.45) return; var idx = MAIN_TAB_ORDER.indexOf(activeMainTab); if (idx === -1) return; if (dx < 0 && idx < MAIN_TAB_ORDER.length - 1) switchMainTab(MAIN_TAB_ORDER[idx + 1], 'right'); else if (dx > 0 && idx > 0) switchMainTab(MAIN_TAB_ORDER[idx - 1], 'left'); }, { passive:true });
@@ -6276,6 +6691,7 @@
   renderSituationPacks(); renderGenreGrid(''); renderCustomShelvesUI(); populateLabDropdowns();
   syncVoiceUI(); syncTtsTierUI(); setAiProviderBadge('local'); applyMoodTheme(currentMood); updateElevateStatsUI(); renderTodayFeed(); updateQuizHeaderSummary();
   syncLabHubUI();
+  updateStacksNewDot(buildMergedStacksBooks().length);
   if ($('mpSpeedBtn')) $('mpSpeedBtn').textContent = currentSpeed + '×';
   requestAnimationFrame(function () { moveGlider('dashTabsBar', 'dashGlider'); });
   checkDeepLinkOnBoot();
