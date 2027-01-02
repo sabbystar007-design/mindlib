@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MindLib v8.17 — Visual Silent Flow, Stacks Tab, Collapsible Rail, Folio Toggle &amp; Organized Lab</title>
+  <title>MindLib v8.18 — Matrix Gen Animations, Pinned Chapters, Peek QoL &amp; Fixed Stacks %</title>
   <meta name="theme-color" content="#0b101a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -162,7 +162,7 @@
     .sticky-chap-bar-prog { position:absolute; left:0; bottom:0; height:2px; width:0%; background:linear-gradient(90deg,var(--accent-dark),var(--accent)); transition:width 0.12s linear; pointer-events:none; }
     @media (min-width:960px) { .sticky-chap-bar { left:var(--rail-w); padding:5px 24px; } }
     body.zen-mode .sticky-chap-bar { left:12px !important; top:12px !important; right:auto !important; width:auto !important; height:auto !important; padding:4px !important; border-radius:11px !important; border:1px solid var(--accent) !important; }
-    body.zen-mode .sticky-chap-bar .scb-meta, body.zen-mode .sticky-chap-bar .scb-actions, body.zen-mode .sticky-chap-bar-prog { display:none !important; }
+    body.zen-mode .sticky-chap-bar .scb-meta, body.zen-mode .sticky-chap-bar .scb-actions, body.zen-mode .sticky-chap-bar-prog, body.zen-mode .sticky-chap-bar .scb-chap-strip { display:none !important; }
     body.pc-fs-mode .sticky-chap-bar { display:none !important; }
     .pin-peek-sheet { position:fixed; top:56px; left:12px; right:12px; max-width:440px; z-index:88; background:var(--nav-bg); backdrop-filter:blur(18px); border:1.5px solid var(--accent); border-radius:18px; padding:13px; box-shadow:var(--elev-3); display:none; flex-direction:column; gap:10px; animation:fadeInUp 0.18s ease; }
     .pin-peek-sheet.show { display:flex; }
@@ -572,30 +572,12 @@
 
     /* ===== v8.15: SEPARATE BOOK SCREEN, BACK BAR & LAB KV CACHE TAB ===== */
     .book-screen-backbar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--nav-bg);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      position: sticky;
-      top: 8px;
-      z-index: 75;
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--nav-bg); backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong); border-radius: 14px;
+      padding: 8px 12px; margin-bottom: 10px; position: sticky; top: 8px; z-index: 75;
     }
-    .book-screen-origin {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .book-screen-origin { font-size: 0.68rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     body.book-reader-open .book-screen-backbar { display: flex; }
     body.book-reader-open #todayBanner,
     body.book-reader-open #streakQuestBanner,
@@ -609,103 +591,40 @@
     body.book-reader-open #discoverView .search-bar-elevate,
     body.book-reader-open #discoverView #searchStatus,
     body.book-reader-open #discoverView #resultsSection,
-    body.book-reader-open #discoverView .section-label.js-hide-zen {
-      display: none !important;
-    }
-    body.book-reader-open #discoverView #discoverDeckAnchor {
-      display: block !important;
-      margin-top: 0 !important;
-    }
-    .insight-card.no-autofix {
-      touch-action: pan-y;
-      will-change: transform;
-    }
-    .kv-cache-stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-    .kv-stat-box {
-      background: var(--surface-inset);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 6px;
-      text-align: center;
-    }
+    body.book-reader-open #discoverView .section-label.js-hide-zen { display: none !important; }
+    body.book-reader-open #discoverView #discoverDeckAnchor { display: block !important; margin-top: 0 !important; }
+    .insight-card.no-autofix { touch-action: pan-y; will-change: transform; }
+    .kv-cache-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .kv-stat-box { background: var(--surface-inset); border: 1px solid var(--border); border-radius: 12px; padding: 9px 6px; text-align: center; }
     .kv-stat-val { font-family: var(--display-font); font-size: 1.05rem; font-weight: 800; color: var(--accent); }
     .kv-stat-lbl { font-size: 0.57rem; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-top: 2px; }
     .kv-toolbar { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
     .kv-filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .kv-list { display: flex; flex-direction: column; gap: 8px; }
-    .kv-book-row {
-      background: var(--surface-inset);
-      border: 1px solid var(--border-strong);
-      border-left: 3px solid var(--accent);
-      border-radius: 13px;
-      padding: 11px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
+    .kv-book-row { background: var(--surface-inset); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .kv-book-meta { min-width: 0; flex: 1; }
     .kv-book-title { font-family: var(--display-font); font-size: 0.92rem; font-weight: 800; color: var(--text); }
     .kv-book-time { font-size: 0.67rem; color: var(--muted); margin-top: 3px; }
     .kv-pills-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
-    .kv-pill {
-      font-size: 0.58rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      color: var(--accent);
-      text-transform: uppercase;
-    }
+    .kv-pill { font-size: 0.58rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--accent); text-transform: uppercase; }
     .kv-pill.prov { color: var(--success); border-color: rgba(34,197,94,0.35); }
     .kv-pill.size { color: var(--muted); }
 
     /* ===== v8.16: 5TH BOTTOM TAB (STACKS), COLLAPSIBLE RAIL, FOLIO TOGGLE & ORGANIZED LAB ===== */
     .bnav-btn { position:relative; }
-    .bnav-dot {
-      position:absolute; top:5px; right:22%;
-      width:7px; height:7px; border-radius:50%;
-      background:var(--success); border:1.5px solid var(--bg-elevated);
-      display:none;
-    }
+    .bnav-dot { position:absolute; top:5px; right:22%; width:7px; height:7px; border-radius:50%; background:var(--success); border:1.5px solid var(--bg-elevated); display:none; }
     .bnav-btn.has-new .bnav-dot { display:block; }
-
-    /* Stacks Reading-First Shelf */
-    .stacks-header-strip {
-      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
-      background:linear-gradient(135deg, var(--surface) 0%, var(--today-grad-end) 100%);
-      border:1px solid var(--border-strong); border-top:2px solid var(--accent);
-      border-radius:var(--radius-lg); padding:13px 15px; margin-bottom:11px;
-    }
+    .stacks-header-strip { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:linear-gradient(135deg, var(--surface) 0%, var(--today-grad-end) 100%); border:1px solid var(--border-strong); border-top:2px solid var(--accent); border-radius:var(--radius-lg); padding:13px 15px; margin-bottom:11px; }
     .stacks-title { font-family:var(--display-font); font-size:1.18rem; font-weight:800; color:var(--text); }
     .stacks-sub { font-size:0.72rem; color:var(--muted); margin-top:2px; }
-    .stacks-controls {
-      background:var(--surface); border:1px solid var(--border-strong);
-      border-radius:16px; padding:11px 12px; margin-bottom:12px;
-      display:flex; flex-direction:column; gap:8px;
-    }
+    .stacks-controls { background:var(--surface); border:1px solid var(--border-strong); border-radius:16px; padding:11px 12px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px; }
     .stacks-chip-row { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
     .stacks-chip-row::-webkit-scrollbar { display:none; }
-    .stacks-chip {
-      flex-shrink:0; background:var(--surface-inset); border:1px solid var(--border-strong);
-      color:var(--muted); padding:5px 11px; border-radius:999px; font-size:0.68rem; font-weight:700;
-      white-space:nowrap;
-    }
+    .stacks-chip { flex-shrink:0; background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--muted); padding:5px 11px; border-radius:999px; font-size:0.68rem; font-weight:700; white-space:nowrap; }
     .stacks-chip.active { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
     .stacks-grid { display:grid; grid-template-columns:1fr; gap:10px; }
     @media (min-width:720px) { .stacks-grid { grid-template-columns:1fr 1fr; } }
-    .stacks-card {
-      background:var(--surface); border:1px solid var(--border-strong);
-      border-left:3px solid var(--accent); border-radius:16px; padding:12px 13px;
-      display:flex; gap:11px; align-items:flex-start; color:var(--text);
-      transition:border-color 0.2s ease, transform 0.2s var(--spring);
-    }
+    .stacks-card { background:var(--surface); border:1px solid var(--border-strong); border-left:3px solid var(--accent); border-radius:16px; padding:12px 13px; display:flex; gap:11px; align-items:flex-start; color:var(--text); transition:border-color 0.2s ease, transform 0.2s var(--spring); }
     .stacks-card:hover { border-color:var(--accent); transform:translateY(-1px); }
     .stacks-cover { width:50px; height:70px; border-radius:8px; overflow:hidden; flex-shrink:0; cursor:pointer; border:1px solid rgba(255,255,255,0.16); }
     .stacks-cover svg { width:100%; height:100%; display:block; }
@@ -713,55 +632,24 @@
     .stacks-top-row { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
     .stacks-book-title { font-family:var(--display-font); font-size:0.94rem; font-weight:800; color:var(--text); line-height:1.25; cursor:pointer; }
     .stacks-book-meta { font-size:0.67rem; color:var(--muted); display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-    .stacks-ready-pill {
-      flex-shrink:0; font-size:0.6rem; font-weight:800; padding:2px 7px; border-radius:999px;
-      background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.38); color:var(--success);
-      font-variant-numeric:tabular-nums;
-    }
+    .stacks-ready-pill { flex-shrink:0; font-size:0.6rem; font-weight:800; padding:2px 7px; border-radius:999px; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.38); color:var(--success); font-variant-numeric:tabular-nums; }
     .stacks-ready-pill.partial { background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.4); color:var(--warn); }
     .stacks-ready-bar { width:100%; height:4px; background:var(--surface-inset); border-radius:99px; overflow:hidden; }
     .stacks-ready-fill { height:100%; background:linear-gradient(90deg, var(--accent-dark), var(--accent)); border-radius:99px; }
     .stacks-depth-row { display:flex; gap:5px; flex-wrap:wrap; margin-top:2px; }
-    .stacks-depth-btn {
-      position:relative; overflow:hidden; background:var(--surface-inset);
-      border:1px solid var(--border-strong); border-radius:9px;
-      padding:4px 8px 6px; font-size:0.63rem; font-weight:800; color:var(--text);
-      display:inline-flex; align-items:center; gap:4px;
-    }
+    .stacks-depth-btn { position:relative; overflow:hidden; background:var(--surface-inset); border:1px solid var(--border-strong); border-radius:9px; padding:4px 8px 6px; font-size:0.63rem; font-weight:800; color:var(--text); display:inline-flex; align-items:center; gap:4px; }
     .stacks-depth-btn:hover { border-color:var(--accent); color:var(--accent); }
-    .stacks-depth-mini-bar {
-      position:absolute; left:0; right:0; bottom:0; height:2.5px; background:rgba(255,255,255,0.08);
-    }
+    .stacks-depth-mini-bar { position:absolute; left:0; right:0; bottom:0; height:2.5px; background:rgba(255,255,255,0.08); }
     .stacks-depth-mini-bar > span { display:block; height:100%; background:var(--accent); }
     .stacks-depth-btn.is-full .stacks-depth-mini-bar > span { background:var(--success); }
-
-    /* PC Floating Book Cover Dock Toggle */
     .folio-head-row { display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:-2px; }
-    .folio-hide-btn {
-      background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--muted);
-      border-radius:7px; padding:1px 6px; font-size:0.6rem; font-weight:800;
-    }
+    .folio-hide-btn { background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--muted); border-radius:7px; padding:1px 6px; font-size:0.6rem; font-weight:800; }
     .folio-hide-btn:hover { color:var(--text); border-color:var(--accent); }
     body.pc-folio-hidden .pc-folio-dock { display:none !important; }
-    .pc-folio-restore-chip {
-      display:none; position:fixed; right:20px; bottom:116px; z-index:68;
-      background:var(--nav-bg); backdrop-filter:blur(12px);
-      border:1px solid var(--border-strong); border-radius:999px;
-      padding:7px 12px; font-size:0.68rem; font-weight:800; color:var(--accent);
-      box-shadow:var(--elev-2); align-items:center; gap:5px;
-    }
-    @media (min-width:1280px) {
-      body.pc-folio-hidden.has-open-book .pc-folio-restore-chip { display:inline-flex; }
-    }
+    .pc-folio-restore-chip { display:none; position:fixed; right:20px; bottom:116px; z-index:68; background:var(--nav-bg); backdrop-filter:blur(12px); border:1px solid var(--border-strong); border-radius:999px; padding:7px 12px; font-size:0.68rem; font-weight:800; color:var(--accent); box-shadow:var(--elev-2); align-items:center; gap:5px; }
+    @media (min-width:1280px) { body.pc-folio-hidden.has-open-book .pc-folio-restore-chip { display:inline-flex; } }
     body.pc-fs-mode .pc-folio-restore-chip, body.zen-mode .pc-folio-restore-chip, body.pc-split-desk .pc-folio-restore-chip { display:none !important; }
-
-    /* Collapsible PC Left Side Rail (Icons Only) */
-    .rail-collapse-btn {
-      margin-left:auto; width:28px; height:28px; flex-shrink:0;
-      border-radius:9px; background:var(--surface); border:1px solid var(--border-strong);
-      color:var(--muted); font-size:0.85rem; font-weight:800;
-      display:inline-flex; align-items:center; justify-content:center;
-    }
+    .rail-collapse-btn { margin-left:auto; width:28px; height:28px; flex-shrink:0; border-radius:9px; background:var(--surface); border:1px solid var(--border-strong); color:var(--muted); font-size:0.85rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
     .rail-collapse-btn:hover { color:var(--accent); border-color:var(--accent); }
     @media (min-width:960px) {
       .side-rail { transition:width 0.22s ease, padding 0.22s ease; }
@@ -769,17 +657,11 @@
       body.rail-collapsed { --rail-w:72px; }
       body.rail-collapsed .side-rail { padding:16px 10px; align-items:center; }
       body.rail-collapsed .rail-brand { flex-direction:column; gap:8px; padding:2px 0 12px; width:100%; align-items:center; }
-      body.rail-collapsed .rail-brand-text,
-      body.rail-collapsed .side-nav-btn span,
-      body.rail-collapsed .side-nav-btn .nav-pill-count,
-      body.rail-collapsed .rail-stats-card,
-      body.rail-collapsed .kbd-box { display:none !important; }
+      body.rail-collapsed .rail-brand-text, body.rail-collapsed .side-nav-btn span, body.rail-collapsed .side-nav-btn .nav-pill-count, body.rail-collapsed .rail-stats-card, body.rail-collapsed .kbd-box { display:none !important; }
       body.rail-collapsed .rail-collapse-btn { margin-left:0; }
       body.rail-collapsed .side-nav-btn { justify-content:center; padding:10px; }
       body.rail-collapsed .side-nav-btn svg { flex-shrink:0; }
     }
-
-    /* Organized Lab Hub */
     .lab-search-row { display:flex; gap:7px; align-items:center; margin-bottom:2px; }
     .lab-bucket-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
     .lab-bucket-count { font-size:0.6rem; font-weight:800; color:var(--accent); background:var(--glow); padding:1px 7px; border-radius:999px; }
@@ -791,6 +673,49 @@
     .flow-wpm-row.show { display:flex; }
     .flow-wpm-pill { font-size:0.62rem; font-weight:800; color:var(--accent); font-family:"JetBrains Mono",monospace; min-width:54px; text-align:center; }
     .mp-chip.flow-wpm-btn { border-color:var(--accent); color:var(--accent); font-family:"JetBrains Mono",monospace; }
+
+    /* ===== v8.18: MULTI-ANIMATION GEN CANVAS, PINNED CHAPTER STRIP, PEEK QOL & STACKS BADGE ===== */
+    .ml-matrix-overlay {
+      position:fixed; inset:0; z-index:240; display:none;
+      align-items:center; justify-content:center; padding:20px;
+      background:rgba(4,8,14,0.88); backdrop-filter:blur(6px);
+      opacity:0; transition:opacity 0.25s ease;
+    }
+    .ml-matrix-overlay.show { display:flex; opacity:1; }
+    .ml-matrix-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; opacity:0.72; }
+    .ml-matrix-hud {
+      position:relative; z-index:2; width:min(94vw, 410px);
+      background:rgba(11,16,26,0.92); border:1.5px solid var(--accent);
+      border-radius:18px; padding:18px 18px 16px; text-align:center;
+      box-shadow:0 24px 60px -12px rgba(0,0,0,0.8), 0 0 28px -8px var(--glow);
+      display:flex; flex-direction:column; gap:9px;
+    }
+    .ml-matrix-kicker { font-size:0.62rem; font-weight:800; letter-spacing:0.18em; text-transform:uppercase; color:var(--accent); font-family:"JetBrains Mono",monospace; }
+    .ml-matrix-stage { font-family:var(--display-font); font-size:1.02rem; font-weight:800; color:#f8fafc; line-height:1.3; }
+    .ml-matrix-time { font-size:0.68rem; font-weight:700; color:#9fb0c8; font-family:"JetBrains Mono",monospace; font-variant-numeric:tabular-nums; }
+    .ml-matrix-bar { width:100%; height:4px; border-radius:99px; background:rgba(255,255,255,0.12); overflow:hidden; }
+    .ml-matrix-bar-fill { height:100%; width:12%; background:linear-gradient(90deg, var(--accent-dark), var(--accent)); transition:width 0.3s ease; }
+    .ml-matrix-anim-row { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; margin-top:2px; }
+    .ml-mx-chip {
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.16);
+      color:#cbd5e1; border-radius:999px; padding:3px 9px; font-size:0.6rem; font-weight:800;
+    }
+    .ml-mx-chip.active { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+    .ml-matrix-skip {
+      align-self:center; margin-top:2px; background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.18); color:#e2e8f0;
+      border-radius:999px; padding:5px 13px; font-size:0.68rem; font-weight:700;
+    }
+    .ml-matrix-skip:hover { border-color:var(--accent); color:var(--accent); }
+    .scb-chap-strip { display:none; gap:4px; overflow-x:auto; scrollbar-width:none; max-width:44vw; align-items:center; padding:1px 0; }
+    .scb-chap-strip::-webkit-scrollbar { display:none; }
+    .scb-chap-strip.show { display:flex; }
+    @media (max-width:600px) { .scb-chap-strip { max-width:34vw; } }
+    .scb-ch-pill { flex-shrink:0; background:var(--surface-inset); border:1px solid var(--border-strong); color:var(--muted); border-radius:999px; padding:2px 7px; font-size:0.6rem; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .scb-ch-pill.is-read { color:var(--success); border-color:rgba(34,197,94,0.4); }
+    .scb-ch-pill.active { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+    .pp-actions-row { display:flex; gap:5px; flex-wrap:wrap; margin-top:2px; }
+    .stacks-exp-badge { font-size:0.54rem; font-weight:800; padding:1px 6px; border-radius:999px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.34); color:var(--accent); text-transform:uppercase; letter-spacing:0.04em; }
   </style>
 </head>
 <body>
@@ -963,6 +888,26 @@
 <button type="button" id="returnSpotPill" class="return-spot-pill">↩ Back to spot</button>
 <div id="sparkLayer" class="spark-layer"></div>
 
+<!-- v8.18: Fast Matrix-Style Multi-Animation Generation Canvas Overlay -->
+<div id="mlMatrixOverlay" class="ml-matrix-overlay" role="status" aria-live="polite" aria-label="Generating summary">
+  <canvas id="mlMatrixCanvas" class="ml-matrix-canvas"></canvas>
+  <div class="ml-matrix-hud">
+    <div class="ml-matrix-kicker" id="mlMatrixKicker">SYNTHESIZING</div>
+    <div class="ml-matrix-stage" id="mlMatrixStage">Building your summary...</div>
+    <div class="ml-matrix-bar"><div class="ml-matrix-bar-fill" id="mlMatrixBarFill"></div></div>
+    <div class="ml-matrix-time" id="mlMatrixTime">0s elapsed</div>
+    <div class="ml-matrix-anim-row" id="mlMatrixAnimRow">
+      <button type="button" class="ml-mx-chip active" data-genanim="matrix">Matrix</button>
+      <button type="button" class="ml-mx-chip" data-genanim="neural">Neural</button>
+      <button type="button" class="ml-mx-chip" data-genanim="radar">Radar</button>
+      <button type="button" class="ml-mx-chip" data-genanim="wave">Wave</button>
+      <button type="button" class="ml-mx-chip" data-genanim="warp">Warp</button>
+      <button type="button" class="ml-mx-chip" data-genanim="minimal">Minimal</button>
+    </div>
+    <button type="button" id="mlMatrixSkipBtn" class="ml-matrix-skip">Hide overlay &amp; continue</button>
+  </div>
+</div>
+
 <!-- Fullscreen Listening Focus Overlay -->
 <div id="listenFocusOverlay" class="listen-focus-overlay" role="dialog" aria-label="Listening Focus">
   <div id="lfBgBackdrop" class="lf-bg-backdrop" aria-hidden="true"></div>
@@ -1022,7 +967,7 @@
   </div>
 </div>
 
-<!-- Always-Pinned Slim Top Book Strip (Live Animation Always Visible) -->
+<!-- Always-Pinned Slim Top Book Strip (Live Animation + Pinned Chapter Strip) -->
 <div id="stickyChapBar" class="sticky-chap-bar">
   <button type="button" id="scbCoverDock" class="scb-cover-dock live-book-anim" data-bookanim="liquid" title="Tap for Quick Book Peek" aria-label="Pinned book cover">
     <span id="scbCoverSvgSlot"></span>
@@ -1034,6 +979,7 @@
     <div id="scbTitle" class="scb-title">Book Title</div>
     <div class="scb-sub"><span id="scbSub">Ch 1 / 10</span><span id="scbTimeLeft" class="scb-time"></span></div>
   </div>
+  <div id="scbChapStrip" class="scb-chap-strip" aria-label="Pinned chapters"></div>
   <div class="scb-actions">
     <button type="button" id="scbPlayBtn" class="mp-btn accent">▶ Play</button>
     <button type="button" id="scbPeekBtn" class="mp-btn" title="Quick Switch &amp; Progress">▾</button>
@@ -1058,6 +1004,11 @@
         <button type="button" id="ppCloseBtn" class="wave-chip">Close</button>
       </div>
     </div>
+  </div>
+  <div class="pp-actions-row">
+    <button type="button" id="ppNextUnreadBtn" class="wave-chip accent">⏭ Next Unread</button>
+    <button type="button" id="ppFlowToggleBtn" class="wave-chip">▶ Silent Flow</button>
+    <button type="button" id="ppMarkDoneBtn" class="wave-chip">✓ Finish Book</button>
   </div>
   <div class="pp-depths" id="ppDepthRow">
     <button type="button" class="wave-chip" data-ppdepth="spark">Spark</button>
@@ -2040,6 +1991,17 @@
                 <div><label class="field-lbl">Tab Swipe</label><select id="profileTabAnimSelect" class="clean-select" style="padding:5px 7px;font-size:0.7rem;"><option value="spring">Spring</option><option value="slide">Slide</option><option value="zoom">Zoom</option><option value="cube">Cube</option><option value="flip">Flip</option><option value="stack">Stack</option><option value="curtain">Curtain</option><option value="instant">Instant</option></select></div>
                 <div><label class="field-lbl">Launch Motion</label><select id="profileLaunchAnimSelect" class="clean-select" style="padding:5px 7px;font-size:0.7rem;"><option value="cinematic">Cinematic</option><option value="ink">Ink Reveal</option><option value="minimal">Minimal</option><option value="off">Off</option></select></div>
               </div>
+              <div style="margin-top:9px;">
+                <label class="field-lbl">Summary Generation Animation (6)</label>
+                <select id="profileGenAnimSelect" class="clean-select" style="padding:6px 9px;font-size:0.74rem;">
+                  <option value="matrix">Matrix Rain (Fast Glyph Stream)</option>
+                  <option value="neural">Neural Nodes (Synaptic Links)</option>
+                  <option value="radar">Sonar Radar (Sweep &amp; Blips)</option>
+                  <option value="wave">Blueprint Wave (Harmonic Ribbons)</option>
+                  <option value="warp">Starfield Warp (Hyperspace Streaks)</option>
+                  <option value="minimal">Minimal Pulse (Battery Saver)</option>
+                </select>
+              </div>
             </div>
           </details>
 
@@ -2188,7 +2150,7 @@
 
 <div id="toast" class="toast"><span id="toastText">Saved</span><button type="button" id="toastUndoBtn" class="toast-undo-btn" style="display:none;">Undo</button></div>
 
-<!-- ===== END OF PART 2 OF 9 (Reply "Part 3" to continue) ===== -->
+<!-- ===== END OF PART 2 OF 9 (Reply "Part 4" for next updated part; Part 3 is unchanged) ===== -->
 <script>
 (function () {
   'use strict';
@@ -2661,7 +2623,7 @@
   async function getQuotesCacheAsync(b, cnt) { var k = quotesStorageKey(b, cnt), r = await idbGet('cases', k); return (r && Array.isArray(r.data) && r.data.length) ? r.data : safeParse(safeGet(k), null); }
   function saveQuotesCache(b, cnt, arr) { var k = quotesStorageKey(b, cnt); idbPut('cases', { id:k, data:arr, updatedAt:Date.now() }); safeSet(k, JSON.stringify(arr)); }
 
-  // Profile-Switchable UI Preferences (10 live book animations, nav sounds, broadsheet, gestures, rail & folio dock)
+  // Profile-Switchable UI Preferences (10 live book animations, 6 gen animations, nav sounds, broadsheet, gestures, rail & folio dock)
   function getUiPrefs() {
     var s = safeParse(safeGet('mindlib_ui_prefs'), null);
     if (s && typeof s === 'object') return {
@@ -2679,6 +2641,7 @@
       railCollapsed: Boolean(s.railCollapsed),
       folioHidden: Boolean(s.folioHidden),
       bookAnim: s.bookAnim || 'liquid',
+      genAnim: s.genAnim || 'matrix',
       sketchAnim: s.sketchAnim || 'ink',
       sketchPaper: s.sketchPaper || 'default',
       tabAnim: s.tabAnim || 'spring',
@@ -2694,7 +2657,7 @@
       editorialCovers:true, goalShelves:true, compactTopPill:true, roadmapTracks:false,
       ambientOrbs:true, genrePaper:true, audioReactive:true, selBar:true, wmParallax:true,
       bgPreGen:false, broadsheet:false, railCollapsed:false, folioHidden:false,
-      bookAnim:'liquid', sketchAnim:'ink', sketchPaper:'default',
+      bookAnim:'liquid', genAnim:'matrix', sketchAnim:'ink', sketchPaper:'default',
       tabAnim:'spring', launchAnim:'cinematic', voiceToneEq:'studio',
       navSoundPack:'off', navSoundVol:0.22,
       gestDoubleTap:'save', gestLongPress:'peek', gestEdgeTap:'flip'
@@ -2713,6 +2676,13 @@
     if ($('bookAnimPresetSelect')) $('bookAnimPresetSelect').value = mode;
     if ($('pfAnimSummaryVal')) $('pfAnimSummaryVal').textContent = (BOOK_ANIM_LABELS && BOOK_ANIM_LABELS[mode]) || 'Liquid Ink';
   }
+  function syncGenAnimUI(mode) {
+    var active = mode || (uiPrefs && uiPrefs.genAnim) || 'matrix';
+    if ($('profileGenAnimSelect')) $('profileGenAnimSelect').value = active;
+    document.querySelectorAll('#mlMatrixAnimRow .ml-mx-chip').forEach(function (ch) {
+      ch.classList.toggle('active', ch.getAttribute('data-genanim') === active);
+    });
+  }
   function applyUiPrefs(p) {
     uiPrefs = p || getUiPrefs();
     document.body.classList.toggle('compact-top-pill', Boolean(uiPrefs.compactTopPill));
@@ -2730,6 +2700,7 @@
     document.body.setAttribute('data-tabanim', uiPrefs.tabAnim || 'spring');
     if ($('appSplashOverlay')) $('appSplashOverlay').setAttribute('data-launch', uiPrefs.launchAnim || 'cinematic');
     syncBookAnimAttr(uiPrefs.bookAnim || 'liquid');
+    syncGenAnimUI(uiPrefs.genAnim || 'matrix');
     syncSwitchTile('tileEditorialCovers', 'badgeEditorialCovers', 'editorialCoversToggle', uiPrefs.editorialCovers);
     syncSwitchTile('tileGoalShelves', 'badgeGoalShelves', 'goalShelvesToggle', uiPrefs.goalShelves);
     syncSwitchTile('tileCompactTopPill', 'badgeCompactTopPill', 'compactTopPillToggle', uiPrefs.compactTopPill);
@@ -3227,7 +3198,7 @@
   function getTrackProgress() { var o=safeParse(safeGet('mindlib_tracks'),{}); return (o&&typeof o==='object')?o:{}; }
   function saveTrackProgress(o) { safeSet('mindlib_tracks',JSON.stringify(o)); }
 
-  // ===== END OF PART 4 OF 9 (Reply "Part 5" to continue) =====
+  // ===== END OF PART 4 OF 9 (Reply "Part 6" for next updated part; Part 5 is unchanged) =====
   // --- Real Web Audio Voice Tone EQ (BiquadFilterNode low/high shelf) ---
   function ensureVoiceEqGraph() {
     if (voiceEqGraph.ready) return voiceEqGraph;
@@ -4190,7 +4161,7 @@
   function syncMediaSession(title, artist) {
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: title || 'MindLib', artist: artist || 'SUAESTHETIC', album: 'MindLib v8.17' });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: title || 'MindLib', artist: artist || 'SUAESTHETIC', album: 'MindLib v8.18' });
       navigator.mediaSession.playbackState = ttsState === 'playing' ? 'playing' : 'paused';
       navigator.mediaSession.setActionHandler('play', function () { togglePlayPauseUnified(true); });
       navigator.mediaSession.setActionHandler('pause', function () { togglePlayPauseUnified(false); });
@@ -4748,6 +4719,185 @@
   function mlStopPhasePill() {
     if (_mlPhaseTimer) { clearInterval(_mlPhaseTimer); _mlPhaseTimer = null; }
   }
+
+  // --- v8.18: 6-Mode Summary Generation Canvas (Matrix / Neural / Radar / Wave / Warp / Minimal) ---
+  var _mxRaf = null, _mxTimer = null, _mxStart = 0, _mxDismissed = false, _mxPct = 12;
+  var _mxDrops = [], _mxNodes = [], _mxStars = [], _mxPhase = 0;
+  function getGenAnimMode() { return (uiPrefs && uiPrefs.genAnim) || 'matrix'; }
+  function setGenAnimMode(mode) {
+    var allowed = ['matrix', 'neural', 'radar', 'wave', 'warp', 'minimal'];
+    var next = allowed.indexOf(mode) !== -1 ? mode : 'matrix';
+    var p = getUiPrefs(); p.genAnim = next; saveUiPrefs(p);
+    var ov = $('mlMatrixOverlay');
+    if (ov && ov.classList.contains('show')) {
+      mlStartMatrixGen(($('mlMatrixStage') && $('mlMatrixStage').textContent) || 'Distilling summary...', _mxPct);
+    }
+  }
+  function _mxSeedState(W, H) {
+    var fontSize = 14, cols = Math.max(12, Math.floor(W / (fontSize * 1.45)));
+    _mxDrops = [];
+    for (var i = 0; i < cols; i++) _mxDrops[i] = Math.floor(Math.random() * -20);
+    _mxNodes = [];
+    var nCnt = Math.min(34, Math.max(18, Math.floor((W * H) / 18000)));
+    for (var j = 0; j < nCnt; j++) {
+      _mxNodes.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 1.35, vy: (Math.random() - 0.5) * 1.35,
+        r: 2 + Math.random() * 2.4
+      });
+    }
+    _mxStars = [];
+    for (var s = 0; s < 58; s++) {
+      _mxStars.push({ x: (Math.random() - 0.5) * W, y: (Math.random() - 0.5) * H, z: Math.random() * W + 1 });
+    }
+    _mxPhase = 0;
+  }
+  function mlStartMatrixGen(stageLabel, pct) {
+    if (reducedFx) return;
+    var ov = $('mlMatrixOverlay'), canvas = $('mlMatrixCanvas');
+    if (!ov || !canvas) return;
+    _mxDismissed = false;
+    _mxStart = Date.now();
+    _mxPct = Math.max(8, Math.min(100, Number(pct) || 12));
+    var mode = getGenAnimMode();
+    if (typeof syncGenAnimUI === 'function') syncGenAnimUI(mode);
+    if ($('mlMatrixKicker')) $('mlMatrixKicker').textContent = (_mlLastProvider || 'AI') + ' · DISTILLING';
+    if ($('mlMatrixStage')) $('mlMatrixStage').textContent = stageLabel || 'Distilling summary...';
+    if ($('mlMatrixBarFill')) $('mlMatrixBarFill').style.width = _mxPct + '%';
+    if ($('mlMatrixTime')) $('mlMatrixTime').textContent = '0s elapsed';
+    ov.classList.add('show');
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var W = window.innerWidth || 360, H = window.innerHeight || 640;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    _mxSeedState(W, H);
+
+    var acc = (getThemeObj(currentThemeId) && getThemeObj(currentThemeId).accent) || '#38bdf8';
+    var accRgb = hexToRgb(acc);
+    var glyphs = '01∑∆λ§∞▸◆✦MindLib';
+    var fontSize = 14;
+
+    if (_mxTimer) clearInterval(_mxTimer);
+    _mxTimer = setInterval(function () {
+      if ($('mlMatrixTime')) $('mlMatrixTime').textContent = Math.floor((Date.now() - _mxStart) / 1000) + 's elapsed';
+    }, 500);
+
+    var lastFrame = 0;
+    function tick(now) {
+      if (!ov.classList.contains('show') || _mxDismissed) { _mxRaf = null; return; }
+      if (now - lastFrame > 32) {
+        lastFrame = now;
+        _mxPhase += 0.055;
+        var curMode = getGenAnimMode();
+        if (curMode === 'matrix') {
+          ctx.fillStyle = 'rgba(4, 8, 14, 0.16)';
+          ctx.fillRect(0, 0, W, H);
+          ctx.font = '700 ' + fontSize + 'px "JetBrains Mono", monospace';
+          for (var c = 0; c < _mxDrops.length; c++) {
+            var ch = glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+            var x = c * fontSize * 1.45, y = _mxDrops[c] * fontSize;
+            ctx.fillStyle = (Math.random() > 0.88) ? '#ffffff' : acc;
+            ctx.fillText(ch, x, y);
+            if (y > H && Math.random() > 0.94) _mxDrops[c] = 0;
+            _mxDrops[c] += 1.3;
+          }
+        } else if (curMode === 'neural') {
+          ctx.clearRect(0, 0, W, H);
+          for (var i = 0; i < _mxNodes.length; i++) {
+            var n = _mxNodes[i];
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < 0 || n.x > W) n.vx *= -1;
+            if (n.y < 0 || n.y > H) n.vy *= -1;
+          }
+          ctx.lineWidth = 1;
+          for (var a = 0; a < _mxNodes.length; a++) {
+            for (var b = a + 1; b < _mxNodes.length; b++) {
+              var dx = _mxNodes[a].x - _mxNodes[b].x, dy = _mxNodes[a].y - _mxNodes[b].y;
+              var dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 135) {
+                ctx.strokeStyle = 'rgba(' + accRgb[0] + ',' + accRgb[1] + ',' + accRgb[2] + ',' + ((1 - dist / 135) * 0.45).toFixed(2) + ')';
+                ctx.beginPath(); ctx.moveTo(_mxNodes[a].x, _mxNodes[a].y); ctx.lineTo(_mxNodes[b].x, _mxNodes[b].y); ctx.stroke();
+              }
+            }
+          }
+          for (var p = 0; p < _mxNodes.length; p++) {
+            ctx.fillStyle = (p % 5 === 0) ? '#ffffff' : acc;
+            ctx.beginPath(); ctx.arc(_mxNodes[p].x, _mxNodes[p].y, _mxNodes[p].r, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (curMode === 'radar') {
+          ctx.clearRect(0, 0, W, H);
+          var cx = W / 2, cy = H / 2, maxR = Math.min(W, H) * 0.44;
+          ctx.strokeStyle = 'rgba(' + accRgb[0] + ',' + accRgb[1] + ',' + accRgb[2] + ',0.22)';
+          ctx.lineWidth = 1.2;
+          [0.32, 0.56, 0.8, 1].forEach(function (f) { ctx.beginPath(); ctx.arc(cx, cy, maxR * f, 0, Math.PI * 2); ctx.stroke(); });
+          var ang = _mxPhase * 1.15;
+          ctx.strokeStyle = acc; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR); ctx.stroke();
+          for (var bl = 0; bl < 5; bl++) {
+            var ba = bl * 1.25 + 0.4, br = maxR * (0.28 + (bl % 3) * 0.24);
+            var delta = Math.abs(((ang - ba) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2));
+            var alpha = delta < 0.9 ? (1 - delta / 0.9) : 0.14;
+            ctx.fillStyle = 'rgba(' + accRgb[0] + ',' + accRgb[1] + ',' + accRgb[2] + ',' + alpha.toFixed(2) + ')';
+            ctx.beginPath(); ctx.arc(cx + Math.cos(ba) * br, cy + Math.sin(ba) * br, 4 + alpha * 3, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (curMode === 'wave') {
+          ctx.clearRect(0, 0, W, H);
+          var speedBoost = 1 + (_mxPct / 100) * 1.2;
+          for (var w = 0; w < 4; w++) {
+            ctx.strokeStyle = 'rgba(' + accRgb[0] + ',' + accRgb[1] + ',' + accRgb[2] + ',' + (0.2 + w * 0.16).toFixed(2) + ')';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (var wx = 0; wx <= W; wx += 14) {
+              var wy = H / 2 + Math.sin(wx * 0.011 + _mxPhase * speedBoost + w * 0.9) * (34 + w * 18) + Math.cos(wx * 0.02 - _mxPhase) * 12;
+              if (wx === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+            }
+            ctx.stroke();
+          }
+        } else if (curMode === 'warp') {
+          ctx.fillStyle = 'rgba(4, 8, 14, 0.28)';
+          ctx.fillRect(0, 0, W, H);
+          var wcx = W / 2, wcy = H / 2;
+          ctx.strokeStyle = acc; ctx.lineWidth = 1.6;
+          for (var st = 0; st < _mxStars.length; st++) {
+            var star = _mxStars[st];
+            var pz = star.z;
+            star.z -= 12;
+            if (star.z <= 2) { star.x = (Math.random() - 0.5) * W; star.y = (Math.random() - 0.5) * H; star.z = W; pz = W; }
+            var sx = wcx + (star.x / star.z) * W * 0.38, sy = wcy + (star.y / star.z) * H * 0.38;
+            var px = wcx + (star.x / pz) * W * 0.38, py = wcy + (star.y / pz) * H * 0.38;
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(sx, sy); ctx.stroke();
+          }
+        } else {
+          ctx.clearRect(0, 0, W, H);
+          var mcx = W / 2, mcy = H / 2, mR = 135 + Math.sin(_mxPhase * 1.4) * 16;
+          ctx.strokeStyle = 'rgba(' + accRgb[0] + ',' + accRgb[1] + ',' + accRgb[2] + ',0.32)';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(mcx, mcy, mR, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      _mxRaf = requestAnimationFrame(tick);
+    }
+    if (_mxRaf) cancelAnimationFrame(_mxRaf);
+    _mxRaf = requestAnimationFrame(tick);
+  }
+  function mlUpdateMatrixGen(stageLabel, pct) {
+    if (typeof pct === 'number') _mxPct = Math.max(8, Math.min(100, pct));
+    if (_mxDismissed) return;
+    if ($('mlMatrixStage') && stageLabel) $('mlMatrixStage').textContent = stageLabel;
+    if ($('mlMatrixKicker')) $('mlMatrixKicker').textContent = (_mlLastProvider || 'AI') + ' · DISTILLING';
+    if ($('mlMatrixBarFill') && typeof pct === 'number') $('mlMatrixBarFill').style.width = _mxPct + '%';
+  }
+  function mlStopMatrixGen() {
+    var ov = $('mlMatrixOverlay');
+    if (ov) ov.classList.remove('show');
+    if (_mxRaf) { cancelAnimationFrame(_mxRaf); _mxRaf = null; }
+    if (_mxTimer) { clearInterval(_mxTimer); _mxTimer = null; }
+  }
+
   function mlShowInlineError(container, msg, retryFn) {
     if (!container) return;
     var old = container.querySelector('.ml-inline-error');
@@ -4889,7 +5039,7 @@
     } catch (e) { slot.innerHTML = '<div class="modern-check-card" style="color:var(--danger);">Could not generate recap.</div>'; }
   }
 
-  // --- Always-Pinned Slim Top Book Strip, Watermark Parallax, Scroll Save & PC Folio Dock ---
+  // --- Always-Pinned Slim Top Book Strip, Pinned Chapter Pills, Watermark Parallax, Scroll Save & PC Folio Dock ---
   var lastScrollY = 0, scrollSaveTimer = null;
   function updateStickyChapterBar() {
     var curY = window.scrollY || 0, docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight), scrollPct = Math.min(100, Math.max(0, (curY / docH) * 100));
@@ -4927,7 +5077,7 @@
     var activeBook = activeSum ? getSumState(activeSum).book : currentBook;
     if (!activeBook) { bar.classList.remove('show'); return; }
     $('scbTitle').textContent = activeBook.title;
-    var nextLabel = '';
+    var nextLabel = '', chStrip = $('scbChapStrip');
     if (activeSum) {
       var st = getSumState(activeSum), curIdx = Math.max(0, ttsSummaryIdx), it = (st.items && (st.items[curIdx] || st.items[0])) || null;
       nextLabel = (it ? it.label : 'Exhaustive') + ' • ' + (st.items && st.items.length ? ((curIdx + 1) + '/' + st.items.length) : (Math.round(pctForPin) + '%'));
@@ -4937,7 +5087,17 @@
         var remMin = Math.max(1, Math.round((totalWords * (1 - scrollPct / 100)) / 210));
         timeEl.textContent = scrollPct >= 97 ? '· Done' : ('· ~' + remMin + 'm left');
       }
+      if (chStrip && st.items && st.items.length) {
+        var readArr = st.book ? getBookReadMarks(st.book) : [];
+        chStrip.innerHTML = st.items.map(function (chIt, ci) {
+          var shortLbl = chIt.kind === 'chapter' ? ('C' + chIt.num) : (chIt.kind === 'overview' ? 'OV' : 'SY');
+          var isRd = readArr.indexOf(ci) !== -1;
+          return '<button type="button" class="scb-ch-pill' + (ci === curIdx ? ' active' : '') + (isRd ? ' is-read' : '') + '" data-scb-scope="' + activeSum + '" data-scb-idx="' + ci + '" title="' + escapeAttr(chIt.title || shortLbl) + '">' + (isRd ? '✓' : '') + shortLbl + '</button>';
+        }).join('');
+        chStrip.classList.add('show');
+      }
     } else {
+      if (chStrip) chStrip.classList.remove('show');
       var dName = activeDiscoverDepth === 'cheatsheet' ? 'Cheat Sheet' : (activeDiscoverDepth.charAt(0).toUpperCase() + activeDiscoverDepth.slice(1));
       nextLabel = (activeDiscoverDepth === 'spark' || activeDiscoverDepth === 'blueprint') ? (dName + ' • ' + (activeCardIndex + 1) + '/' + Math.max(1, currentCards.length)) : (dName + ' • ' + Math.round(pctForPin) + '%');
       if ($('scbTimeLeft')) $('scbTimeLeft').textContent = '';
@@ -5282,11 +5442,12 @@
     if ($('discModernCheckSlot')) { $('discModernCheckSlot').innerHTML = ''; $('discModernCheckSlot').removeAttribute('data-loaded'); }
     if ($('discRecapSlot')) { $('discRecapSlot').innerHTML = ''; $('discRecapSlot').removeAttribute('data-loaded'); }
     syncPinnedCoverUI(book, mode); setPinProgress(0); updateDiscoverDepthUI(); showLoader(mode === 'blueprint' ? 'Building Blueprint (1/2)...' : ('Distilling "'+book.title+'"...'));
+    mlStartMatrixGen(mode === 'blueprint' ? 'Building Blueprint (1/2)...' : ('Distilling "' + book.title + '"...'), 18);
     var promptBase = 'Analyze "' + book.title + '" by ' + book.author + ' (mood: "' + currentMood + '").\n' + buildWriterSystemDirective(true) + (seenTitles.length ? ('\nAvoid: ' + seenTitles.slice(-24).join(' | ')) : '');
     try {
       var cards = [];
       if (mode === 'spark') { var sp = await callGeminiStructured(personalKey, promptBase + '\nReturn EXACTLY 8 detailed cards. Each card MUST be 150-200 words long with 3 distinct parts: MIRROR (relatable real-life scenario), core explanation + GOLDEN LINE, and a concrete MOVE. Do not summarize briefly.', CARD_SCHEMA, true, isRefresh, showLoader); cards = sp.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Insight'), title:sanitizeCardTitle(c.title, book.title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; }); }
-      else { var bp1 = await callGeminiStructured(personalKey, promptBase + '\nPart 1 (cards 1-5 of 10). End each with "ACTIONABLE IDEAS:" + 3 "• " bullets.', CARD_SCHEMA, true, isRefresh, showLoader); cards = bp1.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Blueprint'), title:sanitizeCardTitle(c.title, book.title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; }); currentCards = cards.slice(); activeCardIndex = 0; saveWaveToHistory(book, 'blueprint', insightRound, currentCards); hideLoader(); $('discoverDeckWrap').style.display = 'block'; syncVoiceUI(); renderActiveCard(false); var bp2 = await callGeminiStructured(personalKey, promptBase + '\nPart 2 (cards 6-10). End each with "ACTIONABLE IDEAS:" + 3 "• " bullets.', CARD_SCHEMA, true, isRefresh); cards = cards.concat(bp2.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Blueprint'), title:sanitizeCardTitle(c.title, book.title+' — '+(cards.length+i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; })); }
+      else { var bp1 = await callGeminiStructured(personalKey, promptBase + '\nPart 1 (cards 1-5 of 10). End each with "ACTIONABLE IDEAS:" + 3 "• " bullets.', CARD_SCHEMA, true, isRefresh, showLoader); cards = bp1.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Blueprint'), title:sanitizeCardTitle(c.title, book.title+' — '+(i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; }); currentCards = cards.slice(); activeCardIndex = 0; saveWaveToHistory(book, 'blueprint', insightRound, currentCards); hideLoader(); mlUpdateMatrixGen('Building Blueprint (2/2)...', 58); $('discoverDeckWrap').style.display = 'block'; syncVoiceUI(); renderActiveCard(false); var bp2 = await callGeminiStructured(personalKey, promptBase + '\nPart 2 (cards 6-10). End each with "ACTIONABLE IDEAS:" + 3 "• " bullets.', CARD_SCHEMA, true, isRefresh); cards = cards.concat(bp2.data.map(function (c, i) { return { hook_tag:cleanDisplayText(c.hook_tag||'Blueprint'), title:sanitizeCardTitle(c.title, book.title+' — '+(cards.length+i+1)), content:String(c.content||'').trim(), voice_style:c.voice_style||'' }; }).filter(function (c) { return c.content; })); }
       currentCards = cards; if (mode === 'spark') activeCardIndex = 0; saveWaveToHistory(book, mode, insightRound, cards); $('discoverDeckWrap').style.display = 'block'; syncVoiceUI(); renderDeckWaveBar(); renderSegmentBar(); if (mode === 'spark') renderActiveCard(false);
     } catch (err) {
       if (!currentCards.length) {
@@ -5295,6 +5456,7 @@
         });
       }
     } finally {
+      mlStopMatrixGen();
       mlStopPhasePill();
       hideLoader();
       updateDiscoverDepthUI();
@@ -5376,7 +5538,7 @@
   function startSummaryAudio(scope, itemIdx) { var st = getSumState(scope), it = st.items[itemIdx]; if (!it || !it.content || !it.tok) { var nxt = findNextPlayableSummaryIdx(scope, itemIdx + 1); if (nxt !== -1) startSummaryAudio(scope, nxt); else showToast('No generated text yet'); return; } stopAudio(true); ttsMode = 'summary'; ttsSumScope = scope; ttsSummaryIdx = itemIdx; activeHostEl = $(it.domId); activeTokens = it.tok.tokens; activeSentences = buildSentenceRanges(activeTokens); activeVerbatim = it.tok.verbatim; lastActiveWordIdx = -1; lastLfSentIdx = -1; userScrollPausedUntil = 0; if (activeHostEl) { activeHostEl.setAttribute('data-anim', getAnimStyle()); activeHostEl.setAttribute('data-eq', eqStyle); activeHostEl.classList.add('active-chapter','in-view'); activeHostEl.scrollIntoView({ behavior:'smooth', block:'start' }); } recordReadingActivity('sum_ch:'+slugKey(st.book.title)+':'+itemIdx, st.book.genreId?getGenreById(st.book.genreId).name:((MOODS[currentMood]&&MOODS[currentMood].label)||'Summary')); updateMiniPlayer(true, it.label+' • '+(itemIdx+1)+'/'+st.items.length, st.book.title+' — '+it.title); playItemWithTTS(summaryAudioCacheKey(st.book.title, itemIdx, getSelectedVoiceId()), activeVerbatim, it.voice_style); updateStickyChapterBar(); }
   async function runSummaryGeneration(scope, book, existing, runId) {
     var personalKey = safeGet('gemini_api_key') || ''; if (!personalKey && (!hasProxyConfigured() || !isProxyOriginAllowed())) { openSettings(); return; }
-    var st = getSumState(scope), els = getSumEls(scope); st.generating = true; if ($('stickyChapBar')) $('stickyChapBar').classList.add('is-bg-gen'); mlStartPhasePill('Writing chapters...', $(els.status)); $(els.stopBtn).style.display = 'inline-block'; $(els.loadMore).style.display = 'none';
+    var st = getSumState(scope), els = getSumEls(scope); st.generating = true; if ($('stickyChapBar')) $('stickyChapBar').classList.add('is-bg-gen'); mlStartPhasePill('Writing chapters...', $(els.status)); mlStartMatrixGen('Stage 1/2: Mapping chapters...', 15); $(els.stopBtn).style.display = 'inline-block'; $(els.loadMore).style.display = 'none';
     var label = book.genreId ? getGenreById(book.genreId).name : ((MOODS[currentMood]&&MOODS[currentMood].label)||'Non-Fiction'), writerRule = buildWriterSystemDirective(false);
     try {
       if (!existing || !existing.overview || !Array.isArray(existing.chapters) || !existing.chapters.length) {
@@ -5389,7 +5551,9 @@
       var batchSize = 1;
       while (runId === st.runId && st.generating) {
         var pending = []; for (var ci = 0; ci < st.data.chapters.length; ci++) if (!st.data.chapters[ci].content) { pending.push(ci); if (pending.length >= batchSize) break; } if (!pending.length) break;
+        var doneSoFar = st.data.chapters.filter(function (c) { return Boolean(c.content); }).length;
         $(els.status).textContent = 'Stage 2/2: Writing '+pending.map(function (i) { return 'Ch '+st.data.chapters[i].num; }).join(', ')+'...';
+        mlUpdateMatrixGen('Writing ' + pending.map(function (i) { return 'Ch ' + st.data.chapters[i].num; }).join(', ') + ' (' + doneSoFar + '/' + st.data.chapters.length + ')', Math.round(20 + (doneSoFar / Math.max(1, st.data.chapters.length)) * 75));
         try {
           var chRes = await callGeminiStructured(personalKey, 'Write EXHAUSTIVE relatable chapter summaries for '+pending.length+' chapter(s) of "'+book.title+'" by '+book.author+':\n'+pending.map(function (i) { return st.data.chapters[i].num+'. "'+st.data.chapters[i].title+'"'; }).join('\n')+'\n'+writerRule+'\nReturn JSON array with: hook_tag, title, voice_style, content (~190-250 words), logic_bridge, misapplication, evidence_tag, checkpoint_q, checkpoint_a, diagram_nodes.', CHAPTER_BATCH_SCHEMA, true, false, function (m) { if (runId === st.runId) $(els.status).textContent = m; });
           if (runId !== st.runId) return;
@@ -5399,7 +5563,7 @@
       }
       if (runId === st.runId) { var rem = st.data.chapters.filter(function (c) { return !c.content; }).length; $(els.status).textContent = rem ? ('Paused: '+(st.data.chapters.length-rem)+'/'+st.data.chapters.length+' saved.') : ('Complete! All '+st.data.chapters.length+' chapters saved offline.'); if (!rem) triggerCelebration($('goalRingWrap'), 'Full monograph complete!'); }
     } catch (err) { if (runId === st.runId) $(els.status).textContent = 'Paused: '+((err&&err.message)||'error')+' — tap Resume below.'; }
-    finally { if (runId === st.runId) { st.generating = false; mlStopPhasePill(); if ($('stickyChapBar')) $('stickyChapBar').classList.remove('is-bg-gen'); $(els.stopBtn).style.display = 'none'; var left = st.data ? (st.data.chapters||[]).filter(function (c) { return !c.content; }).length : 0; $(els.loadMore).style.display = left ? 'block' : 'none'; if (left) $(els.loadMore).textContent = 'Resume Remaining ' + left + ' Chapter(s)'; if (scope==='discover') updateDiscoverDepthUI(); renderGenreBooks(false); } }
+    finally { if (runId === st.runId) { st.generating = false; mlStopMatrixGen(); mlStopPhasePill(); if ($('stickyChapBar')) $('stickyChapBar').classList.remove('is-bg-gen'); $(els.stopBtn).style.display = 'none'; var left = st.data ? (st.data.chapters||[]).filter(function (c) { return !c.content; }).length : 0; $(els.loadMore).style.display = left ? 'block' : 'none'; if (left) $(els.loadMore).textContent = 'Resume Remaining ' + left + ' Chapter(s)'; if (scope==='discover') updateDiscoverDepthUI(); renderGenreBooks(false); } }
   }
   async function openSummaryForScope(scope, book, forceRegen) {
     var st = getSumState(scope), els = getSumEls(scope); st.runId++; st.generating = false; st.book = { key:book.key||'', title:book.title, author:book.author||'Unknown', sourceUrl:safeHttpUrl(book.sourceUrl), genreId:book.genreId||'' };
@@ -5514,7 +5678,7 @@
   async function loadAll200Books() { if (genreAutoLoading) { genreAutoLoading = false; renderGenreBooks(false); return; } if (genreBooks.length >= 200) return; haptic(); genreAutoLoading = true; renderGenreBooks(false); var startId = genreLoadRunId; while (genreAutoLoading && startId === genreLoadRunId && genreBooks.length < 200 && genreOffset < 200) { var more = await loadNext20Books(); if (!more) break; await sleep(1050); } if (startId === genreLoadRunId) { genreAutoLoading = false; renderGenreBooks(false); } }
 
   // ===== END OF PART 7 OF 9 (Reply "Part 8" to continue) =====
-  // --- Tab 3: Reading-First Stacks Shelf (v8.16) + Complete Lab Tools ---
+  // --- Tab 3: Reading-First Stacks Shelf (v8.18 Fixed % + Export Badge) + Complete Lab Tools ---
   function formatStacksAge(ts) {
     var n = Number(ts) || 0;
     if (!n) return 'Recently cached';
@@ -5554,12 +5718,17 @@
     if (bookObj && depthKey === 'exhaustive') {
       var sc = getSummaryCache(bookObj);
       if (sc && Array.isArray(sc.chapters) && sc.chapters.length) {
-        var done = sc.chapters.filter(function (c) { return Boolean(c && c.content); }).length;
+        var done = sc.chapters.filter(function (c) { return Boolean(c && c.content && String(c.content).trim()); }).length;
+        var hasBookends = Boolean(sc.overview && sc.synthesis);
+        if (done === sc.chapters.length || (hasBookends && done >= sc.chapters.length - 1)) {
+          return { pct: 100, meta: done + '/' + sc.chapters.length + ' ch' };
+        }
         return { pct: Math.round((done / sc.chapters.length) * 100), meta: done + '/' + sc.chapters.length + ' ch' };
       }
+      // Valid cached exhaustive entry in shared KV without local chapter array
+      return { pct: 100, meta: cnt > 1 ? (cnt + ' sec') : 'Ready' };
     }
     if (depthKey === 'blueprint') return { pct: cnt >= 2 ? 100 : 50, meta: cnt >= 2 ? 'Full' : 'Part 1' };
-    if (depthKey === 'exhaustive') return { pct: cnt >= 4 ? 100 : Math.min(90, cnt * 25), meta: cnt + ' sec' };
     if (depthKey === 'spark' || depthKey === 'cheatsheet' || depthKey === 'mindmap' || depthKey === 'cases' || depthKey === 'quotes') {
       return { pct: 100, meta: 'Ready' };
     }
@@ -5652,6 +5821,8 @@
       var primaryDepth = sortedDepths[0] || 'spark';
       var gObj = bk.genreId ? getGenreById(bk.genreId) : null;
       var coverSvg = buildProceduralCoverSvg(bk.title, bk.author, gObj ? gObj.accent : getThemeObj(currentThemeId).accent, bk.genreId || 'self-help');
+      var canExport = Boolean(bk.depths.exhaustive || bk.depthKeys.length >= 2);
+      var expBadge = canExport ? '<span class="stacks-exp-badge">PDF/EPUB</span>' : '';
       var depthBtns = sortedDepths.map(function (dk) {
         var inf = bk.depths[dk];
         return '<button type="button" class="stacks-depth-btn' + (inf.pct >= 100 ? ' is-full' : '') + '" data-stopen-t="' + escapeAttr(bk.title) + '" data-stopen-a="' + escapeAttr(bk.author || '') + '" data-stopen-g="' + escapeAttr(bk.genreId || '') + '" data-stopen-d="' + escapeAttr(dk) + '">' +
@@ -5667,7 +5838,7 @@
             '<div class="stacks-book-title" data-stopen-t="' + escapeAttr(bk.title) + '" data-stopen-a="' + escapeAttr(bk.author || '') + '" data-stopen-g="' + escapeAttr(bk.genreId || '') + '" data-stopen-d="' + escapeAttr(primaryDepth) + '">' + escapeHtml(bk.title) + '</div>' +
             '<span class="stacks-ready-pill' + (bk.readyPct < 100 ? ' partial' : '') + '">' + bk.readyPct + '% ready</span>' +
           '</div>' +
-          '<div class="stacks-book-meta"><span>' + escapeHtml(bk.author || 'Non-Fiction') + '</span><span>•</span><span>' + escapeHtml(formatStacksAge(bk.lastTs)) + '</span></div>' +
+          '<div class="stacks-book-meta"><span>' + escapeHtml(bk.author || 'Non-Fiction') + '</span><span>•</span><span>' + escapeHtml(formatStacksAge(bk.lastTs)) + '</span>' + expBadge + '</div>' +
           '<div class="stacks-ready-bar"><div class="stacks-ready-fill" style="width:' + Math.max(8, bk.readyPct) + '%;"></div></div>' +
           '<div class="stacks-depth-row">' + depthBtns + '</div>' +
         '</div>' +
@@ -6251,7 +6422,7 @@
 
   // ===== END OF PART 8 OF 9 (Reply "Part 9" to finish through </html>) =====
   // --- GLOBAL EVENT LISTENERS ---
-  document.addEventListener('pointerdown', function (e) { if (reducedFx) return; var target = e.target.closest('button, .mood-card, .wave-chip, .depth-action-btn, .bnav-btn, .side-nav-btn, .sheet-action-btn, .case-filter-chip, .pal-swatch, .theme-swatch-card, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn, .goal-book-card, .sk-anim-chip, .sk-paper-chip, .pf-switch-tile, .sel-act-btn, .pc-fs-mode-chip, .pf-subtab-btn, .split-tab-btn, .stacks-chip, .stacks-depth-btn'); if (!target || target.disabled) return; var rect = target.getBoundingClientRect(); if (rect.width < 12 || rect.height < 12) return; var size = Math.max(rect.width, rect.height) * 0.8, rip = document.createElement('span'); rip.className = 'ripple-ink'; rip.style.width = size + 'px'; rip.style.height = size + 'px'; rip.style.left = (e.clientX - rect.left - size / 2) + 'px'; rip.style.top = (e.clientY - rect.top - size / 2) + 'px'; target.appendChild(rip); setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580); }, { passive:true });
+  document.addEventListener('pointerdown', function (e) { if (reducedFx) return; var target = e.target.closest('button, .mood-card, .wave-chip, .depth-action-btn, .bnav-btn, .side-nav-btn, .sheet-action-btn, .case-filter-chip, .pal-swatch, .theme-swatch-card, .kc-chip, .eq-style-chip, .conf-chip, .lab-tile, .pal-filter-btn, .goal-book-card, .sk-anim-chip, .sk-paper-chip, .pf-switch-tile, .sel-act-btn, .pc-fs-mode-chip, .pf-subtab-btn, .split-tab-btn, .stacks-chip, .stacks-depth-btn, .ml-mx-chip'); if (!target || target.disabled) return; var rect = target.getBoundingClientRect(); if (rect.width < 12 || rect.height < 12) return; var size = Math.max(rect.width, rect.height) * 0.8, rip = document.createElement('span'); rip.className = 'ripple-ink'; rip.style.width = size + 'px'; rip.style.height = size + 'px'; rip.style.left = (e.clientX - rect.left - size / 2) + 'px'; rip.style.top = (e.clientY - rect.top - size / 2) + 'px'; target.appendChild(rip); setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580); }, { passive:true });
   document.addEventListener('click', function (e) {
     var peek = $('pinPeekSheet');
     if (peek && peek.classList.contains('show') && !e.target.closest('#pinPeekSheet, #stickyChapBar')) togglePinPeekSheet(false);
@@ -6264,6 +6435,71 @@
     var dwBtn = e.target.closest('.js-dwell-btn'); if (dwBtn) { setDwellMode(dwBtn.getAttribute('data-dwell')); return; }
     var labOpen = e.target.closest('[data-labopen]'); if (labOpen) { if ($('labSwitchModal')) $('labSwitchModal').style.display = 'none'; openLabTool(labOpen.getAttribute('data-labopen')); return; }
     var pfBtn = e.target.closest('[data-palf]'); if (pfBtn) { exportPrefsState.palFilter = pfBtn.getAttribute('data-palf'); playNavSound('tap'); renderExportPaletteGrids(); return; }
+  });
+
+  // --- v8.18: 6-Mode Generation Canvas Switcher, Pinned Chapter Strip & Cover Peek QoL ---
+  if ($('mlMatrixAnimRow')) $('mlMatrixAnimRow').addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-genanim]'); if (!chip) return;
+    playNavSound('tap');
+    setGenAnimMode(chip.getAttribute('data-genanim'));
+    showToast('Gen Animation: ' + chip.textContent.trim());
+  });
+  if ($('profileGenAnimSelect')) $('profileGenAnimSelect').addEventListener('change', function () {
+    playNavSound('tap');
+    setGenAnimMode($('profileGenAnimSelect').value);
+    showToast('Gen Animation: ' + $('profileGenAnimSelect').selectedOptions[0].text);
+  });
+  if ($('mlMatrixSkipBtn')) $('mlMatrixSkipBtn').addEventListener('click', function () {
+    _mxDismissed = true;
+    mlStopMatrixGen();
+    showToast('Generating in background...');
+  });
+  if ($('scbChapStrip')) $('scbChapStrip').addEventListener('click', function (e) {
+    var pill = e.target.closest('.scb-ch-pill'); if (!pill) return;
+    var sc = pill.getAttribute('data-scb-scope'), ci = parseInt(pill.getAttribute('data-scb-idx'), 10);
+    var it = getSumState(sc).items[ci];
+    if (it && $(it.domId)) {
+      playNavSound('tap');
+      showReturnSpot(window.scrollY || 0);
+      $(it.domId).scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  });
+  if ($('ppNextUnreadBtn')) $('ppNextUnreadBtn').addEventListener('click', function () {
+    togglePinPeekSheet(false);
+    var sc = (activeMainTab === 'genres' && $('summaryView').style.display === 'block') ? 'genre' : 'discover';
+    var st = getSumState(sc);
+    if (!st.book || !st.items || !st.items.length) { showToast('No chapters loaded yet'); return; }
+    var readArr = getBookReadMarks(st.book);
+    var target = st.items.findIndex(function (x, i) { return x.content && readArr.indexOf(i) === -1; });
+    if (target === -1) { showToast('All chapters marked read ✓'); return; }
+    if ($(st.items[target].domId)) $(st.items[target].domId).scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+  if ($('ppFlowToggleBtn')) $('ppFlowToggleBtn').addEventListener('click', function () {
+    togglePinPeekSheet(false);
+    if (ttsEngine === 'silent' && ttsState === 'playing') { stopAudio(false); return; }
+    setTtsTier('silent');
+    if (activeMainTab === 'genres' && $('summaryView').style.display === 'block') {
+      var f = findNextPlayableSummaryIdx('genre', Math.max(0, ttsSummaryIdx));
+      if (f !== -1) startSummaryAudio('genre', f);
+    } else if (activeDiscoverDepth === 'exhaustive') {
+      var fd = findNextPlayableSummaryIdx('discover', Math.max(0, ttsSummaryIdx));
+      if (fd !== -1) startSummaryAudio('discover', fd);
+    } else if (currentCards.length) {
+      startDiscoverAudio();
+    }
+  });
+  if ($('ppMarkDoneBtn')) $('ppMarkDoneBtn').addEventListener('click', function () {
+    togglePinPeekSheet(false);
+    var b = (activeMainTab === 'genres' && $('summaryView').style.display === 'block') ? sumStates.genre.book : currentBook;
+    if (!b) return;
+    setBookShelfStatus(b, 'finished');
+    var sc = (activeMainTab === 'genres' && $('summaryView').style.display === 'block') ? 'genre' : 'discover';
+    var st = getSumState(sc);
+    if (st.book && st.items) st.items.forEach(function (_, i) { markSectionRead(st.book, i); });
+    applyReadMarksToSummary(sc);
+    setPinProgress(100);
+    playNavSound('complete');
+    showToast('Marked "' + b.title + '" as Finished ✓');
   });
 
   // --- v8.17: Mini-Player Quick WPM Cycle for Visual Silent Flow ---
@@ -6468,7 +6704,7 @@
   (function setupMainTabSwipe() {
     var root = $('mainSwipeRoot'), edgeL = $('tabEdgeLeft'), edgeR = $('tabEdgeRight'), ptrPill = $('ptrPill'); if (!root) return;
     var sx = 0, sy = 0, tracking = false, lockedHoriz = false, ptrStartY = 0, ptrActive = false;
-    var SKIP_SEL = 'input,textarea,select,.card-stage,.insight-card,.situation-strip,.toc-strip,.lens-strip,.spine-shelf,.constellation-box,.mm-canvas-box,.cmp-table-wrap,.case-filter-row,.sketchbook-grid,.srs-swipe-card,.exp-swipe-row,.read-next-dock,.lab-pinned-row,.kc-filter-row,.goal-shelf-row,.sk-anim-bar,.sk-paper-bar,.era-timeline,.depth-regen-bar,.pp-depths,.anchor-cue-row,.chapter-rail,.stacks-chip-row';
+    var SKIP_SEL = 'input,textarea,select,.card-stage,.insight-card,.situation-strip,.toc-strip,.lens-strip,.spine-shelf,.constellation-box,.mm-canvas-box,.cmp-table-wrap,.case-filter-row,.sketchbook-grid,.srs-swipe-card,.exp-swipe-row,.read-next-dock,.lab-pinned-row,.kc-filter-row,.goal-shelf-row,.sk-anim-bar,.sk-paper-bar,.era-timeline,.depth-regen-bar,.pp-depths,.anchor-cue-row,.chapter-rail,.stacks-chip-row,.scb-chap-strip';
     root.addEventListener('touchstart', function (e) { if (e.touches.length !== 1 || document.body.classList.contains('zen-mode') || document.body.classList.contains('book-reader-open')) { tracking = false; ptrActive = false; return; } if (window.scrollY <= 4 && activeMainTab === 'discover' && !e.target.closest('button,input,textarea,.card-stage')) { ptrStartY = e.touches[0].clientY; ptrActive = true; } else ptrActive = false; if (e.target.closest(SKIP_SEL)) { tracking = false; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true; lockedHoriz = false; }, { passive:true });
     root.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (!t) return; if (ptrActive && ptrPill) { var dyPtr = t.clientY - ptrStartY; if (dyPtr > 38 && window.scrollY <= 4) { ptrPill.classList.add('show'); ptrPill.style.top = Math.min(28, Math.round(dyPtr * 0.25) - 6) + 'px'; if ($('ptrText')) $('ptrText').textContent = dyPtr > 95 ? 'Release to shuffle picks' : 'Pull to shuffle'; } } if (!tracking || reducedFx) return; var dx = t.clientX - sx, dy = t.clientY - sy; if (!lockedHoriz) { if (Math.abs(dy) > Math.abs(dx) * 1.1 && Math.abs(dx) < 16) { tracking = false; return; } if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.3) lockedHoriz = true; else return; } var panel = $(activeMainTab + 'View'); if (!panel) return; var idx = MAIN_TAB_ORDER.indexOf(activeMainTab), atStart = dx > 0 && idx === 0, atEnd = dx < 0 && idx === MAIN_TAB_ORDER.length - 1, damp = (atStart || atEnd) ? 0.14 : 0.32; panel.classList.add('tab-anim-drag'); panel.style.transform = 'translateX(' + (dx * damp).toFixed(1) + 'px)'; if (edgeL) edgeL.classList.toggle('show', dx > 42 && !atStart); if (edgeR) edgeR.classList.toggle('show', dx < -42 && !atEnd); }, { passive:true });
     root.addEventListener('touchend', function (e) { var t = (e.changedTouches && e.changedTouches[0]), panel = $(activeMainTab + 'View'); if (panel) { panel.classList.remove('tab-anim-drag'); panel.style.transform = ''; } if (edgeL) edgeL.classList.remove('show'); if (edgeR) edgeR.classList.remove('show'); if (ptrActive && ptrPill) { var dyPtr = t ? (t.clientY - ptrStartY) : 0; ptrPill.classList.remove('show'); ptrPill.style.top = '-48px'; ptrActive = false; if (dyPtr > 95 && window.scrollY <= 4 && activeMainTab === 'discover' && !discoverLoading) { tracking = false; loadMoodRandom10(currentMood, true); return; } } if (!tracking || !t) return; tracking = false; lockedHoriz = false; var dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.45) return; var idx = MAIN_TAB_ORDER.indexOf(activeMainTab); if (idx === -1) return; if (dx < 0 && idx < MAIN_TAB_ORDER.length - 1) switchMainTab(MAIN_TAB_ORDER[idx + 1], 'right'); else if (dx > 0 && idx > 0) switchMainTab(MAIN_TAB_ORDER[idx - 1], 'left'); }, { passive:true });
