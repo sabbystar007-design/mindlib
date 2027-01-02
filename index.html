@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MindLib v8.16 — Stacks Tab, Collapsible Rail, Toggleable Folio Dock &amp; Organized Lab</title>
+  <title>MindLib v8.17 — Visual Silent Flow, Stacks Tab, Collapsible Rail, Folio Toggle &amp; Organized Lab</title>
   <meta name="theme-color" content="#0b101a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -785,6 +785,12 @@
     .lab-bucket-count { font-size:0.6rem; font-weight:800; color:var(--accent); background:var(--glow); padding:1px 7px; border-radius:999px; }
     .lab-tile.is-filtered-out { display:none !important; }
     .lab-bucket-section.is-empty { display:none !important; }
+
+    /* ===== v8.17: VISUAL SILENT FLOW (NO TTS / NO AI) WPM CONTROLS ===== */
+    .flow-wpm-row { display:none; align-items:center; gap:5px; flex-wrap:wrap; }
+    .flow-wpm-row.show { display:flex; }
+    .flow-wpm-pill { font-size:0.62rem; font-weight:800; color:var(--accent); font-family:"JetBrains Mono",monospace; min-width:54px; text-align:center; }
+    .mp-chip.flow-wpm-btn { border-color:var(--accent); color:var(--accent); font-family:"JetBrains Mono",monospace; }
   </style>
 </head>
 <body>
@@ -1548,7 +1554,18 @@
               <div class="gender-switch">
                 <button type="button" class="gender-btn js-tts-tier-btn active" data-ttstier="device">Device (Free)</button>
                 <button type="button" class="gender-btn js-tts-tier-btn" data-ttstier="hd">HD (Gemini)</button>
+                <button type="button" class="gender-btn js-tts-tier-btn" data-ttstier="silent">Visual (Silent)</button>
               </div>
+            </div>
+            <div class="flow-wpm-row js-flow-wpm-row">
+              <span class="anim-label">Flow Speed</span>
+              <button type="button" class="anim-btn js-flow-step" data-delta="-25">−25</button>
+              <span class="flow-wpm-pill js-flow-wpm-val">280 WPM</span>
+              <button type="button" class="anim-btn js-flow-step" data-delta="25">+25</button>
+              <button type="button" class="anim-btn js-flow-preset" data-wpm="200">200</button>
+              <button type="button" class="anim-btn js-flow-preset" data-wpm="280">280</button>
+              <button type="button" class="anim-btn js-flow-preset" data-wpm="360">360</button>
+              <button type="button" class="anim-btn js-flow-preset" data-wpm="450">450</button>
             </div>
             <div class="voice-bar"><span class="anim-label">Writing Voice</span><select class="voice-select" id="discWriteVoiceSelect"></select></div>
             <div class="voice-bar"><div class="gender-switch"><button type="button" class="gender-btn js-gender-male active">Male</button><button type="button" class="gender-btn js-gender-female">Female</button></div><select class="voice-select js-voice-select"></select></div>
@@ -1694,7 +1711,18 @@
               <div class="gender-switch">
                 <button type="button" class="gender-btn js-tts-tier-btn active" data-ttstier="device">Device (Free)</button>
                 <button type="button" class="gender-btn js-tts-tier-btn" data-ttstier="hd">HD (Gemini)</button>
+                <button type="button" class="gender-btn js-tts-tier-btn" data-ttstier="silent">Visual (Silent)</button>
               </div>
+            </div>
+            <div class="flow-wpm-row js-flow-wpm-row">
+              <span class="anim-label">Flow Speed</span>
+              <button type="button" class="anim-btn js-flow-step" data-delta="-25">−25</button>
+              <span class="flow-wpm-pill js-flow-wpm-val">280 WPM</span>
+              <button type="button" class="anim-btn js-flow-step" data-delta="25">+25</button>
+              <button type="button" class="anim-btn js-flow-preset" data-wpm="200">200</button>
+              <button type="button" class="anim-btn js-flow-preset" data-wpm="280">280</button>
+              <button type="button" class="anim-btn js-flow-preset" data-wpm="360">360</button>
+              <button type="button" class="anim-btn js-flow-preset" data-wpm="450">450</button>
             </div>
             <div class="voice-bar"><div class="gender-switch"><button type="button" class="gender-btn js-gender-male active">Male</button><button type="button" class="gender-btn js-gender-female">Female</button></div><select class="voice-select js-voice-select"></select></div>
             <div class="anim-row">
@@ -1719,7 +1747,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3 (NEW 5TH TAB): STACKS (READING-FIRST CACHED SHELF) ==================== -->
+      <!-- ==================== TAB 3 (5TH TAB): STACKS (READING-FIRST CACHED SHELF) ==================== -->
       <section id="stacksView" class="tab-panel">
         <div class="stacks-header-strip">
           <div>
@@ -2101,7 +2129,7 @@
   <button type="button" class="bnav-btn js-nav-btn" data-view="profile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
 </nav>
 
-<!-- Polished Compact Mini Audio Player -->
+<!-- Polished Compact Mini Audio Player (w/ Visual Silent Flow WPM Chip) -->
 <div id="miniPlayer" class="mini-player">
   <div class="mp-row">
     <div id="mpMiniCover" class="mp-mini-cover live-book-anim" data-bookanim="liquid" title="Expand Listening Focus"><span class="lba-fx"></span><span class="lba-done-badge">✓</span></div>
@@ -2121,6 +2149,7 @@
   <div class="mp-extra">
     <span id="mpPrefetchLabel">Ready</span>
     <div style="display:flex;gap:4px;align-items:center;">
+      <button type="button" id="mpFlowWpmBtn" class="mp-chip flow-wpm-btn" style="display:none;" title="Cycle Silent Flow WPM">280 WPM</button>
       <button type="button" id="mpAmbientBtn" class="mp-chip">🌧 Mix</button>
       <button type="button" id="mpSpeedBtn" class="mp-chip">1×</button>
       <button type="button" id="mpSleepBtn" class="mp-chip">Sleep</button>
@@ -2198,7 +2227,7 @@
   };
   var AI_TIER_LABELS = {
     seed:'Seed JSON', local:'Local Cache', kv:'Shared KV', gemini:'Gemini',
-    workers:'Workers AI', openrouter:'OpenRouter', groq:'Groq', direct:'Personal Key', offline:'Offline'
+    workers:'Workers AI', openrouter:'OpenRouter', groq:'Groq', direct:'Personal Key', silent:'Silent Flow', offline:'Offline'
   };
 
   // Shared Mental Model Index for Cross-Book Smart Links
@@ -2372,13 +2401,13 @@
 
   var TOUR_SLIDES = [
     { emoji:'⚡', title:'1. Zero-Cost Architecture & Multi-Provider Failover', body:'MindLib serves cached books from IndexedDB + seed_books.json first, then checks the shared Cloudflare KV cache, and automatically fails over from Gemini to Workers AI, OpenRouter Free, and Groq.' },
-    { emoji:'🔇', title:'2. Device Voice (Free) + Scroll-Sound Fix', body:'Audio now defaults to zero-cost device speechSynthesis (with HD Gemini TTS one tap away). Scrolling no longer triggers stray modalClose sounds.' },
+    { emoji:'🔇', title:'2. Device Voice (Free) + Scroll-Sound Fix', body:'Audio now defaults to zero-cost device speechSynthesis (with HD Gemini TTS one tap away, or Visual Silent Flow with zero audio/AI). Scrolling no longer triggers stray modalClose sounds.' },
     { emoji:'🌓', title:'3. High-Contrast Dark Themes, Split Desk & Lab Tools', body:'Enjoy crisp contrast across all 12 dark themes, the Chapter Rail scrubber, PC Split-Pane Desk, Reverse MindLib, Pre-Mortem, Voice-to-Card, Synthesis Essay, and Sunday Reader.' }
   ];
 
   var MANUAL_SECTIONS = [
-    { title:'Zero-Cost Multi-Provider Architecture (v8.14)', body:'Tier 1: Local IndexedDB + static seed_books.json. Tier 2: Shared Cloudflare KV cache on the Worker. Tier 3: Automatic failover from Gemini → Cloudflare Workers AI → OpenRouter (:free) → Groq. Tier 4: Optional personal Gemini API key in API Access. The pill in the top banner shows which tier served your latest request.' },
-    { title:'Device Voice (Free) vs. HD Voice (Gemini TTS)', body:'Inside the Voice Panel, TTS defaults to Device (Free) so listening never burns API quota while keeping word sync, speed controls, sleep timer, and ambient mixing. Switch to HD (Gemini) anytime for studio voices.' },
+    { title:'Zero-Cost Multi-Provider Architecture (v8.17)', body:'Tier 1: Local IndexedDB + static seed_books.json. Tier 2: Shared Cloudflare KV cache on the Worker. Tier 3: Automatic failover from Gemini → Cloudflare Workers AI → OpenRouter (:free) → Groq. Tier 4: Optional personal Gemini API key in API Access. The pill in the top banner shows which tier served your latest request.' },
+    { title:'Device Voice (Free), HD Voice (Gemini) & Visual (Silent Flow)', body:'Inside the Voice Panel, pick Device (Free) for browser speechSynthesis, HD (Gemini) for studio voices, or Visual (Silent) for a zero-AI, zero-audio word-by-word animated pacer using your 14 Text Sync animations and WPM speed controls.' },
     { title:'Dark-Theme Contrast & Scroll-Sound Fix', body:'Every dark theme sets color-scheme: dark along with bright high-contrast text, muted, border, and native control colors. togglePinPeekSheet() now returns early when already closed so scrolling never plays stray sounds.' },
     { title:'Chapter Rail Scrubber & Card Dog-Ear Fold', body:'On Exhaustive monographs and Cases, drag the right-edge vertical rail to preview and jump to chapters instantly. Colored dots mark Fuzzy chapters (coral), Notes (blue), and Highlights (gold). Saving a card folds its top-right corner like a dog-ear.' },
     { title:'PC Split-Pane Reading Desk', body:'On desktop screens (>= 1100px), tap ◫ Split in the Discover or Genres deck header to dock a Study Desk on the right with live Scratchpad Notes, Ask This Book chat, and your A–Z Mental Model Wiki.' },
@@ -2564,19 +2593,52 @@
     return ent[depth] || null;
   }
 
-  // v8.14 Zero-Cost TTS Tier Preference (default: 'device' free browser voice)
-  function getTtsTier() { return safeGet('mindlib_tts_tier') === 'hd' ? 'hd' : 'device'; }
+  // v8.17: 3-way TTS tier ('device' free browser, 'hd' Gemini, 'silent' zero-AI visual pacer)
+  function getTtsTier() {
+    var v = safeGet('mindlib_tts_tier');
+    return (v === 'hd' || v === 'silent') ? v : 'device';
+  }
   function setTtsTier(tier) {
-    var next = tier === 'hd' ? 'hd' : 'device';
+    var next = (tier === 'hd' || tier === 'silent') ? tier : 'device';
     safeSet('mindlib_tts_tier', next);
     syncTtsTierUI();
-    showToast(next === 'hd' ? 'TTS: HD (Gemini API)' : 'TTS: Device Voice (Free)');
+    showToast(
+      next === 'hd' ? 'TTS: HD (Gemini API)' :
+      (next === 'silent' ? 'TTS: Visual Flow (No Audio / No AI)' : 'TTS: Device Voice (Free)')
+    );
   }
   function syncTtsTierUI() {
     var t = getTtsTier();
     document.querySelectorAll('.js-tts-tier-btn').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-ttstier') === t);
     });
+    document.querySelectorAll('.js-flow-wpm-row').forEach(function (row) {
+      row.classList.toggle('show', t === 'silent');
+    });
+    if ($('mpFlowWpmBtn')) $('mpFlowWpmBtn').style.display = (t === 'silent' || ttsEngine === 'silent') ? 'inline-block' : 'none';
+    syncFlowWpmUI();
+  }
+  function setFlowWpm(val) {
+    var next = Math.max(140, Math.min(650, Math.round((Number(val) || 280) / 5) * 5));
+    flowWpm = next;
+    safeSet('mindlib_flow_wpm', String(next));
+    syncFlowWpmUI();
+    if (ttsEngine === 'silent' && activeTokens.length && typeof buildSilentTimeline === 'function') {
+      var curIdx = Math.max(0, lastActiveWordIdx);
+      var built = buildSilentTimeline(activeTokens, flowWpm);
+      flowTimeline = built.timeline;
+      flowDurationSec = built.duration;
+      flowElapsedSec = (flowTimeline[curIdx] && flowTimeline[curIdx].startSec) || 0;
+      setPrefetchLabel('Silent Flow · ' + flowWpm + ' WPM');
+    }
+  }
+  function syncFlowWpmUI() {
+    var lbl = flowWpm + ' WPM';
+    document.querySelectorAll('.js-flow-wpm-val').forEach(function (el) { el.textContent = lbl; });
+    document.querySelectorAll('.js-flow-preset').forEach(function (btn) {
+      btn.classList.toggle('active', Number(btn.getAttribute('data-wpm')) === flowWpm);
+    });
+    if ($('mpFlowWpmBtn')) $('mpFlowWpmBtn').textContent = lbl;
   }
 
   // Persistent Jargon-to-Wiki Store
@@ -2735,6 +2797,9 @@
 
   var ttsAudio = new Audio(), audioCache = new Map(), audioDecodeCtx = null, activeUtterance = null, ttsState = 'idle', ttsEngine = 'none', ttsMode = 'none', ttsSumScope = 'genre', ttsSummaryIdx = -1, ttsDebateIdx = -1, ttsCouncilIdx = -1, commuteQueue = [], commuteIdx = 0, activeSpeechId = 0, syncRafId = null, activeHostEl = null, activeTokens = [], activeSentences = [], activeVerbatim = '', activeCacheKey = '', lastActiveWordIdx = -1, userScrollPausedUntil = 0, suppressWordClickUntil = 0, prefetchInFlightKey = '', isScrubbingAudio = false;
   var currentSpeed = Number(safeGet('mindlib_tts_speed')||1)||1; if (SPEED_STEPS.indexOf(currentSpeed)===-1) currentSpeed = 1;
+  // v8.17: Visual Silent Flow state (zero-AI, zero-TTS animated text pacer)
+  var flowWpm = Math.max(140, Math.min(650, Number(safeGet('mindlib_flow_wpm') || 280) || 280));
+  var flowRafId = null, flowLastTs = 0, flowElapsedSec = 0, flowDurationSec = 1, flowTimeline = null;
   var sleepMode = 'off', sleepEndTs = 0, sleepTimerId = null, sleepTickId = null;
   var ambientState = { ctx:null, layers:{ 1:{nodes:[],gain:null,mode:'off',vol:0.35}, 2:{nodes:[],gain:null,mode:'off',vol:0.25} } };
   var exportCtx = { open:false, running:false, cancelled:false, runId:0, title:'', fileBase:'mindlib_audio', items:[], currentIndex:0, collectedPcm:[], chapterCues:[] };
@@ -4125,7 +4190,7 @@
   function syncMediaSession(title, artist) {
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: title || 'MindLib', artist: artist || 'SUAESTHETIC', album: 'MindLib v8.16' });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: title || 'MindLib', artist: artist || 'SUAESTHETIC', album: 'MindLib v8.17' });
       navigator.mediaSession.playbackState = ttsState === 'playing' ? 'playing' : 'paused';
       navigator.mediaSession.setActionHandler('play', function () { togglePlayPauseUnified(true); });
       navigator.mediaSession.setActionHandler('pause', function () { togglePlayPauseUnified(false); });
@@ -4135,6 +4200,14 @@
   }
   function togglePlayPauseUnified(forcePlay) {
     haptic(10);
+    if (ttsEngine === 'silent') {
+      var shouldPlay = (forcePlay === true) ? true : (ttsState !== 'playing');
+      ttsState = shouldPlay ? 'playing' : 'paused';
+      if (shouldPlay) { flowLastTs = performance.now(); requestWakeLock(); startVizLoop(); }
+      else { releaseWakeLock(); }
+      updatePlayButtonsUI(); setPcFsBarUI();
+      return;
+    }
     if (ttsEngine === 'gemini') {
       if (forcePlay === true || ttsAudio.paused) {
         applyVoiceToneEq(uiPrefs && uiPrefs.voiceToneEq);
@@ -4197,6 +4270,91 @@
   function buildCombinedWavBlob(segs, sr) { var len = 0; segs.forEach(function (s) { len += s.length; }); return new Blob([buildWavHeader(len, sr)].concat(segs), { type:'audio/wav' }); }
   function triggerBlobDownload(blob, filename) { var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 1800); }
   function buildWeightedTimeline(tokens, startT, endT) { var dwell = getDwellCfg(), span = Math.max(0.2, endT - startT), totalW = 0; tokens.forEach(function (t) { totalW += t.weight + (t.pauseAfter || 0) * dwell.pauseMult; }); totalW = Math.max(0.01, totalW); var cur = startT; return tokens.map(function (t) { var p = (t.pauseAfter || 0) * dwell.pauseMult, s = cur, wd = span * (t.weight / totalW); cur += span * ((t.weight + p) / totalW); return { startSec: Math.max(startT, s - 0.04), endSec: Math.min(endT, s + wd + dwell.tailHoldSec) }; }); }
+  // v8.17: Zero-AI, Zero-TTS Visual Silent Flow timeline & player
+  function buildSilentTimeline(tokens, wpm) {
+    var dwell = getDwellCfg(), rate = Math.max(140, Math.min(650, Number(wpm) || 280));
+    var baseSecPerWeight = (60 / rate) * 0.78, cur = 0, out = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i], w = Math.max(0.5, t.weight || 1);
+      var isGolden = t.el && t.el.closest && t.el.closest('.golden-callout');
+      var isMove = t.el && t.el.closest && t.el.closest('.beat-move');
+      var factor = isGolden ? 1.24 : (isMove ? 1.15 : 1);
+      var dur = Math.max(0.11, w * baseSecPerWeight * factor);
+      out.push({ startSec: cur, endSec: cur + dur + dwell.tailHoldSec });
+      cur += dur + (t.pauseAfter || 0) * dwell.pauseMult * 0.45;
+    }
+    return { timeline: out, duration: Math.max(1, cur) };
+  }
+  function stopSilentFlow() {
+    if (flowRafId) { cancelAnimationFrame(flowRafId); flowRafId = null; }
+    flowLastTs = 0;
+  }
+  function startSilentFlow(speechId, seekWordIdx) {
+    stopSilentFlow();
+    if (!activeTokens.length) { handleQueueItemEnded(speechId); return; }
+    var built = buildSilentTimeline(activeTokens, flowWpm);
+    flowTimeline = built.timeline;
+    flowDurationSec = built.duration;
+    var startIdx = Math.max(0, Math.min(activeTokens.length - 1, seekWordIdx || 0));
+    flowElapsedSec = (flowTimeline[startIdx] && flowTimeline[startIdx].startSec) || 0;
+    ttsEngine = 'silent';
+    ttsState = 'playing';
+    userScrollPausedUntil = 0;
+    lastLfSentIdx = -1;
+    requestWakeLock();
+    if ($('mpFlowWpmBtn')) { $('mpFlowWpmBtn').style.display = 'inline-block'; $('mpFlowWpmBtn').textContent = flowWpm + ' WPM'; }
+    if (activeHostEl) {
+      activeHostEl.setAttribute('data-anim', getAnimStyle());
+      activeHostEl.setAttribute('data-eq', eqStyle);
+      activeHostEl.classList.add('tts-running');
+      if (ttsMode === 'summary') activeHostEl.classList.add('active-chapter');
+      if (ttsMode === 'debate') activeHostEl.classList.add('active-round');
+      if (ttsMode === 'quotes') activeHostEl.classList.add('active-quote');
+    }
+    updatePlayButtonsUI();
+    setPrefetchLabel('Silent Flow · ' + flowWpm + ' WPM');
+    applyHighlightFull(startIdx);
+    startVizLoop();
+    flowLastTs = performance.now();
+
+    function step(now) {
+      if (speechId !== activeSpeechId) { stopSilentFlow(); return; }
+      if (ttsState !== 'playing') { flowLastTs = now; flowRafId = requestAnimationFrame(step); return; }
+      var dt = Math.min(0.25, Math.max(0, (now - flowLastTs) / 1000)) * currentSpeed;
+      flowLastTs = now;
+      flowElapsedSec += dt;
+
+      var idx = findTokenAtTime(flowTimeline, flowElapsedSec);
+      updateHighlightFast(idx);
+
+      var pct = Math.max(0, Math.min(100, (flowElapsedSec / flowDurationSec) * 100));
+      if (!isScrubbingAudio) {
+        if ($('mpScrubBar')) $('mpScrubBar').value = pct.toFixed(1);
+        if ($('lfScrubBar')) $('lfScrubBar').value = pct.toFixed(1);
+      }
+      if ($('lfPlayRingFg')) $('lfPlayRingFg').setAttribute('stroke-dashoffset', (LF_PLAY_RING_CIRC * (1 - pct / 100)).toFixed(1));
+      var fT = formatTimeSec(flowElapsedSec), fD = formatTimeSec(flowDurationSec);
+      if ($('mpCurTime')) $('mpCurTime').textContent = fT;
+      if ($('mpDurTime')) $('mpDurTime').textContent = fD;
+      if ($('lfCurTime')) $('lfCurTime').textContent = fT;
+      if ($('lfDurTime')) $('lfDurTime').textContent = fD;
+
+      var pulse = (0.35 + 0.35 * Math.sin(now * 0.008)).toFixed(2);
+      document.documentElement.style.setProperty('--tts-energy', pulse);
+      if (activeHostEl) {
+        activeHostEl.style.setProperty('--tts-progress', pct.toFixed(1) + '%');
+        activeHostEl.style.setProperty('--tts-energy', pulse);
+      }
+
+      if (flowElapsedSec >= flowDurationSec) {
+        stopSilentFlow();
+        handleQueueItemEnded(speechId);
+        return;
+      }
+      flowRafId = requestAnimationFrame(step);
+    }
+    flowRafId = requestAnimationFrame(step);
+  }
   async function analyzeWavAndAlign(wavBlob, tokens) { try { var ctx = getAudioDecodeCtx(); if (!tokens || !tokens.length || !ctx) return null; var buf = await ctx.decodeAudioData(await wavBlob.arrayBuffer()), chan = buf.getChannelData(0), sr = buf.sampleRate, dur = buf.duration, bs = Math.max(1, Math.floor(sr * 0.05)), bins = new Float32Array(Math.ceil(chan.length / bs)); for (var b = 0; b < bins.length; b++) { var sq = 0, n = 0, st = b * bs, en = Math.min(chan.length, st + bs); for (var k = st; k < en; k += 4) { sq += chan[k] * chan[k]; n++; } bins[b] = Math.min(1, Math.sqrt(sq / Math.max(1, n)) / 0.25); } return { timeline:buildWeightedTimeline(tokens, 0.08, Math.max(0.4, dur - 0.1)), energyBins:bins, duration:dur }; } catch (e) { return null; } }
   function findTokenAtTime(tl, t) { var lo = 0, hi = tl.length - 1, ans = 0; while (lo <= hi) { var mid = (lo + hi) >> 1; if (tl[mid] && tl[mid].startSec <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
   function findTokenAtChar(tokens, ci) { var lo = 0, hi = tokens.length - 1, ans = 0; while (lo <= hi) { var mid = (lo + hi) >> 1; if (tokens[mid].charStart <= ci) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
@@ -4205,21 +4363,21 @@
   function cyclePlaybackSpeed() { haptic(); playNavSound('tap'); currentSpeed = SPEED_STEPS[(SPEED_STEPS.indexOf(currentSpeed) + 1) % SPEED_STEPS.length]; safeSet('mindlib_tts_speed', String(currentSpeed)); try { ttsAudio.playbackRate = currentSpeed; } catch (e) {} if ($('mpSpeedBtn')) $('mpSpeedBtn').textContent = currentSpeed + '×'; showToast('Speed: ' + currentSpeed + '×'); }
   function clearSleepTimer() { sleepMode = 'off'; sleepEndTs = 0; if (sleepTimerId) { clearTimeout(sleepTimerId); sleepTimerId = null; } if (sleepTickId) { clearInterval(sleepTickId); sleepTickId = null; } try { ttsAudio.volume = 1; } catch (e) {} if ($('mpSleepBtn')) $('mpSleepBtn').textContent = 'Sleep'; }
   function cycleSleepTimer() { haptic(); playNavSound('tap'); var next = SLEEP_MODES[(SLEEP_MODES.indexOf(sleepMode) + 1) % SLEEP_MODES.length]; clearSleepTimer(); sleepMode = next; if (next === '10' || next === '20') { var m = parseInt(next, 10); sleepEndTs = Date.now() + m * 60000; sleepTickId = setInterval(function () { var remSec = (sleepEndTs - Date.now()) / 1000; if (remSec <= 60 && remSec > 0) { var fade = Math.max(0.05, remSec / 60); try { ttsAudio.volume = fade; } catch (e) {} [1, 2].forEach(function (sl) { var ly = ambientState.layers[sl]; if (ly && ly.gain) ly.gain.gain.value = ly.vol * 0.42 * fade; }); } }, 1500); sleepTimerId = setTimeout(function () { stopAudio(false); showToast('Sleep timer ended 🌙'); }, m * 60000); if ($('mpSleepBtn')) $('mpSleepBtn').textContent = m + 'm'; } else if (next === 'end') { if ($('mpSleepBtn')) $('mpSleepBtn').textContent = 'End'; } }
-  function updateMiniPlayer(show, kicker, title) { var mp = $('miniPlayer'); mp.classList.toggle('show', Boolean(show)); document.body.classList.toggle('has-mini-player', Boolean(show)); if (show) { $('miniPlayerKicker').textContent = kicker || 'Playing'; $('miniPlayerTitle').textContent = title || ''; if ($('mpSpeedBtn')) $('mpSpeedBtn').textContent = currentSpeed + '×'; syncListenFocusCover(currentBook); syncListenFocusMeta(true); syncMediaSession(title, currentBook && currentBook.author); } }
+  function updateMiniPlayer(show, kicker, title) { var mp = $('miniPlayer'); mp.classList.toggle('show', Boolean(show)); document.body.classList.toggle('has-mini-player', Boolean(show)); if (show) { $('miniPlayerKicker').textContent = kicker || 'Playing'; $('miniPlayerTitle').textContent = title || ''; if ($('mpSpeedBtn')) $('mpSpeedBtn').textContent = currentSpeed + '×'; if ($('mpFlowWpmBtn')) { $('mpFlowWpmBtn').style.display = (getTtsTier() === 'silent' || ttsEngine === 'silent') ? 'inline-block' : 'none'; $('mpFlowWpmBtn').textContent = flowWpm + ' WPM'; } syncListenFocusCover(currentBook); syncListenFocusMeta(true); syncMediaSession(title, currentBook && currentBook.author); } }
   function setPrefetchLabel(txt) { if ($('mpPrefetchLabel')) $('mpPrefetchLabel').textContent = txt || 'Ready'; }
   function updatePlayButtonsUI() {
-    var dBtn = $('cardPlayBtn'); if (dBtn) { var dA = ttsMode === 'discover' && ttsState === 'playing', dL = ttsMode === 'discover' && ttsState === 'loading'; dBtn.classList.toggle('playing', dA); dBtn.innerHTML = dL ? '<span>Tuning...</span>' : (dA ? '<span class="wave-bars"><span></span><span></span><span></span></span><span>Stop</span>' : '<span>▶ Listen</span>'); }
-    ['discover', 'genre'].forEach(function (sc) { var els = getSumEls(sc), fBtn = $(els.playFull); if (fBtn) fBtn.textContent = (ttsMode === 'summary' && ttsSumScope === sc && (ttsState === 'playing' || ttsState === 'loading')) ? '■ Stop Summary Audio' : '▶ Play Full Summary'; document.querySelectorAll('#' + els.toc + ' .toc-chip').forEach(function (c) { c.classList.toggle('active', ttsMode === 'summary' && ttsSumScope === sc && ttsSummaryIdx === parseInt(c.getAttribute('data-sidx'),10)); }); });
+    var dBtn = $('cardPlayBtn'); if (dBtn) { var dA = ttsMode === 'discover' && ttsState === 'playing', dL = ttsMode === 'discover' && ttsState === 'loading'; dBtn.classList.toggle('playing', dA); dBtn.innerHTML = dL ? '<span>Tuning...</span>' : (dA ? '<span class="wave-bars"><span></span><span></span><span></span></span><span>Stop</span>' : (getTtsTier() === 'silent' ? '<span>▶ Flow</span>' : '<span>▶ Listen</span>')); }
+    ['discover', 'genre'].forEach(function (sc) { var els = getSumEls(sc), fBtn = $(els.playFull); if (fBtn) fBtn.textContent = (ttsMode === 'summary' && ttsSumScope === sc && (ttsState === 'playing' || ttsState === 'loading')) ? '■ Stop Summary Audio' : (getTtsTier() === 'silent' ? '▶ Flow Full Summary' : '▶ Play Full Summary'); document.querySelectorAll('#' + els.toc + ' .toc-chip').forEach(function (c) { c.classList.toggle('active', ttsMode === 'summary' && ttsSumScope === sc && ttsSummaryIdx === parseInt(c.getAttribute('data-sidx'),10)); }); });
     if ($('quoteReelPlayBtn')) $('quoteReelPlayBtn').textContent = (ttsMode === 'quotes' && (ttsState === 'playing' || ttsState === 'loading')) ? '■ Stop Reel' : '▶ Quote Reel';
     if ($('playDebateBtn')) $('playDebateBtn').textContent = (ttsMode === 'debate' && (ttsState === 'playing' || ttsState === 'loading')) ? '■ Stop Debate' : '▶ Play Debate';
     if ($('playCouncilBtn')) $('playCouncilBtn').textContent = (ttsMode === 'council' && (ttsState === 'playing' || ttsState === 'loading')) ? '■ Stop Council' : '▶ Play All 3';
     if ($('scbPlayBtn')) $('scbPlayBtn').textContent = (ttsMode === 'summary' && ttsState === 'playing') ? '■ Stop' : '▶ Play';
     if ($('scbEq')) $('scbEq').classList.toggle('playing', ttsState === 'playing');
-    document.querySelectorAll('.js-chap-play').forEach(function (btn) { var sc = btn.getAttribute('data-scope')||'genre', idx = parseInt(btn.getAttribute('data-sidx'),10), isMe = ttsMode === 'summary' && ttsSumScope === sc && ttsSummaryIdx === idx; btn.classList.toggle('playing', isMe && ttsState === 'playing'); btn.innerHTML = (isMe && ttsState === 'loading') ? '<span>Tuning...</span>' : ((isMe && ttsState === 'playing') ? '<span class="wave-bars"><span></span><span></span><span></span></span><span>Stop</span>' : '<span>▶ Listen</span>'); });
+    document.querySelectorAll('.js-chap-play').forEach(function (btn) { var sc = btn.getAttribute('data-scope')||'genre', idx = parseInt(btn.getAttribute('data-sidx'),10), isMe = ttsMode === 'summary' && ttsSumScope === sc && ttsSummaryIdx === idx; btn.classList.toggle('playing', isMe && ttsState === 'playing'); btn.innerHTML = (isMe && ttsState === 'loading') ? '<span>Tuning...</span>' : ((isMe && ttsState === 'playing') ? '<span class="wave-bars"><span></span><span></span><span></span></span><span>Stop</span>' : (getTtsTier() === 'silent' ? '<span>▶ Flow</span>' : '<span>▶ Listen</span>')); });
     setPcFsBarUI(); syncListenFocusMeta(false);
   }
   function stopAudio(keepMode) {
-    activeSpeechId++; activeUtterance = null; if (syncRafId) { cancelAnimationFrame(syncRafId); syncRafId = null; } ttsEngine = 'none';
+    activeSpeechId++; activeUtterance = null; if (syncRafId) { cancelAnimationFrame(syncRafId); syncRafId = null; } stopSilentFlow(); ttsEngine = 'none';
     try { ttsAudio.pause(); ttsAudio.currentTime = 0; ttsAudio.volume = 1; } catch (e) {} if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     clearHostVisual(activeHostEl, activeTokens); lastActiveWordIdx = -1; lastLfSentIdx = -1; ttsState = 'idle';
     if (!keepMode) {
@@ -4330,6 +4488,15 @@
   async function playItemWithTTS(cacheKey, verbatim, toneStyle, voiceOverride) {
     activeCacheKey = cacheKey; activeSentences = buildSentenceRanges(activeTokens); lastLfSentIdx = -1;
     var prefs = getVoicePrefs(), voiceName = voiceOverride || getSelectedVoiceId(), gender = (voiceOverride === 'Kore' || voiceOverride === 'Aoede' || voiceOverride === 'Despina') ? 'female' : (voiceOverride ? 'male' : prefs.gender), speechId = ++activeSpeechId;
+    if (getTtsTier() === 'silent') {
+      if (!activeTokens.length) {
+        var tmp = buildTokenizedBlock(verbatim.split('\n')[0] || 'Flow', verbatim, 'fl', {});
+        activeTokens = tmp.tokens;
+        activeSentences = buildSentenceRanges(activeTokens);
+      }
+      startSilentFlow(speechId, 0);
+      return;
+    }
     ttsState = 'loading'; updatePlayButtonsUI();
     var cached = await loadAudioEntryCached(cacheKey); if (speechId !== activeSpeechId) return;
     if (cached) { if (activeTokens.length && !cached.timeline) { var al = await analyzeWavAndAlign(cached.wavBlob, activeTokens); if (al) { cached.timeline = al.timeline; cached.energyBins = al.energyBins; cached.duration = al.duration; } } if (speechId !== activeSpeechId) return; await playCachedEntry(cacheKey, null, 0); return; }
@@ -4339,7 +4506,19 @@
     try { var out = await fetchGeminiTtsAudio(personalKey, verbatim, voiceName, toneStyle), analysis = activeTokens.length ? await analyzeWavAndAlign(out.wavBlob, activeTokens) : null; audioCache.set(cacheKey, { url:out.url, wavBlob:out.wavBlob, timeline:analysis?analysis.timeline:null, energyBins:analysis?analysis.energyBins:null, duration:analysis?analysis.duration:0 }); saveAudioBlobIDB(cacheKey, out.wavBlob, analysis?analysis.duration:0); if (speechId !== activeSpeechId) return; await playCachedEntry(cacheKey, null, 0); }
     catch (e) { if (speechId !== activeSpeechId) return; playBrowserFallbackTTS(verbatim, toneStyle, gender, speechId); }
   }
-  function seekToWord(idx) { var entry = audioCache.get(activeCacheKey); if (ttsEngine === 'gemini' && entry && entry.timeline && entry.timeline[idx]) { ttsAudio.currentTime = entry.timeline[idx].startSec; applyHighlightFull(idx); if (ttsAudio.paused) ttsAudio.play().catch(function () {}); } }
+  function seekToWord(idx) {
+    if (ttsEngine === 'silent' && flowTimeline && flowTimeline[idx]) {
+      flowElapsedSec = flowTimeline[idx].startSec;
+      applyHighlightFull(idx);
+      return;
+    }
+    var entry = audioCache.get(activeCacheKey);
+    if (ttsEngine === 'gemini' && entry && entry.timeline && entry.timeline[idx]) {
+      ttsAudio.currentTime = entry.timeline[idx].startSec;
+      applyHighlightFull(idx);
+      if (ttsAudio.paused) ttsAudio.play().catch(function () {});
+    }
+  }
 
   // --- COLLISION-FREE MINDMAP TREE & RADIAL ENGINE ---
   function wrapSvgLabelLines(str, maxChars, maxLines) {
@@ -6079,10 +6258,22 @@
     var sl = e.target.closest && e.target.closest('.smart-link');
     if (sl) { var term = sl.getAttribute('data-slink') || sl.textContent.trim(); if (term) { e.stopPropagation(); haptic(10); playNavSound('tap'); if (pcFsActive) togglePcFullscreen(false); if (deckInTrack) unmountDeckFromTrack(); switchMainTab('lab'); openLabTool('knowledge'); if ($('kcSearchInput')) $('kcSearchInput').value = term; kcFilter = 'all'; document.querySelectorAll('#kcFilterRow .kc-chip').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-kcf') === 'all'); }); renderKcSearchResults(); showToast('Linked across books: "' + term + '"'); } return; }
     var ttsTierBtn = e.target.closest('.js-tts-tier-btn'); if (ttsTierBtn) { setTtsTier(ttsTierBtn.getAttribute('data-ttstier')); return; }
+    var flowStepBtn = e.target.closest('.js-flow-step'); if (flowStepBtn) { playNavSound('tap'); setFlowWpm(flowWpm + (parseInt(flowStepBtn.getAttribute('data-delta'), 10) || 0)); showToast('Flow Speed: ' + flowWpm + ' WPM'); return; }
+    var flowPresetBtn = e.target.closest('.js-flow-preset'); if (flowPresetBtn) { playNavSound('tap'); setFlowWpm(parseInt(flowPresetBtn.getAttribute('data-wpm'), 10) || 280); showToast('Flow Speed: ' + flowWpm + ' WPM'); return; }
     var eqBtn = e.target.closest('.eq-style-chip'); if (eqBtn) { setEqStyle(eqBtn.getAttribute('data-eq')); return; }
     var dwBtn = e.target.closest('.js-dwell-btn'); if (dwBtn) { setDwellMode(dwBtn.getAttribute('data-dwell')); return; }
     var labOpen = e.target.closest('[data-labopen]'); if (labOpen) { if ($('labSwitchModal')) $('labSwitchModal').style.display = 'none'; openLabTool(labOpen.getAttribute('data-labopen')); return; }
     var pfBtn = e.target.closest('[data-palf]'); if (pfBtn) { exportPrefsState.palFilter = pfBtn.getAttribute('data-palf'); playNavSound('tap'); renderExportPaletteGrids(); return; }
+  });
+
+  // --- v8.17: Mini-Player Quick WPM Cycle for Visual Silent Flow ---
+  if ($('mpFlowWpmBtn')) $('mpFlowWpmBtn').addEventListener('click', function () {
+    haptic(); playNavSound('tap');
+    var steps = [200, 250, 280, 325, 360, 420, 480];
+    var idx = steps.indexOf(flowWpm);
+    var next = steps[(idx === -1 ? steps.findIndex(function (v) { return v > flowWpm; }) : idx + 1) % steps.length] || 200;
+    setFlowWpm(next);
+    showToast('Flow Speed: ' + flowWpm + ' WPM');
   });
 
   // --- v8.16: Collapsible PC Left Rail, Toggleable Book Cover Sticker, Stacks Tab & Lab Search ---
@@ -6367,7 +6558,7 @@
   if ($('sundayExamStartBtn')) $('sundayExamStartBtn').addEventListener('click', function () { openLabTool('drill'); startSpeedDrill(10); });
   if ($('mashupRunBtn')) $('mashupRunBtn').addEventListener('click', runBookMashup);
   if ($('mashupResults')) $('mashupResults').addEventListener('click', function (e) { var r = e.target.closest('[data-mash-t]'); if (r) { var orig = { tab:'lab', labTool:'knowledge', labInHub:false, scrollY:window.scrollY||0, label:'Knowledge Centre' }; switchMainTab('discover'); openDiscoverBook({ key:'', title:r.getAttribute('data-mash-t'), author:r.getAttribute('data-mash-a'), sourceUrl:'' }, 'Knowledge Centre'); bookScreenOrigin = orig; } });
-  if ($('lfVoiceNoteBtn')) $('lfVoiceNoteBtn').addEventListener('click', function () { var ts = formatTimeSec(ttsAudio && isFinite(ttsAudio.currentTime) ? ttsAudio.currentTime : 0), sec = ($('lfSub') && $('lfSub').textContent) || 'Audio'; if (ttsState === 'playing') stopAudio(true); startDictation('', $('lfVoiceNoteBtn'), function (spoken) { if (currentBook) { var cur = getBookNote(currentBook); saveBookNote(currentBook, (cur ? (cur + '\n') : '') + '🎤 [' + ts + ' · ' + sec + '] ' + spoken); showToast('Timestamped note saved'); } }); });
+  if ($('lfVoiceNoteBtn')) $('lfVoiceNoteBtn').addEventListener('click', function () { var ts = formatTimeSec(ttsEngine === 'silent' ? flowElapsedSec : (ttsAudio && isFinite(ttsAudio.currentTime) ? ttsAudio.currentTime : 0)), sec = ($('lfSub') && $('lfSub').textContent) || 'Audio'; if (ttsState === 'playing') stopAudio(true); startDictation('', $('lfVoiceNoteBtn'), function (spoken) { if (currentBook) { var cur = getBookNote(currentBook); saveBookNote(currentBook, (cur ? (cur + '\n') : '') + '🎤 [' + ts + ' · ' + sec + '] ' + spoken); showToast('Timestamped note saved'); } }); });
   if ($('diagPingBtn')) $('diagPingBtn').addEventListener('click', async function () { var t0 = performance.now(); try { await fetch(PROXY_URL, { method:'OPTIONS' }); showToast('Proxy ping: ~' + Math.round(performance.now() - t0) + ' ms'); } catch (e) { showToast('Ping failed (offline or blocked)'); } });
   if ($('digPrevBtn')) $('digPrevBtn').addEventListener('click', function () { digestSlideIdx = (digestSlideIdx + 3) % 4; playNavSound('flip'); drawWrappedSlide(digestSlideIdx); });
   if ($('digNextBtn')) $('digNextBtn').addEventListener('click', function () { digestSlideIdx = (digestSlideIdx + 1) % 4; playNavSound('flip'); drawWrappedSlide(digestSlideIdx); });
@@ -6377,7 +6568,18 @@
   if ($('smMergeBtn')) $('smMergeBtn').addEventListener('click', function () { $('smartMergeModal').style.display = 'none'; if (pendingRestoreData) { applyBackupRestore(pendingRestoreData, true); pendingRestoreData = null; } });
   if ($('smReplaceBtn')) $('smReplaceBtn').addEventListener('click', function () { $('smartMergeModal').style.display = 'none'; if (pendingRestoreData) { applyBackupRestore(pendingRestoreData, false); pendingRestoreData = null; } });
   if ($('smCancelBtn')) $('smCancelBtn').addEventListener('click', function () { playNavSound('modalClose'); $('smartMergeModal').style.display = 'none'; pendingRestoreData = null; });
-  if ($('mpVizSeekWrap')) $('mpVizSeekWrap').addEventListener('click', function (e) { if (ttsEngine !== 'gemini' || !ttsAudio.duration) return; var r = $('mpVizSeekWrap').getBoundingClientRect(); ttsAudio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * ttsAudio.duration; haptic(8); });
+  if ($('mpVizSeekWrap')) $('mpVizSeekWrap').addEventListener('click', function (e) {
+    var r = $('mpVizSeekWrap').getBoundingClientRect();
+    var frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    if (ttsEngine === 'silent' && flowTimeline && flowTimeline.length) {
+      flowElapsedSec = frac * flowDurationSec;
+      applyHighlightFull(findTokenAtTime(flowTimeline, flowElapsedSec));
+      haptic(8);
+    } else if (ttsEngine === 'gemini' && ttsAudio.duration) {
+      ttsAudio.currentTime = frac * ttsAudio.duration;
+      haptic(8);
+    }
+  });
   if ($('sketchExportSheetBtn')) $('sketchExportSheetBtn').addEventListener('click', openSketchExportModal);
   if ($('skExpCloseBtn')) $('skExpCloseBtn').addEventListener('click', function () { playNavSound('modalClose'); $('sketchExportModal').style.display = 'none'; });
   if ($('skExpFullJpgBtn')) $('skExpFullJpgBtn').addEventListener('click', function () { $('sketchExportModal').style.display = 'none'; exportSketchbookFullJpg(); });
@@ -6407,9 +6609,23 @@
   if ($('lfPlayBtn')) $('lfPlayBtn').addEventListener('click', function () { togglePlayPauseUnified(); });
   if ($('lfPrevBtn')) $('lfPrevBtn').addEventListener('click', function () { stepPlaybackQueue(-1); });
   if ($('lfNextBtn')) $('lfNextBtn').addEventListener('click', function () { stepPlaybackQueue(1); });
-  if ($('lfBack15Btn')) $('lfBack15Btn').addEventListener('click', function () { if (ttsEngine==='gemini'&&ttsAudio.duration) ttsAudio.currentTime = Math.max(0, ttsAudio.currentTime - 15); });
-  if ($('lfFwd15Btn')) $('lfFwd15Btn').addEventListener('click', function () { if (ttsEngine==='gemini'&&ttsAudio.duration) ttsAudio.currentTime = Math.min(ttsAudio.duration, ttsAudio.currentTime + 15); });
-  if ($('lfScrubBar')) { $('lfScrubBar').addEventListener('input', function () { isScrubbingAudio = true; }); $('lfScrubBar').addEventListener('change', function () { if (ttsEngine==='gemini'&&ttsAudio.duration) ttsAudio.currentTime=(Number($('lfScrubBar').value)/100)*ttsAudio.duration; isScrubbingAudio=false; }); }
+  if ($('lfBack15Btn')) $('lfBack15Btn').addEventListener('click', function () {
+    if (ttsEngine === 'silent' && flowTimeline && flowTimeline.length) { flowElapsedSec = Math.max(0, flowElapsedSec - 15); applyHighlightFull(findTokenAtTime(flowTimeline, flowElapsedSec)); }
+    else if (ttsEngine==='gemini'&&ttsAudio.duration) ttsAudio.currentTime = Math.max(0, ttsAudio.currentTime - 15);
+  });
+  if ($('lfFwd15Btn')) $('lfFwd15Btn').addEventListener('click', function () {
+    if (ttsEngine === 'silent' && flowTimeline && flowTimeline.length) { flowElapsedSec = Math.min(flowDurationSec, flowElapsedSec + 15); applyHighlightFull(findTokenAtTime(flowTimeline, flowElapsedSec)); }
+    else if (ttsEngine==='gemini'&&ttsAudio.duration) ttsAudio.currentTime = Math.min(ttsAudio.duration, ttsAudio.currentTime + 15);
+  });
+  if ($('lfScrubBar')) {
+    $('lfScrubBar').addEventListener('input', function () { isScrubbingAudio = true; });
+    $('lfScrubBar').addEventListener('change', function () {
+      var frac = Number($('lfScrubBar').value) / 100;
+      if (ttsEngine === 'silent' && flowTimeline && flowTimeline.length) { flowElapsedSec = frac * flowDurationSec; applyHighlightFull(findTokenAtTime(flowTimeline, flowElapsedSec)); }
+      else if (ttsEngine==='gemini'&&ttsAudio.duration) ttsAudio.currentTime = frac * ttsAudio.duration;
+      isScrubbingAudio = false;
+    });
+  }
   if ($('mpPrevBtn')) $('mpPrevBtn').addEventListener('click', function () { stepPlaybackQueue(-1); });
   if ($('mpNextBtn')) $('mpNextBtn').addEventListener('click', function () { stepPlaybackQueue(1); });
   if ($('mpStopBtn')) $('mpStopBtn').addEventListener('click', function () { stopAudio(false); });
@@ -6421,7 +6637,15 @@
   if ($('mpAmbientVol')) $('mpAmbientVol').addEventListener('input', function () { setAmbientLayerVolume(1, $('mpAmbientVol').value); });
   if ($('mpAmbientSelect2')) $('mpAmbientSelect2').addEventListener('change', function () { startAmbientLayer(2, $('mpAmbientSelect2').value); });
   if ($('mpAmbientVol2')) $('mpAmbientVol2').addEventListener('input', function () { setAmbientLayerVolume(2, $('mpAmbientVol2').value); });
-  if ($('mpScrubBar')) { $('mpScrubBar').addEventListener('input', function () { isScrubbingAudio = true; }); $('mpScrubBar').addEventListener('change', function () { if (ttsEngine==='gemini'&&ttsAudio.duration) ttsAudio.currentTime=(Number($('mpScrubBar').value)/100)*ttsAudio.duration; isScrubbingAudio=false; }); }
+  if ($('mpScrubBar')) {
+    $('mpScrubBar').addEventListener('input', function () { isScrubbingAudio = true; });
+    $('mpScrubBar').addEventListener('change', function () {
+      var frac = Number($('mpScrubBar').value) / 100;
+      if (ttsEngine === 'silent' && flowTimeline && flowTimeline.length) { flowElapsedSec = frac * flowDurationSec; applyHighlightFull(findTokenAtTime(flowTimeline, flowElapsedSec)); }
+      else if (ttsEngine==='gemini'&&ttsAudio.duration) ttsAudio.currentTime = frac * ttsAudio.duration;
+      isScrubbingAudio = false;
+    });
+  }
 
   if ($('labBackToHubBtn')) $('labBackToHubBtn').addEventListener('click', backToLabHub);
   if ($('labSwitchToolBtn')) $('labSwitchToolBtn').addEventListener('click', function () { playNavSound('modalOpen'); if ($('labSwitchModal')) $('labSwitchModal').style.display = 'flex'; });
